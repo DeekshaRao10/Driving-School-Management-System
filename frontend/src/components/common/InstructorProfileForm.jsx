@@ -84,7 +84,7 @@ export default function InstructorProfileForm({ onSubmit, loading }) {
                 onClick={() => toggleVehicleType(v.key)}
                 className={`min-h-[44px] px-4 py-2 rounded-full border text-sm font-semibold transition-all cursor-pointer ${
                   active
-                    ? 'bg-primary border-primary text-white shadow-[0_6px_16px_-4px_rgba(229,37,33,0.4)]'
+                    ? 'bg-primary border-primary text-white shadow-[0_6px_14px_-4px_rgba(15,118,110,0.3)]'
                     : 'bg-white border-ink/15 text-ink'
                 }`}
               >

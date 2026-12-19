@@ -155,7 +155,7 @@ export default function PracticeTestRunner({ test, onSubmit, onExit, loading = f
                   }}
                   className={`min-h-[52px] text-left rounded-2xl border px-4 py-3 text-sm font-semibold transition-all cursor-pointer flex items-center gap-3 ${
                     chosen
-                      ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(229,37,33,0.45)]'
+                      ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(15,118,110,0.35)]'
                       : 'bg-paper border-ink/10 hover:bg-muted/60'
                   }`}
                 >

@@ -88,7 +88,7 @@ export default function SignUp() {
               onClick={() => setValue('role', 'student', { shouldValidate: true })}
               className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
                 selectedRole === 'student'
-                  ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(229,37,33,0.45)]'
+                  ? 'bg-[#E52521] border-[#E52521] text-white shadow-[0_8px_20px_-6px_rgba(229,37,33,0.4)]'
                   : 'bg-paper border-ink/12 hover:bg-muted/60'
               }`}
             >
@@ -106,7 +106,7 @@ export default function SignUp() {
               onClick={() => setValue('role', 'instructor', { shouldValidate: true })}
               className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
                 selectedRole === 'instructor'
-                  ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(229,37,33,0.45)]'
+                  ? 'bg-[#E52521] border-[#E52521] text-white shadow-[0_8px_20px_-6px_rgba(229,37,33,0.4)]'
                   : 'bg-paper border-ink/12 hover:bg-muted/60'
               }`}
             >
@@ -172,7 +172,7 @@ export default function SignUp() {
         <Button
           type="submit"
           variant="primary"
-          className="w-full"
+          className="w-full !bg-[#E52521] !border-[#E52521] !shadow-[0_6px_16px_-4px_rgba(229,37,33,0.4)]"
           loading={submitting}
         >
           Create Account

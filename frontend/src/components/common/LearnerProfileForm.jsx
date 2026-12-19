@@ -58,7 +58,7 @@ export default function LearnerProfileForm({ onSubmit, loading }) {
                   onClick={() => setValue('course_id', course.id, { shouldValidate: true })}
                   className={`text-left rounded-2xl border p-4 transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-primary border-primary text-white shadow-[0_10px_24px_-6px_rgba(229,37,33,0.45)]'
+                      ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(15,118,110,0.35)]'
                       : 'bg-paper border-ink/12 hover:bg-muted/60'
                   }`}
                 >

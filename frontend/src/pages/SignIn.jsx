@@ -107,7 +107,12 @@ export default function SignIn() {
           {...register('password')}
         />
 
-        <Button type="submit" variant="primary" className="w-full" loading={submitting}>
+        <Button
+          type="submit"
+          variant="primary"
+          className="w-full !bg-[#E52521] !border-[#E52521] !shadow-[0_6px_16px_-4px_rgba(229,37,33,0.4)]"
+          loading={submitting}
+        >
           Sign In
         </Button>
       </form>

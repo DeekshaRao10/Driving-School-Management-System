@@ -1,32 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" fill="none">
-  <circle cx="135" cy="105" r="88" fill="#E52521"/>
-  <clipPath id="adminClip">
-    <circle cx="135" cy="105" r="88"/>
-  </clipPath>
-  <g clip-path="url(#adminClip)" stroke="#B91C1C" stroke-width="2">
-    <rect x="65" y="38" width="54" height="120" fill="#DC2626" opacity="0.5"/>
+  <circle cx="135" cy="105" r="88" fill="#CCFBF1"/>
+  <clipPath id="adminClip"><circle cx="135" cy="105" r="88"/></clipPath>
+  <g clip-path="url(#adminClip)" stroke="#99F6E4" stroke-width="2">
+    <rect x="65" y="38" width="54" height="120" fill="#99F6E4" opacity="0.5"/>
     <path d="M78 82 V60 C78 52 94 52 94 60 V82 Z"/>
-    <rect x="148" y="48" width="60" height="110" fill="#DC2626" opacity="0.4"/>
+    <rect x="148" y="48" width="60" height="110" fill="#99F6E4" opacity="0.4"/>
     <line x1="40" y1="154" x2="230" y2="154"/>
     <line x1="60" y1="172" x2="210" y2="172"/>
   </g>
-  <!-- Editorial clipboard / timetable -->
-  <g stroke="#18181B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#0F172A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
     <rect x="62" y="54" width="64" height="86" rx="10" fill="#FFFFFF"/>
-    <rect x="82" y="46" width="24" height="14" rx="4" fill="#F3C6A5"/>
-    <line x1="74" y1="78" x2="114" y2="78" stroke="#E52521"/>
+    <rect x="82" y="46" width="24" height="14" rx="4" fill="#F4EDE4"/>
+    <line x1="74" y1="78" x2="114" y2="78" stroke="#0F766E"/>
     <line x1="74" y1="94" x2="108" y2="94"/>
     <line x1="74" y1="110" x2="102" y2="110"/>
-    <circle cx="110" cy="122" r="8" fill="#18A979"/>
+    <circle cx="110" cy="122" r="8" fill="#10B981"/>
   </g>
-  <!-- Sleek car & traffic cone -->
-  <g stroke="#18181B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M114 148 C116 134 126 128 140 126 L158 100 C164 92 174 90 188 90 H210 C222 90 230 98 234 118 L244 128 C250 134 250 144 246 152 H118 C114 152 113 150 114 148 Z" fill="#F3C6A5"/>
-    <path d="M148 124 L162 98 H186 V124 Z" fill="#FFF7ED"/>
-    <path d="M192 98 H208 C216 98 222 104 226 124 H192 Z" fill="#FFF7ED"/>
-    <circle cx="148" cy="154" r="14" fill="#18181B"/>
-    <circle cx="148" cy="154" r="6" fill="#FFF7ED"/>
-    <circle cx="218" cy="154" r="14" fill="#18181B"/>
-    <circle cx="218" cy="154" r="6" fill="#FFF7ED"/>
+  <g stroke="#0F172A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M114 148 C116 134 126 128 140 126 L158 100 C164 92 174 90 188 90 H210 C222 90 230 98 234 118 L244 128 C250 134 250 144 246 152 H118 C114 152 113 150 114 148 Z" fill="#0F766E"/>
+    <path d="M148 124 L162 98 H186 V124 Z" fill="#FFFFFF"/>
+    <path d="M192 98 H208 C216 98 222 104 226 124 H192 Z" fill="#FFFFFF"/>
+    <circle cx="148" cy="154" r="14" fill="#0F172A"/>
+    <circle cx="148" cy="154" r="6" fill="#F4EDE4"/>
+    <circle cx="218" cy="154" r="14" fill="#0F172A"/>
+    <circle cx="218" cy="154" r="6" fill="#F4EDE4"/>
   </g>
 </svg>

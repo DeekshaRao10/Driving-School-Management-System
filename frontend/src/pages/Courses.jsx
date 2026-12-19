@@ -76,10 +76,10 @@ export default function Courses() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {courses.map((course, idx) => {
           const headerAccents = [
-            'bg-peach/40 text-ink',
-            'bg-primary text-white',
-            'bg-ink text-white',
-            'bg-paper text-ink',
+            'bg-teal-50 text-ink',
+            'bg-slate-900 text-white',
+            'bg-peach/70 text-ink',
+            'bg-sky-50 text-ink',
           ];
           const bg = headerAccents[idx % headerAccents.length];
           const isDarkHeader = bg.includes('text-white');

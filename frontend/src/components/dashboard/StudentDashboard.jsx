@@ -116,7 +116,7 @@ export default function StudentDashboard() {
                 onClick={() => navigate(tile.to)}
                 className={`flex flex-col items-center justify-center gap-1.5 w-20 h-20 rounded-2xl border transition-all cursor-pointer ${
                   tile.active
-                    ? 'bg-primary border-primary text-white shadow-[0_10px_24px_-6px_rgba(229,37,33,0.45)]'
+                    ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(15,118,110,0.35)]'
                     : 'bg-paper border-ink/10 text-ink hover:bg-muted/60 hover:-translate-y-0.5'
                 }`}
               >

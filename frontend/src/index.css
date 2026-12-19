@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #18181B;
-  --color-paper: #F7F6F4;   /* warm gallery off-white */
+  --color-ink: #0F172A;
+  --color-paper: #F6F7F9;   /* calm alabaster workspace */
   --color-card: #FFFFFF;
-  --color-primary: #E52521; /* bold editorial crimson-red */
-  --color-accent: #18A979;  /* fresh emerald green */
-  --color-info: #3B82F6;    /* crisp cobalt blue */
+  --color-primary: #0F766E; /* calm deep teal for in-app actions & active nav */
+  --color-accent: #10B981;  /* soft emerald */
+  --color-info: #3B82F6;    /* soft cobalt */
   --color-warn: #F59E0B;    /* warm amber */
-  --color-danger: #DC2626;  /* alert red */
-  --color-lilac: #8B5CF6;   /* editorial violet */
-  --color-muted: #EFECE8;   /* soft warm stone */
-  --color-peach: #F3C6A5;   /* warm illustration tan/peach */
+  --color-danger: #EF4444;  /* reserved strictly for alerts & cancellations */
+  --color-lilac: #6366F1;   /* calm indigo */
+  --color-muted: #EEF2F6;   /* soft cool slate */
+  --color-peach: #F4EDE4;   /* warm neutral sand */
 
   --font-display: "Plus Jakarta Sans", sans-serif;
   --font-sans: "Inter", sans-serif;
@@ -21,7 +21,7 @@
 @keyframes fg-fade-up {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -34,14 +34,14 @@
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-5px);
   }
 }
 
 @keyframes fg-pop {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
   to {
     opacity: 1;
@@ -64,10 +64,10 @@
 
 @layer components {
   .nb-card {
-    @apply bg-card border border-ink/10 rounded-2xl shadow-[0_6px_24px_-6px_rgba(24,24,27,0.08)] p-5 sm:p-6 transition-all duration-200;
+    @apply bg-card border border-ink/10 rounded-2xl shadow-[0_4px_20px_-6px_rgba(15,23,42,0.07)] p-5 sm:p-6 transition-all duration-200;
   }
   .nb-btn {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-full border border-ink/15 shadow-sm transition-all duration-200 cursor-pointer hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-full border border-ink/15 shadow-xs transition-all duration-200 cursor-pointer hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
   }
   .nb-input {
     @apply w-full bg-white border border-ink/15 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all;
@@ -76,13 +76,13 @@
     @apply inline-flex items-center px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full border border-ink/10;
   }
   .fg-page {
-    animation: fg-fade-up 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: fg-fade-up 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .fg-float {
-    animation: fg-float 5s ease-in-out infinite;
+    animation: fg-float 5.5s ease-in-out infinite;
   }
   .fg-pop {
-    animation: fg-pop 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: fg-pop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 

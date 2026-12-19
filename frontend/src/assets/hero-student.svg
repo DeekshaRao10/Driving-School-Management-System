@@ -1,30 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" fill="none">
-  <circle cx="135" cy="105" r="88" fill="#E52521"/>
-  <clipPath id="studClip">
-    <circle cx="135" cy="105" r="88"/>
-  </clipPath>
-  <g clip-path="url(#studClip)" stroke="#B91C1C" stroke-width="2">
-    <rect x="55" y="45" width="70" height="110" fill="#DC2626" opacity="0.45"/>
-    <rect x="155" y="38" width="60" height="117" fill="#DC2626" opacity="0.35"/>
+  <circle cx="135" cy="105" r="88" fill="#CCFBF1"/>
+  <clipPath id="studClip"><circle cx="135" cy="105" r="88"/></clipPath>
+  <g clip-path="url(#studClip)" stroke="#99F6E4" stroke-width="2">
+    <rect x="55" y="45" width="70" height="110" fill="#99F6E4" opacity="0.45"/>
+    <rect x="155" y="38" width="60" height="117" fill="#99F6E4" opacity="0.35"/>
     <line x1="40" y1="154" x2="230" y2="154"/>
   </g>
-  <!-- Editorial Learner Car + L-Board + Trophy Stars -->
-  <g stroke="#18181B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M72 146 C74 128 86 118 104 116 L128 84 C136 74 150 70 172 70 H196 C212 70 222 80 228 104 L240 118 C246 126 246 140 242 150 H78 C72 150 70 148 72 146 Z" fill="#F3C6A5"/>
+  <g stroke="#0F172A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M72 146 C74 128 86 118 104 116 L128 84 C136 74 150 70 172 70 H196 C212 70 222 80 228 104 L240 118 C246 126 246 140 242 150 H78 C72 150 70 148 72 146 Z" fill="#0F766E"/>
     <path d="M74 134 H242 C244 144 238 150 230 150 H80 C74 150 72 142 74 134 Z" fill="#FFFFFF"/>
-    <path d="M114 112 L134 80 H164 V112 Z" fill="#FFF7ED"/>
-    <path d="M172 80 H194 C206 80 214 88 220 112 H172 Z" fill="#FFF7ED"/>
-    <!-- Driver inside -->
-    <circle cx="148" cy="96" r="8" fill="#18181B"/>
-    <!-- L-Plate -->
+    <path d="M114 112 L134 80 H164 V112 Z" fill="#F4EDE4"/>
+    <path d="M172 80 H194 C206 80 214 88 220 112 H172 Z" fill="#F4EDE4"/>
+    <circle cx="148" cy="96" r="8" fill="#0F172A"/>
     <rect x="148" y="50" width="32" height="18" rx="4" fill="#FFFFFF"/>
-    <path d="M160 54 V63 H169" stroke="#E52521" stroke-width="2.8"/>
-    <!-- Wheels -->
-    <circle cx="114" cy="152" r="18" fill="#18181B"/>
-    <circle cx="114" cy="152" r="8" fill="#FFF7ED"/>
-    <circle cx="204" cy="152" r="18" fill="#18181B"/>
-    <circle cx="204" cy="152" r="8" fill="#FFF7ED"/>
-    <!-- Floating heart/star -->
-    <path d="M90 66 L94 74 L102 75 L96 81 L97 89 L90 85 L83 89 L84 81 L78 75 L86 74 Z" fill="#FFF7ED"/>
+    <path d="M160 54 V63 H169" stroke="#0F766E" stroke-width="2.8"/>
+    <circle cx="114" cy="152" r="18" fill="#0F172A"/>
+    <circle cx="114" cy="152" r="8" fill="#FFFFFF"/>
+    <circle cx="204" cy="152" r="18" fill="#0F172A"/>
+    <circle cx="204" cy="152" r="8" fill="#FFFFFF"/>
+    <path d="M90 66 L94 74 L102 75 L96 81 L97 89 L90 85 L83 89 L84 81 L78 75 L86 74 Z" fill="#FFFFFF"/>
   </g>
 </svg>

@@ -88,7 +88,7 @@ export default function Sidebar({ onNavigate }) {
               onClick={onNavigate}
               className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold transition-all min-h-[44px] ${
                 active
-                  ? 'bg-primary text-white shadow-[0_6px_16px_-4px_rgba(229,37,33,0.45)]'
+                  ? 'bg-primary text-white shadow-[0_6px_14px_-4px_rgba(15,118,110,0.28)]'
                   : 'text-ink/75 hover:text-ink hover:bg-muted/70'
               }`}
             >
