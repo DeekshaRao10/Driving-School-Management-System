@@ -1,0 +1,186 @@
+import { useState } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import toast from 'react-hot-toast';
+import { GraduationCap, Car } from 'lucide-react';
+import useAuth from '../hooks/useAuth';
+import { signUpSchema } from '../services/validators';
+import { getHomeRoute } from '../services/roles';
+import { getApiErrorMessage } from '../services/api';
+import AuthLayout from '../components/layout/AuthLayout';
+import Input from '../components/common/Input';
+import Button from '../components/common/Button';
+
+export default function SignUp() {
+  const { user, isAuthenticated, register: registerUser } = useAuth();
+  const navigate = useNavigate();
+  const [submitting, setSubmitting] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    setError,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: {
+      role: 'student',
+      full_name: '',
+      email: '',
+      phone: '',
+      password: '',
+      confirm_password: '',
+    },
+  });
+
+  const selectedRole = watch('role');
+
+  if (isAuthenticated && user) {
+    return <Navigate to={getHomeRoute(user)} replace />;
+  }
+
+  const onSubmit = async (values) => {
+    setSubmitting(true);
+    try {
+      await registerUser({
+        full_name: values.full_name,
+        email: values.email,
+        phone: values.phone,
+        password: values.password,
+        role: values.role,
+      });
+      toast.success('Account created. Please sign in.');
+      navigate('/signin', { state: { email: values.email }, replace: true });
+    } catch (err) {
+      const detail = err?.response?.data?.detail;
+      if (typeof detail === 'string' && detail.toLowerCase().includes('email')) {
+        setError('email', { message: detail });
+      } else if (Array.isArray(detail)) {
+        detail.forEach((d) => {
+          const field = d.loc?.[d.loc.length - 1];
+          if (field) setError(field, { message: d.msg || 'Invalid value' });
+        });
+      } else {
+        toast.error(getApiErrorMessage(err, 'Could not create account'));
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <AuthLayout
+      accent={selectedRole === 'instructor' ? 'bg-lilac' : 'bg-accent'}
+      title="Create your account"
+      subtitle="Step 1 of 2: Register as a student or driving instructor."
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <div>
+          <span className="block text-sm font-bold mb-2">
+            I am signing up as <span className="text-danger">*</span>
+          </span>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setValue('role', 'student', { shouldValidate: true })}
+              className={`flex items-center gap-2.5 rounded-md border-[3px] border-ink p-3 text-left transition-all cursor-pointer ${
+                selectedRole === 'student'
+                  ? 'bg-accent shadow-[4px_4px_0_0_#000]'
+                  : 'bg-white hover:bg-muted/60'
+              }`}
+            >
+              <GraduationCap className="h-5 w-5 shrink-0" />
+              <div>
+                <p className="font-display text-sm font-extrabold">Student</p>
+                <p className="text-[11px] font-medium text-ink/75">Book lessons & tests</p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setValue('role', 'instructor', { shouldValidate: true })}
+              className={`flex items-center gap-2.5 rounded-md border-[3px] border-ink p-3 text-left transition-all cursor-pointer ${
+                selectedRole === 'instructor'
+                  ? 'bg-lilac shadow-[4px_4px_0_0_#000]'
+                  : 'bg-white hover:bg-muted/60'
+              }`}
+            >
+              <Car className="h-5 w-5 shrink-0" />
+              <div>
+                <p className="font-display text-sm font-extrabold">Instructor</p>
+                <p className="text-[11px] font-medium text-ink/75">Requires admin approval</p>
+              </div>
+            </button>
+          </div>
+          {errors.role && (
+            <p className="text-xs font-bold text-danger mt-1">{errors.role.message}</p>
+          )}
+        </div>
+
+        <Input
+          label="Full Name"
+          placeholder="e.g. Aarav Kulkarni"
+          required
+          error={errors.full_name?.message}
+          {...register('full_name')}
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Input
+            label="Email"
+            type="email"
+            placeholder="name@example.com"
+            required
+            error={errors.email?.message}
+            {...register('email')}
+          />
+          <Input
+            label="Phone Number"
+            placeholder="9823012345"
+            required
+            error={errors.phone?.message}
+            {...register('phone')}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Input
+            label="Password"
+            type="password"
+            placeholder="Min 8 chars + number"
+            required
+            error={errors.password?.message}
+            {...register('password')}
+          />
+          <Input
+            label="Confirm Password"
+            type="password"
+            placeholder="Re-enter password"
+            required
+            error={errors.confirm_password?.message}
+            {...register('confirm_password')}
+          />
+        </div>
+
+        <Button
+          type="submit"
+          variant={selectedRole === 'instructor' ? 'lilac' : 'accent'}
+          className="w-full"
+          loading={submitting}
+        >
+          Create Account
+        </Button>
+      </form>
+
+      <p className="mt-5 text-center text-sm font-medium">
+        Already registered?{' '}
+        <Link to="/signin" className="font-extrabold underline decoration-2 underline-offset-2">
+          Sign in
+        </Link>
+      </p>
+    </AuthLayout>
+  );
+}
