@@ -6,8 +6,24 @@ export default function PublicFooter({ onOpenEnquiry }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-card border-t border-ink/12 pt-16 pb-10 overflow-hidden">
-      <div className="max-w-6xl mx-auto px-6">
+    <footer className="relative bg-card border-t border-ink/12 pt-16 pb-10 overflow-hidden">
+      {/* Editorial FIRSTGEAR background watermark behind footer columns */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden fg-sway"
+      >
+        <p
+          className="font-display font-extrabold tracking-tighter text-[16vw] leading-none whitespace-nowrap"
+          style={{
+            WebkitTextStroke: '1.5px rgba(165, 42, 42, 0.24)',
+            color: 'rgba(165, 42, 42, 0.06)',
+          }}
+        >
+          FIRSTGEAR
+        </p>
+      </div>
+
+      <div className="relative z-10 max-w-6xl mx-auto px-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-14 border-b border-ink/12">
           <div className="md:col-span-5 space-y-4">
             <div className="inline-flex items-center gap-2.5">
