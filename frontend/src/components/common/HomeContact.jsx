@@ -25,7 +25,7 @@ export default function HomeContact({ lessonHours }) {
               back.
             </p>
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <Link to="/signup" className="ed-btn-primary">
+              <Link to="/signup?start=1" className="ed-btn-primary">
                 Get started <ArrowRight className="h-4 w-4" />
               </Link>
               <button type="button" onClick={scrollToEnquire} className="ed-btn-secondary">

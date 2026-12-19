@@ -13,13 +13,15 @@ import Input from '../components/common/Input';
 import Button from '../components/common/Button';
 
 export default function SignUp() {
-  const { user, isAuthenticated, register: registerUser } = useAuth();
+  const { user, isAuthenticated, register: registerUser, logout } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [submitting, setSubmitting] = useState(false);
 
   const queryRole = searchParams.get('role');
   const queryCourseId = searchParams.get('course_id');
+  const queryStart = searchParams.get('start');
+  const allowCreate = Boolean(queryRole || queryCourseId || queryStart);
   const initialRole = queryRole === 'instructor' ? 'instructor' : 'student';
 
   useEffect(() => {
@@ -49,7 +51,7 @@ export default function SignUp() {
 
   const selectedRole = watch('role');
 
-  if (isAuthenticated && user && !queryRole && !queryCourseId) {
+  if (isAuthenticated && user && !allowCreate) {
     return <Navigate to={getHomeRoute(user)} replace />;
   }
 
@@ -63,6 +65,9 @@ export default function SignUp() {
         password: values.password,
         role: values.role,
       });
+      if (isAuthenticated) {
+        logout();
+      }
       toast.success('Account created. Please sign in.');
       navigate('/signin', { state: { email: values.email }, replace: true });
     } catch (err) {
@@ -88,6 +93,16 @@ export default function SignUp() {
       title="Create your account"
       subtitle="Step 1 of 2: Register as a student or driving instructor."
     >
+      {isAuthenticated && user && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/25 bg-blush/50 px-3.5 py-2.5 text-xs">
+          <span className="font-semibold text-ink">
+            Signed in as <strong>{user.full_name}</strong>
+          </span>
+          <Link to={getHomeRoute(user)} className="font-bold text-primary underline">
+            Go to Dashboard →
+          </Link>
+        </div>
+      )}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <span className="block text-sm font-bold mb-2">
