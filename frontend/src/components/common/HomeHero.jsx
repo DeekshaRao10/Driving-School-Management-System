@@ -34,13 +34,6 @@ export default function HomeHero() {
       <div className="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         {/* Left Editorial Typography & CTAs */}
         <div className="lg:col-span-6 space-y-6 fg-page">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-blush px-3.5 py-1.5">
-            <span className="h-2 w-2 rounded-full bg-primary fg-pulse-ring" aria-hidden="true" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
-              Driving school · Pune
-            </span>
-          </div>
-
           <h1 className="font-display font-extrabold text-5xl sm:text-6xl xl:text-[4.25rem] leading-[0.98] text-ink">
             Every great adventure
             <span className="block mt-2 text-primary relative w-fit">
