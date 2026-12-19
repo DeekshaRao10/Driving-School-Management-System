@@ -10,6 +10,7 @@ from app.routes.instructors import router as instructor_router
 from app.routes.lessons import router as lesson_router
 from app.routes.vehicles import router as vehicle_router
 from app.routes.payments import router as payment_router
+from app.routes.dashboard import router as dashboard_router
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -54,6 +55,7 @@ app.include_router(instructor_router, prefix="/api/v1")
 app.include_router(lesson_router, prefix="/api/v1")
 app.include_router(vehicle_router, prefix="/api/v1")
 app.include_router(payment_router, prefix="/api/v1")
+app.include_router(dashboard_router, prefix="/api/v1")
 
 
 @app.get("/")
