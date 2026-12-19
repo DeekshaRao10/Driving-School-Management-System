@@ -84,7 +84,7 @@ export default function HomeFAQ() {
                   />
                 </button>
                 {isOpen && (
-                  <p className="pb-5 text-sm sm:text-base font-medium text-ink/70 leading-relaxed max-w-2xl">
+                  <p className="fg-page pb-5 text-sm sm:text-base font-medium text-ink/70 leading-relaxed max-w-2xl">
                     {item.a}
                   </p>
                 )}

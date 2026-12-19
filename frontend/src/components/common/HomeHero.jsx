@@ -35,7 +35,7 @@ export default function HomeHero() {
         {/* Left Editorial Typography & CTAs */}
         <div className="lg:col-span-6 space-y-6 fg-page">
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-blush px-3.5 py-1.5">
-            <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
+            <span className="h-2 w-2 rounded-full bg-primary fg-pulse-ring" aria-hidden="true" />
             <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
               Driving school · Pune
             </span>
@@ -115,16 +115,19 @@ export default function HomeHero() {
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blush text-primary">
                   <CalendarClock className="h-4 w-4" strokeWidth={1.75} />
                 </span>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-ink/50">
                     Next Lesson · 7:00 AM
                   </p>
                   <p className="text-xs font-extrabold text-ink truncate">Lesson 12 of 20</p>
+                  <div className="mt-1.5 h-1.5 w-full rounded-full bg-ink/10 overflow-hidden">
+                    <div className="h-full w-3/5 rounded-full bg-primary fg-bar-grow" />
+                  </div>
                 </div>
               </div>
 
               <div className="rounded-2xl border border-primary/25 bg-blush/55 px-3.5 py-2.5 flex items-center gap-2.5">
-                <img src={spotCar} alt="" className="h-7 w-7 shrink-0 object-contain" />
+                <img src={spotCar} alt="" className="h-7 w-7 shrink-0 object-contain fg-car-bob" />
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-primary">
                     Ready for RTO

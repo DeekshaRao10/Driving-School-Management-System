@@ -102,7 +102,7 @@ export default function PublicFooter({ onOpenEnquiry }) {
       {/* Editorial newsprint FIRSTGEAR masthead wordmark */}
       <div
         aria-hidden="true"
-        className="mt-10 select-none pointer-events-none text-center overflow-hidden"
+        className="mt-10 select-none pointer-events-none text-center overflow-hidden fg-sway"
       >
         <p
           className="font-display font-extrabold tracking-tighter text-[15vw] leading-[0.82]"

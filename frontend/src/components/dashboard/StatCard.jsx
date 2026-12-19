@@ -18,9 +18,9 @@ export default function StatCard({
   return (
     <div
       onClick={onClick}
-      className={`group relative overflow-hidden rounded-2xl border p-5 shadow-[0_4px_20px_-6px_rgba(28,25,23,0.06)] transition-all duration-200 ${
+      className={`fg-pop group relative overflow-hidden rounded-2xl border p-5 shadow-[0_4px_20px_-6px_rgba(28,25,23,0.06)] transition-all duration-200 ${
         toneStyles[tone] || toneStyles.paper
-      } ${onClick ? 'cursor-pointer hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md' : ''}`}
+      } ${onClick ? 'cursor-pointer hover:-translate-y-1 hover:border-primary/40 hover:shadow-md' : ''}`}
     >
       {/* Subtle editorial corner hairline mark */}
       <span

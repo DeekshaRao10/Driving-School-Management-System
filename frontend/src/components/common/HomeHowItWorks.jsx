@@ -131,11 +131,12 @@ export default function HomeHowItWorks() {
             />
           </svg>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {steps.map((step) => {
+          <div key={role} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {steps.map((step, idx) => {
               const isSignUpStep = step.num === '01';
               const cardClass =
-                'group relative rounded-3xl border border-ink/15 bg-card p-6 shadow-[0_6px_24px_-8px_rgba(28,25,23,0.08)] flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:border-primary/40';
+                'fg-page group relative rounded-3xl border border-ink/15 bg-card p-6 shadow-[0_6px_24px_-8px_rgba(28,25,23,0.08)] flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:border-primary/40';
+              const cardStyle = { animationDelay: `${idx * 70}ms` };
 
               const cardInner = (
                 <>
@@ -167,12 +168,13 @@ export default function HomeHowItWorks() {
                 <Link
                   key={step.num}
                   to={`/signup?role=${role}`}
+                  style={cardStyle}
                   className={`${cardClass} cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2`}
                 >
                   {cardInner}
                 </Link>
               ) : (
-                <div key={step.num} className={cardClass}>
+                <div key={step.num} style={cardStyle} className={cardClass}>
                   {cardInner}
                 </div>
               );

@@ -58,7 +58,7 @@ export default function HomeCourses({ courses = [], loading, onAskCourse }) {
                         <img src={art} alt="" className="h-full w-full object-contain" />
                       </div>
                       {isFeatured && (
-                        <span className="rounded-full bg-primary px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                        <span className="rounded-full bg-primary px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white fg-pulse-ring">
                           Most complete
                         </span>
                       )}

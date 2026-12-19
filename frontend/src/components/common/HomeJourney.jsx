@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Clock } from 'lucide-react';
 import heroStudent from '../../assets/hero-student.svg';
+import spotCar from '../../assets/spot-car.svg';
 
 const MILESTONES = [
   { step: '01', title: 'Enquiry', detail: 'Call, WhatsApp, or website form' },
@@ -70,7 +71,7 @@ export default function HomeJourney() {
         </div>
 
         {/* Horizontal editorial timeline (vertical on mobile) */}
-        <div className="relative mt-12">
+        <div className="relative mt-14">
           <div
             aria-hidden="true"
             className="hidden lg:block absolute top-4 left-4 right-4 h-0.5 bg-ink/12 rounded-full"
@@ -79,17 +80,26 @@ export default function HomeJourney() {
               className="h-full bg-primary rounded-full transition-all duration-300"
               style={{ width: `${Math.round(progress * 100)}%` }}
             />
+            <img
+              src={spotCar}
+              alt=""
+              style={{ left: `${Math.max(3, Math.min(95, Math.round(progress * 100)))}%` }}
+              className="absolute -top-7 -translate-x-1/2 h-7 w-7 object-contain transition-all duration-300 fg-car-bob"
+            />
           </div>
 
           <ol className="grid grid-cols-1 lg:grid-cols-7 gap-6 lg:gap-4 relative">
             {MILESTONES.map((m, idx) => {
               const lit = idx < litCount;
+              const isHead = idx === litCount - 1;
               return (
                 <li key={m.step} className="flex lg:flex-col items-start gap-4 lg:gap-3">
                   <span
                     className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] font-extrabold transition-all duration-300 ${
                       lit
-                        ? 'bg-primary border-primary text-white shadow-[0_6px_16px_-4px_rgba(165,42,42,0.45)]'
+                        ? `bg-primary border-primary text-white shadow-[0_6px_16px_-4px_rgba(165,42,42,0.45)] ${
+                            isHead ? 'fg-pulse-ring' : ''
+                          }`
                         : 'bg-card border-ink/20 text-ink/45'
                     }`}
                   >
