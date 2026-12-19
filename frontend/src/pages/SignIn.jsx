@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import useAuth from '../hooks/useAuth';
 import { signInSchema } from '../services/validators';
 import { getHomeRoute } from '../services/roles';
@@ -17,6 +17,7 @@ export default function SignIn() {
   const location = useLocation();
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -82,11 +83,21 @@ export default function SignIn() {
         />
         <Input
           label="Password"
-          type="password"
+          type={showPassword ? 'text' : 'password'}
           placeholder="••••••••"
           autoComplete="current-password"
           required
           error={errors.password?.message}
+          rightSlot={
+            <button
+              type="button"
+              onClick={() => setShowPassword((p) => !p)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink/55 hover:text-primary hover:bg-blush/50 transition-colors cursor-pointer"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          }
           {...register('password')}
         />
 
