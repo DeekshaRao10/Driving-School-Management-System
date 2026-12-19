@@ -1,10 +1,128 @@
-function App() {
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
+import { AuthProvider } from './context/AuthContext';
+import { NotificationProvider } from './context/NotificationContext';
+import { ROLES } from './services/constants';
+import ProtectedRoute from './components/layout/ProtectedRoute';
+import ProfileGate from './components/layout/ProfileGate';
+import RoleRoute from './components/layout/RoleRoute';
+import AppLayout from './components/layout/AppLayout';
+import CompleteProfile from './components/common/CompleteProfile';
+import PendingApproval from './components/layout/PendingApproval';
+import SharedProgress from './components/dashboard/SharedProgress';
+import ErrorPage from './components/common/ErrorPage';
+import SignIn from './pages/SignIn';
+import SignUp from './pages/SignUp';
+import Dashboard from './pages/Dashboard';
+import Learners from './pages/Learners';
+import Courses from './pages/Courses';
+import Instructors from './pages/Instructors';
+import Lessons from './pages/Lessons';
+import Vehicles from './pages/Vehicles';
+import Payments from './pages/Payments';
+
+export default function App() {
   return (
-    <div>
-      <h1>Driving School Management System</h1>
-      <p>Frontend application is running.</p>
-    </div>
+    <BrowserRouter>
+      <AuthProvider>
+        <NotificationProvider>
+          <Toaster
+            position="top-right"
+            toastOptions={{
+              style: {
+                border: '3px solid #000',
+                borderRadius: '6px',
+                boxShadow: '4px 4px 0 0 #000',
+                background: '#FFFDF5',
+                color: '#000',
+                fontWeight: 700,
+              },
+            }}
+          />
+          <Routes>
+            <Route path="/signin" element={<SignIn />} />
+            <Route path="/signup" element={<SignUp />} />
+            <Route path="/p/:token" element={<SharedProgress />} />
+
+            <Route
+              path="/complete-profile"
+              element={
+                <ProtectedRoute>
+                  <CompleteProfile />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/pending-approval"
+              element={
+                <ProtectedRoute>
+                  <PendingApproval />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              element={
+                <ProtectedRoute>
+                  <ProfileGate>
+                    <AppLayout />
+                  </ProfileGate>
+                </ProtectedRoute>
+              }
+            >
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/learners" element={<Learners />} />
+              <Route path="/learners/:id" element={<Learners />} />
+              <Route path="/courses" element={<Courses />} />
+              <Route
+                path="/instructors"
+                element={
+                  <RoleRoute allow={[ROLES.ADMIN, ROLES.INSTRUCTOR]}>
+                    <Instructors />
+                  </RoleRoute>
+                }
+              />
+              <Route
+                path="/instructors/:id"
+                element={
+                  <RoleRoute allow={[ROLES.ADMIN, ROLES.INSTRUCTOR]}>
+                    <Instructors />
+                  </RoleRoute>
+                }
+              />
+              <Route path="/lessons" element={<Lessons />} />
+              <Route
+                path="/vehicles"
+                element={
+                  <RoleRoute allow={[ROLES.ADMIN, ROLES.INSTRUCTOR]}>
+                    <Vehicles />
+                  </RoleRoute>
+                }
+              />
+              <Route
+                path="/vehicles/:id"
+                element={
+                  <RoleRoute allow={[ROLES.ADMIN, ROLES.INSTRUCTOR]}>
+                    <Vehicles />
+                  </RoleRoute>
+                }
+              />
+              <Route
+                path="/payments"
+                element={
+                  <RoleRoute allow={[ROLES.ADMIN, ROLES.STUDENT]}>
+                    <Payments />
+                  </RoleRoute>
+                }
+              />
+              <Route path="/unauthorized" element={<ErrorPage code={403} />} />
+            </Route>
+
+            <Route path="*" element={<ErrorPage code={404} />} />
+          </Routes>
+        </NotificationProvider>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
-
-export default App;

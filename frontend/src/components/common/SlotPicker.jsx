@@ -1,0 +1,184 @@
+import { useState, useEffect } from 'react';
+import { CalendarPlus, AlertCircle } from 'lucide-react';
+import { lessonsApi } from '../../services/api';
+import { formatTime, formatINR } from '../../services/format';
+import { getLessonCountdown, getExtraLessonPrice } from '../../services/rules';
+import { DEFAULT_SETTINGS } from '../../services/constants';
+import useFetch from '../../hooks/useFetch';
+import Input from './Input';
+import Select from './Select';
+import Button from './Button';
+import Badge from './Badge';
+
+export default function SlotPicker({
+  learner,
+  learners = [],
+  courses = [],
+  learnerLessons = [],
+  settings = DEFAULT_SETTINGS,
+  isAdmin = false,
+  onConfirm,
+  loading = false,
+}) {
+  const [selectedLearnerId, setSelectedLearnerId] = useState(learner?.id || learners[0]?.id || '');
+  const activeLearner =
+    learners.find((l) => Number(l.id) === Number(selectedLearnerId)) || learner;
+  const activeCourse = courses.find((c) => Number(c.id) === Number(activeLearner?.course_id)) || courses[1];
+
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [preferWoman, setPreferWoman] = useState(Boolean(activeLearner?.prefers_woman_instructor));
+  const [selectedSlot, setSelectedSlot] = useState(null);
+  const [chosenInstId, setChosenInstId] = useState('');
+  const [chosenVehId, setChosenVehId] = useState('');
+
+  const { data: availData, loading: loadingSlots } = useFetch(
+    () =>
+      lessonsApi.availability({
+        date,
+        course_id: activeCourse?.id || 2,
+        prefer_gender: preferWoman ? 'female' : '',
+      }),
+    [date, activeCourse?.id, preferWoman],
+    { enabled: Boolean(date && activeCourse?.id) }
+  );
+
+  const slots = availData?.items || [];
+
+  useEffect(() => {
+    setSelectedSlot(null);
+  }, [date, preferWoman, selectedLearnerId]);
+
+  const countdown = getLessonCountdown(
+    activeCourse,
+    learnerLessons.filter((l) => Number(l.learner_id) === Number(activeLearner?.id))
+  );
+  const extraPrice = getExtraLessonPrice(activeCourse, settings);
+
+  const pickSlot = (slot) => {
+    setSelectedSlot(slot);
+    setChosenInstId(slot.instructors[0]?.id || '');
+    setChosenVehId(slot.vehicles[0]?.id || '');
+  };
+
+  return (
+    <div className="space-y-5">
+      {countdown.isCourseUsedUp && (
+        <div className="flex items-center gap-2.5 rounded-md border-[3px] border-ink bg-warn/30 p-3.5 text-sm font-bold">
+          <AlertCircle className="h-5 w-5 shrink-0" />
+          <span>
+            Course lessons used up ({countdown.used}/{countdown.total}). This booking will be billed as an Extra Lesson ({formatINR(extraPrice)} + GST).
+          </span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+        {isAdmin && (
+          <Select
+            label="Learner"
+            value={selectedLearnerId}
+            onChange={(e) => setSelectedLearnerId(Number(e.target.value))}
+            options={learners.map((l) => ({ value: l.id, label: `${l.name} (${l.phone})` }))}
+          />
+        )}
+        <Input
+          label="Choose Date"
+          type="date"
+          min={new Date().toISOString().slice(0, 10)}
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+        />
+        <label className="flex items-center gap-2.5 min-h-[44px] px-3 rounded-md border-[3px] border-ink bg-white cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={preferWoman}
+            onChange={(e) => setPreferWoman(e.target.checked)}
+            className="h-4 w-4 accent-ink"
+          />
+          <span className="text-sm font-bold">Prefer Woman Instructor</span>
+        </label>
+      </div>
+
+      {loadingSlots ? (
+        <p className="text-sm font-bold text-ink/60 py-4">Checking live instructor & vehicle availability...</p>
+      ) : slots.length === 0 ? (
+        <div className="rounded-md border-[3px] border-dashed border-ink p-6 text-center text-sm font-bold text-ink/70">
+          No clash-free slots found for {date}. Try another date or turn off the filter.
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+          {slots.map((slot) => {
+            const active = selectedSlot?.start_time === slot.start_time;
+            return (
+              <button
+                key={slot.start_time}
+                type="button"
+                onClick={() => pickSlot(slot)}
+                className={`rounded-md border-[2.5px] border-ink p-2.5 text-center transition-all cursor-pointer min-h-[56px] ${
+                  active ? 'bg-primary shadow-[3px_3px_0_0_#000]' : 'bg-white hover:bg-muted'
+                }`}
+              >
+                <p className="font-mono text-sm font-extrabold">{formatTime(slot.start_time)}</p>
+                <p className="text-[11px] font-bold text-ink/65">
+                  {slot.instructors.length} inst · {slot.vehicles.length} veh
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {selectedSlot && (
+        <div className="rounded-md border-[3px] border-ink bg-accent/20 p-4 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="font-display text-base font-extrabold">
+              Confirm {formatTime(selectedSlot.start_time)} – {formatTime(selectedSlot.end_time)}
+            </h4>
+            <Badge color={countdown.isCourseUsedUp ? 'warn' : 'accent'}>
+              {countdown.isCourseUsedUp ? `Extra · ${formatINR(extraPrice)}` : `${countdown.remaining} course lessons left`}
+            </Badge>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Select
+              label="Choose Available Instructor"
+              value={chosenInstId}
+              onChange={(e) => setChosenInstId(Number(e.target.value))}
+              options={selectedSlot.instructors.map((i) => ({
+                value: i.id,
+                label: `${i.name} (${i.gender})`,
+              }))}
+            />
+            <Select
+              label="Choose Available Vehicle"
+              value={chosenVehId}
+              onChange={(e) => setChosenVehId(Number(e.target.value))}
+              options={selectedSlot.vehicles.map((v) => ({
+                value: v.id,
+                label: `${v.vehicle_number} — ${v.model}`,
+              }))}
+            />
+          </div>
+          <div className="flex justify-end">
+            <Button
+              variant="accent"
+              loading={loading}
+              onClick={() =>
+                onConfirm({
+                  learner_id: activeLearner?.id,
+                  instructor_id: Number(chosenInstId),
+                  vehicle_id: Number(chosenVehId),
+                  lesson_date: date,
+                  start_time: selectedSlot.start_time,
+                  end_time: selectedSlot.end_time,
+                  lesson_type: countdown.isCourseUsedUp ? 'extra' : 'regular',
+                  pickup_address: activeLearner?.pickup_address || activeLearner?.address || '',
+                })
+              }
+            >
+              <CalendarPlus className="h-4 w-4" /> Confirm Booking
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

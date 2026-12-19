@@ -1,0 +1,185 @@
+import { useState } from 'react';
+import { Car, Bike, Check, Edit3, ArrowRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import useAuth from '../hooks/useAuth';
+import useFetch from '../hooks/useFetch';
+import useMutation from '../hooks/useMutation';
+import { coursesApi, learnersApi } from '../services/api';
+import { can } from '../services/roles';
+import { COURSE_CARD_COLORS, ROLES } from '../services/constants';
+import { formatINR, toPaise, toRupees } from '../services/format';
+import PageHeader from '../components/common/PageHeader';
+import Button from '../components/common/Button';
+import Badge from '../components/common/Badge';
+import Modal from '../components/common/Modal';
+import Input from '../components/common/Input';
+import Skeleton from '../components/common/Skeleton';
+
+export default function Courses() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const coursesRes = useFetch(() => coursesApi.list(), []);
+  const learnerRes = useFetch(
+    () => learnersApi.get(user.learner_id),
+    [user?.learner_id],
+    { enabled: Boolean(user?.role === ROLES.STUDENT && user?.learner_id) }
+  );
+
+  const [editing, setEditing] = useState(null);
+  const [feeRupees, setFeeRupees] = useState('');
+  const [lessonsCount, setLessonsCount] = useState('');
+  const [durationMins, setDurationMins] = useState('');
+
+  const updateMut = useMutation(
+    ({ id, payload }) => coursesApi.update(id, payload),
+    {
+      successMessage: 'Course pricing updated',
+      onSuccess: () => {
+        setEditing(null);
+        coursesRes.refetch();
+      },
+    }
+  );
+
+  const enrollNextMut = useMutation(
+    (courseId) => learnersApi.update(user.learner_id, { course_id: courseId }),
+    {
+      successMessage: 'Enrolled in next course!',
+      onSuccess: () => learnerRes.refetch(),
+    }
+  );
+
+  const courses = coursesRes.data?.items || [];
+  const enrolledCourseId = learnerRes.data?.course_id;
+  const isAdmin = can(user?.role, 'manage_courses');
+  const isStudent = user?.role === ROLES.STUDENT;
+
+  const openEdit = (course) => {
+    setEditing(course);
+    setFeeRupees(String(toRupees(course.fee)));
+    setLessonsCount(String(course.total_lessons));
+    setDurationMins(String(course.lesson_duration));
+  };
+
+  if (coursesRes.loading) return <Skeleton variant="cards" rows={4} />;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Driving Courses"
+        subtitle="Clear, transparent Pune training packages — dual-control cars & scooters."
+      />
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {courses.map((course, idx) => {
+          const bg = COURSE_CARD_COLORS[idx % COURSE_CARD_COLORS.length];
+          const Icon = course.vehicle_type === 'scooter' ? Bike : Car;
+          const isEnrolled = isStudent && Number(enrolledCourseId) === Number(course.id);
+          const isSuggestedNext =
+            isStudent && !isEnrolled && (course.id === 4 || (enrolledCourseId === 1 && course.id === 3));
+
+          return (
+            <div
+              key={course.id}
+              className="relative rounded-md border-[3px] border-ink bg-card shadow-[6px_6px_0_0_#000] overflow-hidden flex flex-col justify-between"
+            >
+              {isEnrolled && (
+                <div className="absolute right-4 top-4 rotate-6 rounded border-[2.5px] border-ink bg-primary px-3 py-1 font-display text-xs font-extrabold uppercase shadow-[2px_2px_0_0_#000]">
+                  ENROLLED
+                </div>
+              )}
+
+              <div>
+                <div className={`${bg} border-b-[3px] border-ink p-5`}>
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-10 w-10 items-center justify-center rounded border-2 border-ink bg-white">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3 className="font-display text-xl font-extrabold">{course.name}</h3>
+                      <p className="text-xs font-bold uppercase text-ink/75">
+                        {course.total_lessons} lessons × {course.lesson_duration} min
+                      </p>
+                    </div>
+                  </div>
+                  <p className="font-mono text-3xl font-extrabold mt-4">{formatINR(course.fee)}</p>
+                </div>
+
+                <div className="p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold uppercase text-ink/60">Inclusions</span>
+                    {isAdmin && (
+                      <Badge color="muted">{course.enrolled_count ?? 0} active learners</Badge>
+                    )}
+                  </div>
+                  <ul className="space-y-2">
+                    {(course.inclusions || []).map((inc) => (
+                      <li key={inc} className="flex items-center gap-2 text-sm font-medium">
+                        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-accent">
+                          <Check className="h-3 w-3" />
+                        </span>
+                        <span>{inc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="border-t-[3px] border-ink bg-muted/50 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                {isAdmin ? (
+                  <Button size="sm" variant="secondary" onClick={() => openEdit(course)}>
+                    <Edit3 className="h-4 w-4" /> Edit Price & Lessons
+                  </Button>
+                ) : isEnrolled ? (
+                  <Button size="sm" variant="accent" onClick={() => navigate('/lessons?tab=book')}>
+                    Book Lesson <ArrowRight className="h-4 w-4" />
+                  </Button>
+                ) : isStudent ? (
+                  <Button
+                    size="sm"
+                    variant={isSuggestedNext ? 'primary' : 'secondary'}
+                    loading={enrollNextMut.loading}
+                    onClick={() => enrollNextMut.mutate(course.id)}
+                  >
+                    {isSuggestedNext ? 'Upgrade / Enroll Next Course' : 'Switch to Course'}
+                  </Button>
+                ) : (
+                  <span className="text-xs font-bold text-ink/70 uppercase">
+                    {course.vehicle_type} training
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <Modal open={Boolean(editing)} onClose={() => setEditing(null)} title={`Edit ${editing?.name}`} size="sm">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            updateMut.mutate({
+              id: editing.id,
+              payload: {
+                fee: toPaise(feeRupees),
+                total_lessons: Number(lessonsCount),
+                lesson_duration: Number(durationMins),
+              },
+            });
+          }}
+          className="space-y-4"
+        >
+          <Input label="Course Fee (₹)" type="number" required value={feeRupees} onChange={(e) => setFeeRupees(e.target.value)} />
+          <div className="grid grid-cols-2 gap-3">
+            <Input label="Total Lessons" type="number" required value={lessonsCount} onChange={(e) => setLessonsCount(e.target.value)} />
+            <Input label="Minutes / Lesson" type="number" required value={durationMins} onChange={(e) => setDurationMins(e.target.value)} />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setEditing(null)}>Cancel</Button>
+            <Button type="submit" variant="primary" loading={updateMut.loading}>Save Course</Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
