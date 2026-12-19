@@ -75,6 +75,9 @@ export const authMock = {
     if (!user) {
       throwApiError(401, 'Invalid email or password');
     }
+    if (user.is_active === false) {
+      throwApiError(403, 'Account is deactivated');
+    }
     const access_token = `fg-mock-jwt:${user.id}`;
     localStorage.setItem(TOKEN_KEY, access_token);
     return {

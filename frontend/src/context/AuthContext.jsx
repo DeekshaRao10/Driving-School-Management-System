@@ -64,8 +64,9 @@ export function AuthProvider({ children }) {
     const res = await authApi.login(credentials);
     localStorage.setItem(TOKEN_STORAGE_KEY, res.access_token);
     setToken(res.access_token);
-    setUser(res.user);
-    return res.user;
+    const signedInUser = res.user || (await authApi.me());
+    setUser(signedInUser);
+    return signedInUser;
   }, []);
 
   const register = useCallback(async (payload) => {

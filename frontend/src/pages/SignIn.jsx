@@ -11,6 +11,8 @@ import AuthLayout from '../components/layout/AuthLayout';
 import Input from '../components/common/Input';
 import Button from '../components/common/Button';
 
+const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
+
 const DEMO_ACCOUNTS = [
   { label: 'Admin', email: 'admin@firstgear.in', pass: 'admin123', color: 'bg-primary' },
   { label: 'Instructor', email: 'instructor@firstgear.in', pass: 'instructor123', color: 'bg-lilac' },
@@ -117,24 +119,25 @@ export default function SignIn() {
         </Link>
       </p>
 
-      {/* Quick demo fill buttons for testing roles */}
-      <div className="mt-6 border-t-2 border-ink/20 pt-4">
-        <p className="text-[11px] font-extrabold uppercase tracking-wider text-ink/60 mb-2">
-          Quick-fill Demo Accounts
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {DEMO_ACCOUNTS.map((acc) => (
-            <button
-              key={acc.email}
-              type="button"
-              onClick={() => fillDemo(acc)}
-              className={`rounded border-2 border-ink px-2.5 py-1 text-xs font-bold shadow-[2px_2px_0_0_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none cursor-pointer ${acc.color}`}
-            >
-              {acc.label}
-            </button>
-          ))}
+      {USE_MOCKS && (
+        <div className="mt-6 border-t-2 border-ink/20 pt-4">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-ink/60 mb-2">
+            Quick-fill Demo Accounts
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {DEMO_ACCOUNTS.map((acc) => (
+              <button
+                key={acc.email}
+                type="button"
+                onClick={() => fillDemo(acc)}
+                className={`rounded border-2 border-ink px-2.5 py-1 text-xs font-bold shadow-[2px_2px_0_0_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none cursor-pointer ${acc.color}`}
+              >
+                {acc.label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </AuthLayout>
   );
 }
