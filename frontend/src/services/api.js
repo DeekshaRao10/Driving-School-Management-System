@@ -1,0 +1,339 @@
+import axios from 'axios';
+import toast from 'react-hot-toast';
+import { authMock } from '../mocks/authMock';
+import { enquiriesMock } from '../mocks/enquiriesMock';
+import { learnersMock } from '../mocks/learnersMock';
+import { coursesMock } from '../mocks/coursesMock';
+import { instructorsMock } from '../mocks/instructorsMock';
+import { lessonsMock } from '../mocks/lessonsMock';
+import { progressMock } from '../mocks/progressMock';
+import { practiceTestsMock } from '../mocks/practiceTestsMock';
+import { licencesMock } from '../mocks/licencesMock';
+import { vehiclesMock } from '../mocks/vehiclesMock';
+import { paymentsMock } from '../mocks/paymentsMock';
+import { payrollMock } from '../mocks/payrollMock';
+import { reportsMock } from '../mocks/reportsMock';
+import { notificationsMock } from '../mocks/notificationsMock';
+import { settingsMock } from '../mocks/settingsMock';
+
+const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
+export const TOKEN_STORAGE_KEY = 'fg_access_token';
+
+export const http = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1',
+  headers: { 'Content-Type': 'application/json' },
+});
+
+http.interceptors.request.use((config) => {
+  const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+http.interceptors.response.use(
+  (res) => res,
+  (error) => {
+    const status = error.response?.status;
+    const detail = error.response?.data?.detail;
+    if (status === 401) {
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      window.dispatchEvent(new CustomEvent('fg:unauthorized'));
+    } else if (typeof detail === 'string') {
+      toast.error(detail);
+    }
+    return Promise.reject(error);
+  }
+);
+
+export function getApiErrorMessage(err, fallback = 'Something went wrong') {
+  const detail = err?.response?.data?.detail;
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail) && detail.length > 0) {
+    return detail.map((d) => d.msg || d.message || String(d)).join(', ');
+  }
+  return err?.message || fallback;
+}
+
+const dataOf = (promise) => promise.then((r) => r.data);
+
+export const authApi = {
+  register: (payload) =>
+    USE_MOCKS ? authMock.register(payload) : dataOf(http.post('/auth/register', payload)),
+  login: (payload) =>
+    USE_MOCKS ? authMock.login(payload) : dataOf(http.post('/auth/login', payload)),
+  me: () => (USE_MOCKS ? authMock.me() : dataOf(http.get('/auth/me'))),
+  updateMe: (payload) =>
+    USE_MOCKS ? authMock.updateMe(payload) : dataOf(http.put('/auth/me', payload)),
+  getMyLearnerProfile: () =>
+    USE_MOCKS ? authMock.getMyLearnerProfile() : dataOf(http.get('/learners/me')),
+  createLearnerProfile: (payload) =>
+    USE_MOCKS ? authMock.createLearnerProfile(payload) : dataOf(http.post('/learners/me', payload)),
+  updateLearnerProfile: (payload) =>
+    USE_MOCKS ? authMock.createLearnerProfile(payload) : dataOf(http.put('/learners/me', payload)),
+  getMyInstructorProfile: () =>
+    USE_MOCKS ? authMock.getMyInstructorProfile() : dataOf(http.get('/instructors/me')),
+  createInstructorProfile: (payload) =>
+    USE_MOCKS
+      ? authMock.createInstructorProfile(payload)
+      : dataOf(http.post('/instructors/me', payload)),
+  updateInstructorProfile: (payload) =>
+    USE_MOCKS
+      ? authMock.createInstructorProfile(payload)
+      : dataOf(http.put('/instructors/me', payload)),
+};
+
+export const enquiriesApi = {
+  list: (params) =>
+    USE_MOCKS ? enquiriesMock.list(params) : dataOf(http.get('/enquiries', { params })),
+  create: (payload) =>
+    USE_MOCKS ? enquiriesMock.create(payload) : dataOf(http.post('/enquiries', payload)),
+  update: (id, payload) =>
+    USE_MOCKS ? enquiriesMock.update(id, payload) : dataOf(http.put(`/enquiries/${id}`, payload)),
+  remove: (id) =>
+    USE_MOCKS ? enquiriesMock.remove(id) : dataOf(http.delete(`/enquiries/${id}`)),
+  convert: (id, learnerId) =>
+    USE_MOCKS
+      ? enquiriesMock.convert(id, learnerId)
+      : dataOf(http.post(`/enquiries/${id}/convert`, { learner_id: learnerId })),
+};
+
+export const learnersApi = {
+  list: (params) =>
+    USE_MOCKS ? learnersMock.list(params) : dataOf(http.get('/learners', { params })),
+  get: (id) => (USE_MOCKS ? learnersMock.get(id) : dataOf(http.get(`/learners/${id}`))),
+  create: (payload) =>
+    USE_MOCKS ? learnersMock.create(payload) : dataOf(http.post('/learners', payload)),
+  update: (id, payload) =>
+    USE_MOCKS ? learnersMock.update(id, payload) : dataOf(http.put(`/learners/${id}`, payload)),
+  remove: (id) =>
+    USE_MOCKS ? learnersMock.remove(id) : dataOf(http.delete(`/learners/${id}`)),
+  getHistory: (id) =>
+    USE_MOCKS ? learnersMock.getHistory(id) : dataOf(http.get(`/learners/${id}/history`)),
+  getDocuments: (id) =>
+    USE_MOCKS ? learnersMock.getDocuments(id) : dataOf(http.get(`/learners/${id}/documents`)),
+  addDocument: (id, payload) =>
+    USE_MOCKS
+      ? learnersMock.addDocument(id, payload)
+      : dataOf(http.post(`/learners/${id}/documents`, payload)),
+  saveSignature: (id, signature_data_url) =>
+    USE_MOCKS
+      ? learnersMock.saveSignature(id, signature_data_url)
+      : dataOf(http.post(`/learners/${id}/enrollment-signature`, { signature_data_url })),
+  createShareLink: (id) =>
+    USE_MOCKS
+      ? learnersMock.createShareLink(id)
+      : dataOf(http.post(`/learners/${id}/share-link`)),
+};
+
+export const coursesApi = {
+  list: () => (USE_MOCKS ? coursesMock.list() : dataOf(http.get('/courses'))),
+  create: (payload) =>
+    USE_MOCKS ? coursesMock.create(payload) : dataOf(http.post('/courses', payload)),
+  update: (id, payload) =>
+    USE_MOCKS ? coursesMock.update(id, payload) : dataOf(http.put(`/courses/${id}`, payload)),
+};
+
+export const instructorsApi = {
+  list: (params) =>
+    USE_MOCKS ? instructorsMock.list(params) : dataOf(http.get('/instructors', { params })),
+  get: (id) => (USE_MOCKS ? instructorsMock.get(id) : dataOf(http.get(`/instructors/${id}`))),
+  create: (payload) =>
+    USE_MOCKS ? instructorsMock.create(payload) : dataOf(http.post('/instructors', payload)),
+  update: (id, payload) =>
+    USE_MOCKS
+      ? instructorsMock.update(id, payload)
+      : dataOf(http.put(`/instructors/${id}`, payload)),
+  approve: (id) =>
+    USE_MOCKS
+      ? instructorsMock.approve(id)
+      : dataOf(http.put(`/instructors/${id}/approve`)),
+  reject: (id, reason) =>
+    USE_MOCKS
+      ? instructorsMock.reject(id, reason)
+      : dataOf(http.put(`/instructors/${id}/reject`, { reason })),
+  getLeaves: (id) =>
+    USE_MOCKS ? instructorsMock.getLeaves(id) : dataOf(http.get(`/instructors/${id}/leaves`)),
+  addLeave: (id, payload) =>
+    USE_MOCKS
+      ? instructorsMock.addLeave(id, payload)
+      : dataOf(http.post(`/instructors/${id}/leaves`, payload)),
+};
+
+export const lessonsApi = {
+  list: (params) =>
+    USE_MOCKS ? lessonsMock.list(params) : dataOf(http.get('/lessons', { params })),
+  availability: (params) =>
+    USE_MOCKS
+      ? lessonsMock.availability(params)
+      : dataOf(http.get('/lessons/availability', { params })),
+  create: (payload) =>
+    USE_MOCKS ? lessonsMock.create(payload) : dataOf(http.post('/lessons', payload)),
+  update: (id, payload) =>
+    USE_MOCKS ? lessonsMock.update(id, payload) : dataOf(http.put(`/lessons/${id}`, payload)),
+  remove: (id) =>
+    USE_MOCKS ? lessonsMock.remove(id) : dataOf(http.delete(`/lessons/${id}`)),
+};
+
+export const progressApi = {
+  getLessonFeedback: (lessonId) =>
+    USE_MOCKS
+      ? progressMock.getLessonFeedback(lessonId)
+      : dataOf(http.get(`/lessons/${lessonId}/feedback`)),
+  addLessonFeedback: (lessonId, payload) =>
+    USE_MOCKS
+      ? progressMock.addLessonFeedback(lessonId, payload)
+      : dataOf(http.post(`/lessons/${lessonId}/feedback`, payload)),
+  getLearnerProgress: (learnerId) =>
+    USE_MOCKS
+      ? progressMock.getLearnerProgress(learnerId)
+      : dataOf(http.get(`/learners/${learnerId}/progress`)),
+  getPublicProgress: (token) =>
+    USE_MOCKS
+      ? progressMock.getPublicProgress(token)
+      : dataOf(http.get(`/public/progress/${token}`)),
+};
+
+export const practiceTestsApi = {
+  list: () => (USE_MOCKS ? practiceTestsMock.list() : dataOf(http.get('/practice-tests'))),
+  get: (id) =>
+    USE_MOCKS ? practiceTestsMock.get(id) : dataOf(http.get(`/practice-tests/${id}`)),
+  submitAttempt: (id, payload) =>
+    USE_MOCKS
+      ? practiceTestsMock.submitAttempt(id, payload)
+      : dataOf(http.post(`/practice-tests/${id}/attempts`, payload)),
+  listAttempts: (params) =>
+    USE_MOCKS
+      ? practiceTestsMock.listAttempts(params)
+      : dataOf(http.get('/practice-attempts', { params })),
+  readiness: (params) =>
+    USE_MOCKS
+      ? practiceTestsMock.readiness(params)
+      : dataOf(http.get('/practice-tests/readiness', { params })),
+};
+
+export const licencesApi = {
+  list: (params) =>
+    USE_MOCKS ? licencesMock.list(params) : dataOf(http.get('/licences', { params })),
+  get: (learnerId) =>
+    USE_MOCKS ? licencesMock.get(learnerId) : dataOf(http.get(`/licences/${learnerId}`)),
+  update: (learnerId, payload) =>
+    USE_MOCKS
+      ? licencesMock.update(learnerId, payload)
+      : dataOf(http.put(`/licences/${learnerId}`, payload)),
+  listTests: (params) =>
+    USE_MOCKS ? licencesMock.listTests(params) : dataOf(http.get('/rto-tests', { params })),
+  createTest: (payload) =>
+    USE_MOCKS ? licencesMock.createTest(payload) : dataOf(http.post('/rto-tests', payload)),
+  updateTest: (id, payload) =>
+    USE_MOCKS ? licencesMock.updateTest(id, payload) : dataOf(http.put(`/rto-tests/${id}`, payload)),
+};
+
+export const vehiclesApi = {
+  list: (params) =>
+    USE_MOCKS ? vehiclesMock.list(params) : dataOf(http.get('/vehicles', { params })),
+  get: (id) => (USE_MOCKS ? vehiclesMock.get(id) : dataOf(http.get(`/vehicles/${id}`))),
+  create: (payload) =>
+    USE_MOCKS ? vehiclesMock.create(payload) : dataOf(http.post('/vehicles', payload)),
+  update: (id, payload) =>
+    USE_MOCKS ? vehiclesMock.update(id, payload) : dataOf(http.put(`/vehicles/${id}`, payload)),
+  getDocuments: (id) =>
+    USE_MOCKS ? vehiclesMock.getDocuments(id) : dataOf(http.get(`/vehicles/${id}/documents`)),
+  addDocument: (id, payload) =>
+    USE_MOCKS
+      ? vehiclesMock.addDocument(id, payload)
+      : dataOf(http.post(`/vehicles/${id}/documents`, payload)),
+  getServices: (id) =>
+    USE_MOCKS ? vehiclesMock.getServices(id) : dataOf(http.get(`/vehicles/${id}/services`)),
+  addService: (id, payload) =>
+    USE_MOCKS
+      ? vehiclesMock.addService(id, payload)
+      : dataOf(http.post(`/vehicles/${id}/services`, payload)),
+  getFuelLogs: (id) =>
+    USE_MOCKS ? vehiclesMock.getFuelLogs(id) : dataOf(http.get(`/vehicles/${id}/fuel-logs`)),
+  addFuelLog: (id, payload) =>
+    USE_MOCKS
+      ? vehiclesMock.addFuelLog(id, payload)
+      : dataOf(http.post(`/vehicles/${id}/fuel-logs`, payload)),
+  listBreakdowns: () =>
+    USE_MOCKS ? vehiclesMock.listBreakdowns() : dataOf(http.get('/breakdowns')),
+  reportBreakdown: (payload) =>
+    USE_MOCKS ? vehiclesMock.reportBreakdown(payload) : dataOf(http.post('/breakdowns', payload)),
+  updateBreakdown: (id, payload) =>
+    USE_MOCKS
+      ? vehiclesMock.updateBreakdown(id, payload)
+      : dataOf(http.put(`/breakdowns/${id}`, payload)),
+  reassignBreakdown: (id, assignments) =>
+    USE_MOCKS
+      ? vehiclesMock.reassignBreakdown(id, assignments)
+      : dataOf(http.post(`/breakdowns/${id}/reassign`, { assignments })),
+  listFines: () => (USE_MOCKS ? vehiclesMock.listFines() : dataOf(http.get('/fines'))),
+  createFine: (payload) =>
+    USE_MOCKS ? vehiclesMock.createFine(payload) : dataOf(http.post('/fines', payload)),
+  updateFine: (id, payload) =>
+    USE_MOCKS ? vehiclesMock.updateFine(id, payload) : dataOf(http.put(`/fines/${id}`, payload)),
+};
+
+export const paymentsApi = {
+  list: (params) =>
+    USE_MOCKS ? paymentsMock.list(params) : dataOf(http.get('/payments', { params })),
+  create: (payload) =>
+    USE_MOCKS ? paymentsMock.create(payload) : dataOf(http.post('/payments', payload)),
+  listInvoices: (params) =>
+    USE_MOCKS ? paymentsMock.listInvoices(params) : dataOf(http.get('/invoices', { params })),
+  getInvoice: (id) =>
+    USE_MOCKS ? paymentsMock.getInvoice(id) : dataOf(http.get(`/invoices/${id}`)),
+  createInvoice: (payload) =>
+    USE_MOCKS ? paymentsMock.createInvoice(payload) : dataOf(http.post('/invoices', payload)),
+  listDues: () => (USE_MOCKS ? paymentsMock.listDues() : dataOf(http.get('/dues'))),
+};
+
+export const payrollApi = {
+  list: (params) =>
+    USE_MOCKS ? payrollMock.list(params) : dataOf(http.get('/payroll', { params })),
+  getInstructor: (instructorId, params) =>
+    USE_MOCKS
+      ? payrollMock.getInstructorPayroll(instructorId, params)
+      : dataOf(http.get(`/payroll/${instructorId}`, { params })),
+  update: (id, payload) =>
+    USE_MOCKS ? payrollMock.update(id, payload) : dataOf(http.put(`/payroll/${id}`, payload)),
+};
+
+export const reportsApi = {
+  dashboard: () => (USE_MOCKS ? reportsMock.dashboard() : dataOf(http.get('/dashboard'))),
+  summary: (params) =>
+    USE_MOCKS ? reportsMock.summary(params) : dataOf(http.get('/reports/summary', { params })),
+  incomeByCourse: () =>
+    USE_MOCKS ? reportsMock.incomeByCourse() : dataOf(http.get('/reports/income-by-course')),
+  vehicleCosts: () =>
+    USE_MOCKS ? reportsMock.vehicleCosts() : dataOf(http.get('/reports/vehicle-costs')),
+  passRate: () => (USE_MOCKS ? reportsMock.passRate() : dataOf(http.get('/reports/pass-rate'))),
+  enquiryConversion: () =>
+    USE_MOCKS
+      ? reportsMock.enquiryConversion()
+      : dataOf(http.get('/reports/enquiry-conversion')),
+  breakdowns: () =>
+    USE_MOCKS ? reportsMock.breakdowns() : dataOf(http.get('/reports/breakdowns')),
+};
+
+export const notificationsApi = {
+  list: (userId) =>
+    USE_MOCKS ? notificationsMock.list(userId) : dataOf(http.get('/notifications')),
+  markRead: (id) =>
+    USE_MOCKS ? notificationsMock.markRead(id) : dataOf(http.put(`/notifications/${id}/read`)),
+  markAllRead: (userId) =>
+    USE_MOCKS
+      ? notificationsMock.markAllRead(userId)
+      : dataOf(http.put('/notifications/read-all')),
+};
+
+export const settingsApi = {
+  get: () => (USE_MOCKS ? settingsMock.get() : dataOf(http.get('/settings'))),
+  update: (payload) =>
+    USE_MOCKS ? settingsMock.update(payload) : dataOf(http.put('/settings', payload)),
+  listUsers: () => (USE_MOCKS ? settingsMock.listUsers() : dataOf(http.get('/users'))),
+  createUser: (payload) =>
+    USE_MOCKS ? settingsMock.createUser(payload) : dataOf(http.post('/users', payload)),
+  resetDemo: () => settingsMock.resetDemo(),
+};
