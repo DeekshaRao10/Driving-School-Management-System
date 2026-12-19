@@ -1,20 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" fill="none">
-  <g stroke="#1C1917" stroke-width="1.6" stroke-linecap="round" opacity="0.55">
-    <line x1="22" y1="54" x2="50" y2="30"/>
-    <line x1="190" y1="48" x2="218" y2="24"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 280" fill="none">
+  <g stroke="#1C1917" stroke-width="1.4" stroke-linecap="round" opacity="0.45">
+    <line x1="28" y1="54" x2="60" y2="28"/>
+    <line x1="316" y1="52" x2="348" y2="26"/>
   </g>
+
+  <!-- Bold #A52A2A circular editorial backdrop -->
+  <circle cx="190" cy="142" r="106" fill="#A52A2A"/>
+  <circle cx="190" cy="142" r="106" stroke="#1C1917" stroke-width="1.8"/>
+  <path d="M100 176 Q190 156 280 176" stroke="#FCFBF7" stroke-width="1.2" opacity="0.35" stroke-dasharray="5 4"/>
+
+  <!-- Steering wheel & dashboard emblem top-right -->
   <g stroke="#1C1917" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="96" cy="90" r="46" fill="#FCFBF7"/>
-    <circle cx="96" cy="90" r="34" fill="none" stroke="#A52A2A" stroke-dasharray="4 3"/>
-    <circle cx="96" cy="90" r="10" fill="#A52A2A"/>
-    <path d="M58 90 H86 M106 90 H134 M96 100 V128" stroke-width="2.4"/>
-    <!-- Striped cone / key notebook -->
-    <rect x="148" y="64" width="48" height="68" rx="4" fill="#FCFBF7"/>
-    <line x1="158" y1="84" x2="186" y2="84" stroke="#A52A2A"/>
-    <line x1="158" y1="98" x2="182" y2="98"/>
-    <line x1="158" y1="112" x2="176" y2="112"/>
-    <path d="M156 54 V64 M172 54 V64 M188 54 V64" stroke="#A52A2A" stroke-width="2"/>
+    <circle cx="256" cy="94" r="30" fill="#FCFBF7"/>
+    <circle cx="256" cy="94" r="21" fill="none" stroke="#A52A2A" stroke-dasharray="4 3"/>
+    <circle cx="256" cy="94" r="7" fill="#A52A2A"/>
+    <path d="M235 94 H249 M263 94 H277 M256 101 V115" stroke-width="2.2"/>
   </g>
-  <line x1="28" y1="154" x2="212" y2="154" stroke="#1C1917" stroke-width="1.8"/>
-  <rect x="164" y="154" width="22" height="8" fill="#A52A2A" stroke="#1C1917" stroke-width="1.4"/>
+
+  <!-- Instructor with clipboard standing cheerfully -->
+  <g stroke="#1C1917" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Striped cone left -->
+    <polygon points="86,246 102,198 116,246" fill="#FCFBF7"/>
+    <polygon points="92,226 110,226 113,235 89,235" fill="#A52A2A" stroke="none"/>
+    <polygon points="86,246 102,198 116,246" fill="none"/>
+    <rect x="80" y="242" width="42" height="6" rx="2" fill="#FCFBF7"/>
+
+    <!-- Instructor body -->
+    <path d="M150 202 V246 M174 202 V246" fill="none" stroke-width="2.4"/>
+    <path d="M144 246 H156 M168 246 H180" stroke="#A52A2A" stroke-width="3"/>
+    <path d="M138 134 C138 122 186 122 188 134 L194 202 H132 Z" fill="#FCFBF7"/>
+    <!-- Striped sleeve accent -->
+    <path d="M154 128 L163 142 L172 128" fill="#A52A2A"/>
+    <!-- Clipboard in hand -->
+    <rect x="176" y="146" width="38" height="48" rx="4" fill="#FCFBF7"/>
+    <rect x="188" y="140" width="14" height="8" rx="2" fill="#A52A2A"/>
+    <line x1="184" y1="162" x2="206" y2="162" stroke="#A52A2A"/>
+    <line x1="184" y1="172" x2="204" y2="172"/>
+    <line x1="184" y1="182" x2="198" y2="182"/>
+    <!-- Head -->
+    <circle cx="163" cy="100" r="18" fill="#FCFBF7"/>
+    <path d="M145 96 C148 76 178 76 181 96 C174 88 152 88 145 96 Z" fill="#1C1917"/>
+    <circle cx="169" cy="100" r="2" fill="#1C1917" stroke="none"/>
+    <path d="M162 110 Q168 113 173 109" stroke="#A52A2A" stroke-width="2.2"/>
+  </g>
+
+  <!-- Learner car nose entering right -->
+  <g stroke="#1C1917" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M224 238 C226 222 238 214 256 212 L274 186 H322 L338 212 L348 224 V238 Z" fill="#FCFBF7"/>
+    <rect x="224" y="226" width="124" height="10" fill="#A52A2A"/>
+    <path d="M262 210 L276 192 H302 V210 Z" fill="#F6F1E7"/>
+    <circle cx="256" cy="240" r="13" fill="#1C1917"/>
+    <circle cx="256" cy="240" r="5" fill="#FCFBF7"/>
+    <circle cx="322" cy="240" r="13" fill="#1C1917"/>
+    <circle cx="322" cy="240" r="5" fill="#FCFBF7"/>
+  </g>
+
+  <!-- Baseline -->
+  <line x1="20" y1="248" x2="360" y2="248" stroke="#1C1917" stroke-width="1.8"/>
+  <rect x="296" y="248" width="24" height="9" fill="#A52A2A" stroke="#1C1917" stroke-width="1.4"/>
 </svg>

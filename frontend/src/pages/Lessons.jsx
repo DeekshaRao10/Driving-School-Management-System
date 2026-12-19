@@ -423,7 +423,7 @@ export default function Lessons() {
         }
       >
         {cancelTarget && isLateCancel(cancelTarget.lesson_date, cancelTarget.start_time) && (
-          <div className="flex items-center gap-2 rounded border-2 border-ink bg-warn/30 p-2.5 text-xs font-bold">
+          <div className="flex items-center gap-2 rounded-xl border border-warn/40 bg-warn/15 p-2.5 text-xs font-bold">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>Late cancellation rule (&lt; 3 hours) applies.</span>
           </div>

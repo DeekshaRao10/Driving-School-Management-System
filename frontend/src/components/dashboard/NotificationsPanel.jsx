@@ -2,6 +2,7 @@ import { CheckCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useNotifications } from '../../context/NotificationContext';
 import { formatDateTime } from '../../services/format';
+import spotEmpty from '../../assets/spot-empty.svg';
 import Card from '../common/Card';
 import Button from '../common/Button';
 import Badge from '../common/Badge';
@@ -24,7 +25,10 @@ export default function NotificationsPanel() {
       }
     >
       {notifications.length === 0 ? (
-        <p className="text-sm text-ink/60 py-6 text-center">No notifications right now.</p>
+        <div className="flex flex-col items-center py-8 text-center">
+          <img src={spotEmpty} alt="All caught up" className="h-24 w-28 object-contain mb-3 fg-float" />
+          <p className="text-sm font-semibold text-ink/60">No notifications right now — all caught up.</p>
+        </div>
       ) : (
         <div className="space-y-3">
           {notifications.map((n) => (

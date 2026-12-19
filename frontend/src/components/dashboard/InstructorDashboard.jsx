@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Phone, MapPin, AlertTriangle, CheckCircle2, Clock, Wallet } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Phone, MapPin, CheckCircle2, Clock, Wallet, ArrowUpRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import useAuth from '../../hooks/useAuth';
 import useFetch from '../../hooks/useFetch';
@@ -11,6 +12,7 @@ import heroInstructor from '../../assets/hero-instructor.svg';
 import spotCalendar from '../../assets/spot-calendar.svg';
 import spotCar from '../../assets/spot-car.svg';
 import spotRupee from '../../assets/spot-rupee.svg';
+import spotEnquiry from '../../assets/spot-enquiry.svg';
 import Card from '../common/Card';
 import Button from '../common/Button';
 import Badge from '../common/Badge';
@@ -22,6 +24,7 @@ import Skeleton from '../common/Skeleton';
 
 export default function InstructorDashboard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const today = todayISO();
   const currMonth = today.slice(0, 7);
   const { learnerById, vehicleById, vehicles } = useLookups();
@@ -80,34 +83,107 @@ export default function InstructorDashboard() {
 
   const firstName = user?.full_name?.split(' ')[0] || 'Instructor';
 
+  const quickTiles = [
+    {
+      label: 'Breakdown',
+      sub: 'Alert office',
+      art: spotCar,
+      featured: true,
+      onClick: () => setBreakdownOpen(true),
+    },
+    {
+      label: 'My Lessons',
+      sub: `${todayLessons.length} today`,
+      art: spotCalendar,
+      onClick: () => navigate('/lessons'),
+    },
+    {
+      label: 'My Learners',
+      sub: `${myLearnerIds.size} active`,
+      art: spotEnquiry,
+      onClick: () => navigate('/learners'),
+    },
+    {
+      label: 'My Pay',
+      sub: formatINR(monthPay?.amount ?? 0),
+      art: spotRupee,
+      onClick: () => navigate('/instructors?tab=payroll'),
+    },
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border border-ink/15 bg-card p-6 sm:p-8 shadow-[0_10px_32px_-10px_rgba(28,25,23,0.08)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-        <div className="space-y-3 max-w-xl">
-          <div className="inline-flex items-center gap-2 rounded-full bg-blush px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
-            Instructor Day View · {formatDate(today)}
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-ink leading-tight">
-            Hello, {firstName}.
-          </h1>
-          <p className="text-sm sm:text-base font-medium text-ink/65">
-            You have {todayLessons.length} driving session(s) scheduled today.
+      {/* Split Editorial Showcase */}
+      <div className="rounded-3xl border border-ink/15 bg-card overflow-hidden shadow-[0_14px_40px_-14px_rgba(28,25,23,0.1)] grid grid-cols-1 lg:grid-cols-12">
+        <div className="lg:col-span-5 bg-blush/45 border-b lg:border-b-0 lg:border-r border-ink/12 p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+          <img
+            src={heroInstructor}
+            alt="Instructor steering wheel editorial illustration"
+            className="w-full max-w-[260px] h-auto object-contain fg-float"
+          />
+          <p className="mt-3 text-[11px] font-bold uppercase tracking-widest text-primary">
+            Instructor Day Sheet · {formatDate(today)}
           </p>
-          <div className="pt-1">
-            <Button variant="primary" size="sm" onClick={() => setBreakdownOpen(true)}>
-              <AlertTriangle className="h-4 w-4" /> Report Vehicle Breakdown
-            </Button>
+        </div>
+
+        <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-blush/70 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+              On Duty · Pune
+            </div>
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-ink leading-tight mt-3">
+              Hello, {firstName}.
+            </h1>
+            <p className="text-sm sm:text-base font-medium text-ink/65 mt-1.5">
+              You have {todayLessons.length} driving session(s) scheduled today and {upcomingTests.length} learner(s) nearing RTO tests.
+            </p>
+          </div>
+
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-ink/45 mb-3">
+              Quick Actions
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {quickTiles.map((tile) => (
+                <button
+                  key={tile.label}
+                  type="button"
+                  onClick={tile.onClick}
+                  className={`group flex flex-col items-center justify-between rounded-2xl border p-3 text-center transition-all duration-200 cursor-pointer hover:-translate-y-1 ${
+                    tile.featured
+                      ? 'bg-primary border-primary text-white shadow-[0_10px_24px_-8px_rgba(165,42,42,0.45)]'
+                      : 'bg-paper/75 border-ink/12 text-ink hover:bg-card hover:border-primary/40 hover:shadow-sm'
+                  }`}
+                >
+                  <div
+                    className={`flex h-12 w-12 items-center justify-center rounded-xl border p-1.5 transition-transform duration-200 group-hover:scale-105 ${
+                      tile.featured ? 'bg-card border-white/40' : 'bg-card border-ink/10'
+                    }`}
+                  >
+                    <img src={tile.art} alt="" className="h-full w-full object-contain" />
+                  </div>
+                  <div className="mt-2.5">
+                    <p className="text-xs font-extrabold leading-tight flex items-center justify-center gap-0.5">
+                      {tile.label}
+                      <ArrowUpRight className="h-3 w-3 opacity-70" />
+                    </p>
+                    <p
+                      className={`text-[10px] font-medium mt-0.5 ${
+                        tile.featured ? 'text-white/80' : 'text-ink/55'
+                      }`}
+                    >
+                      {tile.sub}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-        <img
-          src={heroInstructor}
-          alt="Instructor steering wheel editorial illustration"
-          className="h-36 w-48 object-contain shrink-0 self-center lg:self-auto fg-float"
-        />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard label="Lessons Today" value={todayLessons.length} icon={Clock} art={spotCalendar} color="bg-ink text-white" />
+        <StatCard label="Lessons Today" value={todayLessons.length} icon={Clock} art={spotCalendar} tone="auburn" />
         <StatCard
           label="Hours This Month"
           value={`${monthPay?.hours_taught ?? 0} hrs`}
@@ -121,7 +197,7 @@ export default function InstructorDashboard() {
           hint={monthPay?.status === 'paid' ? 'Paid' : 'Pending month-end'}
           icon={Wallet}
           art={spotRupee}
-          color="bg-blush/60"
+          tone="blush"
         />
       </div>
 

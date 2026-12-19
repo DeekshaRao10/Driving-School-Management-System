@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Users, CalendarClock, IndianRupee, Car, PhoneCall, IdCard, Plus } from 'lucide-react';
+import { Users, CalendarClock, IndianRupee, Car, ArrowUpRight } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
 import { reportsApi, lessonsApi, vehiclesApi, licencesApi, enquiriesApi } from '../../services/api';
 import { formatINR, formatTime, todayISO } from '../../services/format';
@@ -13,6 +13,7 @@ import spotEnquiry from '../../assets/spot-enquiry.svg';
 import spotCalendar from '../../assets/spot-calendar.svg';
 import spotRupee from '../../assets/spot-rupee.svg';
 import spotCar from '../../assets/spot-car.svg';
+import spotLicence from '../../assets/spot-licence.svg';
 import StatCard from './StatCard';
 import AlertList from './AlertList';
 import Card from '../common/Card';
@@ -156,38 +157,116 @@ export default function AdminDashboard() {
 
   const firstName = user?.full_name?.split(' ')[0] || 'Admin';
 
+  const quickTiles = [
+    {
+      label: 'Book Lesson',
+      sub: 'Timetable',
+      art: spotCalendar,
+      to: '/lessons?tab=book',
+      featured: true,
+    },
+    {
+      label: 'Enquiries',
+      sub: `${kpi?.open_enquiries ?? 0} open`,
+      art: spotEnquiry,
+      to: '/learners?tab=enquiries',
+    },
+    {
+      label: 'Licences',
+      sub: 'RTO pipeline',
+      art: spotLicence,
+      to: '/learners?tab=licences',
+    },
+    {
+      label: 'Fleet',
+      sub: '18 vehicles',
+      art: spotCar,
+      to: '/vehicles',
+    },
+    {
+      label: 'Billing',
+      sub: 'GST & dues',
+      art: spotRupee,
+      to: '/payments',
+    },
+  ];
+
   return (
     <div className="space-y-6">
-      {/* Editorial Hero Composition */}
-      <div className="rounded-3xl border border-ink/15 bg-card p-6 sm:p-8 shadow-[0_10px_32px_-10px_rgba(28,25,23,0.08)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-        <div className="space-y-3 max-w-xl">
-          <div className="inline-flex items-center gap-2 rounded-full bg-blush px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+      {/* Split Editorial Showcase & Illustrated Category Strip */}
+      <div className="rounded-3xl border border-ink/15 bg-card overflow-hidden shadow-[0_14px_40px_-14px_rgba(28,25,23,0.1)] grid grid-cols-1 lg:grid-cols-12">
+        {/* Left Framed Editorial Story Panel (matches SignIn/SignUp aesthetic) */}
+        <div className="lg:col-span-5 bg-blush/45 border-b lg:border-b-0 lg:border-r border-ink/12 p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+          <img
+            src={heroAdmin}
+            alt="FirstGear operations editorial illustration"
+            className="w-full max-w-[270px] h-auto object-contain fg-float"
+          />
+          <p className="mt-3 text-[11px] font-bold uppercase tracking-widest text-primary">
             FirstGear Pune · Control Tower
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-ink leading-tight">
-            Hello, {firstName}.
-          </h1>
-          <p className="text-sm sm:text-base font-medium text-ink/65">
-            {todayLessons.length} lessons on today&apos;s schedule · {kpi?.open_enquiries ?? 0} open enquiries · {kpi?.vehicles_off_road ?? 0} vehicle(s) off-road.
           </p>
-          <div className="flex flex-wrap items-center gap-2.5 pt-2">
-            <Button variant="primary" size="sm" onClick={() => navigate('/lessons?tab=book')}>
-              <Plus className="h-4 w-4" /> Book Lesson
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => navigate('/learners?tab=enquiries')}>
-              <PhoneCall className="h-4 w-4" /> New Enquiry
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => navigate('/learners?tab=licences')}>
-              <IdCard className="h-4 w-4" /> Licence Pipeline
-            </Button>
-          </div>
+          <p className="text-xs font-medium text-ink/60 mt-1 max-w-xs">
+            12 dual-control cars · 6 scooters · 10 instructors on roster
+          </p>
         </div>
 
-        <img
-          src={heroAdmin}
-          alt="FirstGear operations editorial illustration"
-          className="h-36 w-48 sm:h-40 sm:w-56 object-contain shrink-0 self-center lg:self-auto fg-float"
-        />
+        {/* Right Editorial Greeting & Illustrated Category Tiles */}
+        <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-blush/70 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+              Today&apos;s Brief
+            </div>
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-ink leading-tight mt-3">
+              Hello, {firstName}.
+            </h1>
+            <p className="text-sm sm:text-base font-medium text-ink/65 mt-1.5">
+              What are you managing today? {todayLessons.length} scheduled lessons · {kpi?.open_enquiries ?? 0} open enquiries ·{' '}
+              {kpi?.vehicles_off_road ?? 0} vehicle(s) off-road.
+            </p>
+          </div>
+
+          {/* Square Illustrated Action Tiles (inspired by reference card strip) */}
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-ink/45 mb-3">
+              Quick Workspace Jump
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              {quickTiles.map((tile) => (
+                <button
+                  key={tile.label}
+                  type="button"
+                  onClick={() => navigate(tile.to)}
+                  className={`group flex flex-col items-center justify-between rounded-2xl border p-3 text-center transition-all duration-200 cursor-pointer hover:-translate-y-1 ${
+                    tile.featured
+                      ? 'bg-primary border-primary text-white shadow-[0_10px_24px_-8px_rgba(165,42,42,0.45)]'
+                      : 'bg-paper/75 border-ink/12 text-ink hover:bg-card hover:border-primary/40 hover:shadow-sm'
+                  }`}
+                >
+                  <div
+                    className={`flex h-12 w-12 items-center justify-center rounded-xl border p-1.5 transition-transform duration-200 group-hover:scale-105 ${
+                      tile.featured ? 'bg-card border-white/40' : 'bg-card border-ink/10'
+                    }`}
+                  >
+                    <img src={tile.art} alt="" className="h-full w-full object-contain" />
+                  </div>
+                  <div className="mt-2.5">
+                    <p className="text-xs font-extrabold leading-tight flex items-center justify-center gap-0.5">
+                      {tile.label}
+                      <ArrowUpRight className="h-3 w-3 opacity-70" />
+                    </p>
+                    <p
+                      className={`text-[10px] font-medium mt-0.5 ${
+                        tile.featured ? 'text-white/80' : 'text-ink/55'
+                      }`}
+                    >
+                      {tile.sub}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Balanced 4-Column Executive KPI Strip */}
@@ -214,7 +293,7 @@ export default function AdminDashboard() {
           hint={`Today: ${formatINR(kpi?.income_today ?? 0)} · Dues: ${formatINR(kpi?.dues_outstanding ?? 0)}`}
           icon={IndianRupee}
           art={spotRupee}
-          color="bg-ink text-white"
+          tone="auburn"
           onClick={() => navigate('/payments')}
         />
         <StatCard
@@ -223,7 +302,7 @@ export default function AdminDashboard() {
           hint={kpi?.vehicles_off_road ? `${kpi.vehicles_off_road} off-road (tap to inspect)` : 'All vehicles available'}
           icon={Car}
           art={spotCar}
-          color={kpi?.vehicles_off_road > 0 ? 'bg-blush' : 'bg-card'}
+          tone={kpi?.vehicles_off_road > 0 ? 'blush' : 'paper'}
           onClick={() => navigate('/vehicles')}
         />
       </div>

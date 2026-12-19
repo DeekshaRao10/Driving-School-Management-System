@@ -356,13 +356,13 @@ export default function Learners() {
                   <XAxis dataKey="name" />
                   <YAxis domain={[0, 100]} />
                   <Tooltip />
-                  <Line type="monotone" dataKey="score" stroke="#000" strokeWidth={3} dot={{ r: 5, fill: '#3BCEAC', stroke: '#000', strokeWidth: 2 }} />
+                  <Line type="monotone" dataKey="score" stroke="#A52A2A" strokeWidth={2.5} dot={{ r: 5, fill: '#A52A2A', stroke: '#FCFBF7', strokeWidth: 2 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
             <div className="space-y-2">
               {attempts.map((a) => (
-                <div key={a.id} className="flex items-center justify-between rounded border-2 border-ink bg-paper px-3 py-2 text-sm">
+                <div key={a.id} className="flex items-center justify-between rounded-xl border border-ink/12 bg-paper px-3.5 py-2.5 text-sm">
                   <span className="font-bold">{a.test_title}</span>
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs text-ink/60">{formatDate(a.taken_at)}</span>
@@ -586,7 +586,7 @@ export default function Learners() {
               ) : (
                 <div className="space-y-3">
                   {rtoTests.map((t) => (
-                    <div key={t.id} className="rounded border-2 border-ink bg-paper p-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div key={t.id} className="rounded-xl border border-ink/12 bg-paper p-3.5 flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <p className="font-bold text-sm uppercase">
                           {t.test_type} Test (Attempt #{t.attempt_no})

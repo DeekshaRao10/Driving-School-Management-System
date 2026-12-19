@@ -5,6 +5,10 @@ import { reportsApi } from '../../services/api';
 import { formatINR } from '../../services/format';
 import { exportToCsv } from '../../services/csv';
 import useFetch from '../../hooks/useFetch';
+import spotRupee from '../../assets/spot-rupee.svg';
+import spotLicence from '../../assets/spot-licence.svg';
+import spotCar from '../../assets/spot-car.svg';
+import spotEnquiry from '../../assets/spot-enquiry.svg';
 import Card from '../common/Card';
 import Button from '../common/Button';
 import DateRangePicker from '../common/DateRangePicker';
@@ -79,19 +83,19 @@ export default function ReportsPanel() {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Period Income" value={formatINR(summary?.total_income || 0)} color="bg-accent" />
-        <StatCard label="Dues Outstanding" value={formatINR(summary?.dues_total || 0)} color="bg-warn" />
+        <StatCard label="Period Income" value={formatINR(summary?.total_income || 0)} art={spotRupee} tone="auburn" />
+        <StatCard label="Dues Outstanding" value={formatINR(summary?.dues_total || 0)} art={spotEnquiry} tone="blush" />
         <StatCard
           label="First-Attempt Pass Rate"
           value={`${pass?.first_attempt_rate ?? 0}%`}
           hint={`${pass?.first_attempt_passed ?? 0}/${pass?.first_attempt_total ?? 0} first attempts`}
-          color="bg-primary"
+          art={spotLicence}
         />
         <StatCard
           label="Overall RTO Pass Rate"
           value={`${pass?.overall_rate ?? 0}%`}
           hint={`${pass?.total_passed ?? 0}/${pass?.total_completed ?? 0} tests`}
-          color="bg-lilac"
+          art={spotCar}
         />
       </div>
 
@@ -99,18 +103,18 @@ export default function ReportsPanel() {
         <Card title="Income by Source & Method" accent>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div className="space-y-2">
-              <p className="text-xs font-extrabold uppercase text-ink/60">By Source</p>
+              <p className="text-xs font-extrabold uppercase text-ink/55">By Source</p>
               {(summary?.by_source || []).map((s) => (
-                <div key={s.source} className="flex justify-between rounded border-2 border-ink bg-paper px-3 py-2">
+                <div key={s.source} className="flex justify-between rounded-xl border border-ink/10 bg-paper px-3.5 py-2.5">
                   <span className="font-bold capitalize">{s.source.replace('_', ' ')}</span>
                   <span className="font-mono font-extrabold">{formatINR(s.amount)}</span>
                 </div>
               ))}
             </div>
             <div className="space-y-2">
-              <p className="text-xs font-extrabold uppercase text-ink/60">By Method</p>
+              <p className="text-xs font-extrabold uppercase text-ink/55">By Method</p>
               {(summary?.by_method || []).map((m) => (
-                <div key={m.method} className="flex justify-between rounded border-2 border-ink bg-paper px-3 py-2">
+                <div key={m.method} className="flex justify-between rounded-xl border border-ink/10 bg-paper px-3.5 py-2.5">
                   <span className="font-bold uppercase">{m.method}</span>
                   <span className="font-mono font-extrabold">{formatINR(m.amount)}</span>
                 </div>
@@ -128,8 +132,8 @@ export default function ReportsPanel() {
                   income: Math.round(c.amount / 100),
                 }))}
               >
-                <XAxis dataKey="name" tick={{ fontSize: 11, fontWeight: 700, fill: '#000' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#000' }} />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fontWeight: 600, fill: '#1C1917' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#57534E' }} />
                 <Tooltip formatter={(v) => `₹${Number(v).toLocaleString('en-IN')}`} />
                 <Bar dataKey="income" fill="#A52A2A" radius={[8, 8, 0, 0]} />
               </BarChart>
@@ -142,7 +146,7 @@ export default function ReportsPanel() {
         <Card title="Enquiry → Learner Conversion by Source" accent>
           <div className="space-y-2.5">
             {(convRes.data?.items || []).map((c) => (
-              <div key={c.source} className="flex items-center justify-between rounded border-2 border-ink bg-paper px-3.5 py-2.5 text-sm">
+              <div key={c.source} className="flex items-center justify-between rounded-xl border border-ink/10 bg-paper px-3.5 py-2.5 text-sm">
                 <span className="font-bold uppercase">{c.source.replace('_', ' ')}</span>
                 <span className="font-mono font-extrabold">
                   {c.converted} / {c.total} ({c.rate}%)
@@ -159,8 +163,8 @@ export default function ReportsPanel() {
             <div className="h-48 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={bdRes.data?.items || []}>
-                  <XAxis dataKey="vehicle_number" tick={{ fontSize: 11, fontWeight: 700, fill: '#000' }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#000' }} />
+                  <XAxis dataKey="vehicle_number" tick={{ fontSize: 11, fontWeight: 600, fill: '#1C1917' }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#57534E' }} />
                   <Tooltip />
                   <Bar dataKey="count" fill="#A52A2A" radius={[8, 8, 0, 0]} />
                 </BarChart>

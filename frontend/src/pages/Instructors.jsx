@@ -199,7 +199,7 @@ export default function Instructors() {
           <Card title="Upcoming & Recent Lessons" accent>
             <div className="space-y-2.5 max-h-80 overflow-y-auto">
               {instLessons.slice(0, 12).map((l) => (
-                <div key={l.id} className="flex items-center justify-between rounded border-2 border-ink bg-paper p-2.5 text-sm">
+                <div key={l.id} className="flex items-center justify-between rounded-xl border border-ink/12 bg-paper p-3 text-sm">
                   <div>
                     <p className="font-bold">{learnerById[Number(l.learner_id)]?.name || `Learner #${l.learner_id}`}</p>
                     <p className="font-mono text-xs text-ink/70">
@@ -218,7 +218,7 @@ export default function Instructors() {
             ) : (
               <div className="space-y-2">
                 {inst.leaves.map((lv) => (
-                  <div key={lv.id} className="flex items-center justify-between rounded border-2 border-ink bg-paper p-3 text-sm">
+                  <div key={lv.id} className="flex items-center justify-between rounded-xl border border-ink/12 bg-paper p-3 text-sm">
                     <div>
                       <p className="font-mono font-bold">
                         {formatDate(lv.start_date)} → {formatDate(lv.end_date)}

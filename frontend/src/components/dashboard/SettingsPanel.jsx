@@ -127,7 +127,7 @@ export default function SettingsPanel() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="rounded border-2 border-ink bg-paper p-3 space-y-2">
+            <div className="rounded-xl border border-ink/12 bg-paper p-3.5 space-y-2">
               <p className="text-xs font-extrabold uppercase">Morning Shift</p>
               <div className="grid grid-cols-2 gap-2">
                 <Input
@@ -148,7 +148,7 @@ export default function SettingsPanel() {
                 />
               </div>
             </div>
-            <div className="rounded border-2 border-ink bg-paper p-3 space-y-2">
+            <div className="rounded-xl border border-ink/12 bg-paper p-3.5 space-y-2">
               <p className="text-xs font-extrabold uppercase">Evening Shift</p>
               <div className="grid grid-cols-2 gap-2">
                 <Input
@@ -191,7 +191,7 @@ export default function SettingsPanel() {
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {(usersRes.data?.items || []).map((u) => (
-            <div key={u.id} className="rounded border-2 border-ink bg-paper p-3 flex items-center justify-between gap-2">
+            <div key={u.id} className="rounded-xl border border-ink/12 bg-paper p-3.5 flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-sm font-bold truncate">{u.full_name}</p>
                 <p className="text-xs font-mono text-ink/70 truncate">{u.email}</p>
