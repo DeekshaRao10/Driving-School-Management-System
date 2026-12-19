@@ -3,6 +3,14 @@
 All endpoints are under `/api/v1`. Authenticated requests use
 `Authorization: Bearer <access_token>`.
 
+## Public homepage
+
+- `GET /public/info` returns public inventory counts for cars, scooters,
+  instructors, and courses, plus the lesson-hours display string.
+- `GET /public/courses` returns `{"items":[...],"total":n}`. Each course
+  includes its name, fee, lesson count and duration, display vehicle type, and
+  public inclusions. These endpoints require no authentication.
+
 ## Enquiries
 
 - `POST /enquiries` is public and creates an enquiry.
