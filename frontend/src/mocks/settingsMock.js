@@ -1,5 +1,11 @@
 import { getDb, saveDb, nextId, mockDelay, throwApiError, resetDb } from './db';
 
+function sanitizeUser(u) {
+  const safe = { ...u };
+  delete safe.password_hash;
+  return safe;
+}
+
 export const settingsMock = {
   async get() {
     await mockDelay(100);
@@ -18,7 +24,7 @@ export const settingsMock = {
   async listUsers() {
     await mockDelay(120);
     const db = getDb();
-    const items = db.users.map(({ password_hash, ...rest }) => rest);
+    const items = db.users.map(sanitizeUser);
     return { items, total: items.length };
   },
 
@@ -41,8 +47,7 @@ export const settingsMock = {
     };
     db.users.push(user);
     saveDb(db);
-    const { password_hash, ...safe } = user;
-    return safe;
+    return sanitizeUser(user);
   },
 
   async resetDemo() {

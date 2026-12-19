@@ -96,7 +96,7 @@ export default function Lessons() {
     }
   );
 
-  const lessons = lessonsRes.data?.items || [];
+  const lessons = useMemo(() => lessonsRes.data?.items || [], [lessonsRes.data]);
   const currentLearner = useMemo(
     () =>
       isStudent

@@ -75,7 +75,7 @@ export default function Payments() {
       : []),
   ];
 
-  const invoices = invoicesRes.data?.items || [];
+  const invoices = useMemo(() => invoicesRes.data?.items || [], [invoicesRes.data]);
   const totalBilled = useMemo(() => invoices.reduce((s, i) => s + i.total, 0), [invoices]);
   const totalPaid = useMemo(() => invoices.reduce((s, i) => s + i.paid, 0), [invoices]);
   const totalBalance = useMemo(() => invoices.reduce((s, i) => s + i.balance, 0), [invoices]);

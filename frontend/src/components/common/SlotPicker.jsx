@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { CalendarPlus, AlertCircle } from 'lucide-react';
 import { lessonsApi } from '../../services/api';
 import { formatTime, formatINR } from '../../services/format';
@@ -44,10 +44,6 @@ export default function SlotPicker({
 
   const slots = availData?.items || [];
 
-  useEffect(() => {
-    setSelectedSlot(null);
-  }, [date, preferWoman, selectedLearnerId]);
-
   const countdown = getLessonCountdown(
     activeCourse,
     learnerLessons.filter((l) => Number(l.learner_id) === Number(activeLearner?.id))
@@ -76,7 +72,10 @@ export default function SlotPicker({
           <Select
             label="Learner"
             value={selectedLearnerId}
-            onChange={(e) => setSelectedLearnerId(Number(e.target.value))}
+            onChange={(e) => {
+              setSelectedLearnerId(Number(e.target.value));
+              setSelectedSlot(null);
+            }}
             options={learners.map((l) => ({ value: l.id, label: `${l.name} (${l.phone})` }))}
           />
         )}
@@ -85,13 +84,19 @@ export default function SlotPicker({
           type="date"
           min={new Date().toISOString().slice(0, 10)}
           value={date}
-          onChange={(e) => setDate(e.target.value)}
+          onChange={(e) => {
+            setDate(e.target.value);
+            setSelectedSlot(null);
+          }}
         />
         <label className="flex items-center gap-2.5 min-h-[44px] px-3 rounded-md border-[3px] border-ink bg-white cursor-pointer select-none">
           <input
             type="checkbox"
             checked={preferWoman}
-            onChange={(e) => setPreferWoman(e.target.checked)}
+            onChange={(e) => {
+              setPreferWoman(e.target.checked);
+              setSelectedSlot(null);
+            }}
             className="h-4 w-4 accent-ink"
           />
           <span className="text-sm font-bold">Prefer Woman Instructor</span>

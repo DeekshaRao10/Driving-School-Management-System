@@ -9,7 +9,7 @@ import useTabParam from '../hooks/useTabParam';
 import { instructorsApi, lessonsApi, payrollApi } from '../services/api';
 import { can } from '../services/roles';
 import { ROLES } from '../services/constants';
-import { formatINR, formatDate, formatTime, todayISO, toPaise, toRupees } from '../services/format';
+import { formatINR, formatDate, formatTime, todayISO, toPaise } from '../services/format';
 import PageHeader from '../components/common/PageHeader';
 import Tabs from '../components/common/Tabs';
 import Card from '../components/common/Card';

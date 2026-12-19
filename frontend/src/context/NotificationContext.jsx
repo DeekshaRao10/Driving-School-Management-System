@@ -13,29 +13,42 @@ const NotificationContext = createContext({
 
 export function NotificationProvider({ children }) {
   const { user, isAuthenticated } = useAuth();
+  const userId = user?.id;
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
 
   const refresh = useCallback(async () => {
-    if (!isAuthenticated || !user?.id) {
+    if (!isAuthenticated || !userId) {
       setNotifications([]);
       setUnreadCount(0);
       return;
     }
     setLoading(true);
     try {
-      const res = await notificationsApi.list(user.id);
+      const res = await notificationsApi.list(userId);
       setNotifications(res.items || []);
       setUnreadCount(res.unread ?? (res.items || []).filter((n) => !n.read).length);
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated, user?.id]);
+  }, [isAuthenticated, userId]);
 
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    let active = true;
+    if (!isAuthenticated || !userId) return undefined;
+    notificationsApi
+      .list(userId)
+      .then((res) => {
+        if (!active) return;
+        setNotifications(res.items || []);
+        setUnreadCount(res.unread ?? (res.items || []).filter((n) => !n.read).length);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated, userId]);
 
   const markRead = useCallback(async (id) => {
     await notificationsApi.markRead(id);
@@ -46,11 +59,11 @@ export function NotificationProvider({ children }) {
   }, []);
 
   const markAllRead = useCallback(async () => {
-    if (!user?.id) return;
-    await notificationsApi.markAllRead(user.id);
+    if (!userId) return;
+    await notificationsApi.markAllRead(userId);
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
     setUnreadCount(0);
-  }, [user?.id]);
+  }, [userId]);
 
   return (
     <NotificationContext.Provider
@@ -61,6 +74,7 @@ export function NotificationProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useNotifications() {
   return useContext(NotificationContext);
 }

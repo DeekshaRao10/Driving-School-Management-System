@@ -9,10 +9,10 @@ export default function useLookups({ includeLearners = true } = {}) {
   const learnersRes = useFetch(() => learnersApi.list(), [], { enabled: includeLearners });
   const settingsRes = useFetch(() => settingsApi.get(), []);
 
-  const courses = coursesRes.data?.items || [];
-  const instructors = instructorsRes.data?.items || [];
-  const vehicles = vehiclesRes.data?.items || [];
-  const learners = learnersRes.data?.items || [];
+  const courses = useMemo(() => coursesRes.data?.items || [], [coursesRes.data]);
+  const instructors = useMemo(() => instructorsRes.data?.items || [], [instructorsRes.data]);
+  const vehicles = useMemo(() => vehiclesRes.data?.items || [], [vehiclesRes.data]);
+  const learners = useMemo(() => learnersRes.data?.items || [], [learnersRes.data]);
   const settings = settingsRes.data || null;
 
   const maps = useMemo(() => {

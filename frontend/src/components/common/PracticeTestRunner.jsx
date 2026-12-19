@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Clock, CheckCircle2, XCircle, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Clock, CheckCircle2, ArrowLeft, ArrowRight } from 'lucide-react';
 import Button from './Button';
 import Badge from './Badge';
 

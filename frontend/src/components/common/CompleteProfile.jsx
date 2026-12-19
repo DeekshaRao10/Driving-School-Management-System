@@ -1,5 +1,4 @@
 import { Navigate, useNavigate } from 'react-router-dom';
-import toast from 'react-hot-toast';
 import { Check } from 'lucide-react';
 import useAuth from '../../hooks/useAuth';
 import useMutation from '../../hooks/useMutation';

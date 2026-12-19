@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { getLlStatus } from '../../services/rules';
 import Input from './Input';
@@ -17,14 +17,9 @@ export default function RtoTestForm({
   const [testType, setTestType] = useState(licence?.ll_issue_date ? 'dl' : 'll');
   const [testDate, setTestDate] = useState(new Date().toISOString().slice(0, 10));
   const [rtoOffice, setRtoOffice] = useState('Sangamwadi RTO, Pune');
-  const [vehicleId, setVehicleId] = useState(defaultVehicleId || vehicles[0]?.id || '');
+  const [pickedVehicleId, setPickedVehicleId] = useState('');
 
-  useEffect(() => {
-    if (defaultVehicleId && !vehicleId) {
-      setVehicleId(defaultVehicleId);
-    }
-  }, [defaultVehicleId, vehicleId]);
-
+  const vehicleId = pickedVehicleId || defaultVehicleId || vehicles[0]?.id || '';
   const llStatus = getLlStatus(licence, testDate);
   const isDlBlocked = testType === 'dl' && !llStatus.canBookDlTest;
 
@@ -84,7 +79,7 @@ export default function RtoTestForm({
         <Select
           label="Test-Day Vehicle (defaults to most used)"
           value={vehicleId}
-          onChange={(e) => setVehicleId(Number(e.target.value))}
+          onChange={(e) => setPickedVehicleId(Number(e.target.value))}
           options={vehicles
             .filter((v) => v.status === 'available')
             .map((v) => ({

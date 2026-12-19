@@ -1,6 +1,7 @@
 import { createContext, useState, useEffect, useCallback } from 'react';
 import { authApi, TOKEN_STORAGE_KEY } from '../services/api';
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
@@ -34,8 +35,24 @@ export function AuthProvider({ children }) {
   }, [logout]);
 
   useEffect(() => {
-    refreshUser();
-  }, [refreshUser]);
+    let active = true;
+    const activeToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+    if (!activeToken) return undefined;
+    authApi
+      .me()
+      .then((me) => {
+        if (active) setUser(me);
+      })
+      .catch(() => {
+        if (active) logout();
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [logout]);
 
   useEffect(() => {
     const onUnauthorized = () => logout();

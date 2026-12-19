@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { RotateCcw, UserPlus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { settingsApi } from '../../services/api';
@@ -16,7 +16,7 @@ export default function SettingsPanel() {
   const settingsRes = useFetch(() => settingsApi.get(), []);
   const usersRes = useFetch(() => settingsApi.listUsers(), []);
 
-  const [form, setForm] = useState(null);
+  const [edits, setEdits] = useState(null);
   const [staffOpen, setStaffOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const [staff, setStaff] = useState({
@@ -27,22 +27,26 @@ export default function SettingsPanel() {
     role: 'admin',
   });
 
-  useEffect(() => {
-    if (settingsRes.data) {
-      setForm({
-        ...settingsRes.data,
-        extra_rupees: toRupees(settingsRes.data.extra_lesson_price),
-        refresher_rupees: toRupees(settingsRes.data.refresher_price),
-        hourly_rupees: toRupees(settingsRes.data.default_hourly_rate),
-      });
-    }
+  const baseForm = useMemo(() => {
+    if (!settingsRes.data) return null;
+    return {
+      ...settingsRes.data,
+      extra_rupees: toRupees(settingsRes.data.extra_lesson_price),
+      refresher_rupees: toRupees(settingsRes.data.refresher_price),
+      hourly_rupees: toRupees(settingsRes.data.default_hourly_rate),
+    };
   }, [settingsRes.data]);
+
+  const form = edits || baseForm;
 
   const saveMut = useMutation(
     (payload) => settingsApi.update(payload),
     {
       successMessage: 'Settings saved',
-      onSuccess: () => settingsRes.refetch(),
+      onSuccess: () => {
+        setEdits(null);
+        settingsRes.refetch();
+      },
     }
   );
 
@@ -68,7 +72,7 @@ export default function SettingsPanel() {
 
   if (!form) return null;
 
-  const set = (k, v) => setForm((p) => ({ ...p, [k]: v }));
+  const set = (k, v) => setEdits((p) => ({ ...(p || form), [k]: v }));
 
   return (
     <div className="space-y-6">
