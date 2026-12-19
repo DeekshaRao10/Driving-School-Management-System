@@ -79,27 +79,28 @@ export default function InstructorDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border border-ink/10 bg-white p-6 shadow-[0_12px_36px_-10px_rgba(24,24,27,0.08)] flex flex-wrap items-center justify-between gap-5">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-          <img
-            src={heroInstructor}
-            alt="Instructor steering wheel illustration"
-            className="h-28 w-36 object-contain shrink-0 fg-float"
-          />
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-coral">Instructor Day View</p>
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold mt-1">
-              Hello {firstName}
-            </h1>
-            <p className="text-sm font-medium text-ink/60 mt-1">
-              {todayLessons.length} lesson(s) scheduled today ({formatDate(today)})
-            </p>
+      <div className="rounded-3xl border border-ink/15 bg-card p-6 sm:p-8 shadow-[0_10px_32px_-10px_rgba(28,25,23,0.08)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div className="space-y-3 max-w-xl">
+          <div className="inline-flex items-center gap-2 rounded-full bg-blush px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+            Instructor Day View · {formatDate(today)}
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-ink leading-tight">
+            Hello, {firstName}.
+          </h1>
+          <p className="text-sm sm:text-base font-medium text-ink/65">
+            You have {todayLessons.length} driving session(s) scheduled today.
+          </p>
+          <div className="pt-1">
+            <Button variant="primary" size="sm" onClick={() => setBreakdownOpen(true)}>
+              <AlertTriangle className="h-4 w-4" /> Report Vehicle Breakdown
+            </Button>
           </div>
         </div>
-        <Button variant="primary" size="lg" onClick={() => setBreakdownOpen(true)}>
-          <AlertTriangle className="h-5 w-5" />
-          Report Breakdown
-        </Button>
+        <img
+          src={heroInstructor}
+          alt="Instructor steering wheel editorial illustration"
+          className="h-36 w-48 object-contain shrink-0 self-center lg:self-auto fg-float"
+        />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -109,14 +110,13 @@ export default function InstructorDashboard() {
           value={`${monthPay?.hours_taught ?? 0} hrs`}
           hint={`${monthPay?.lessons_count ?? 0} completed lessons`}
           icon={CheckCircle2}
-          color="bg-white"
         />
         <StatCard
           label="Estimated Pay"
           value={formatINR(monthPay?.amount ?? 0)}
           hint={monthPay?.status === 'paid' ? 'Paid' : 'Pending month-end'}
           icon={Wallet}
-          color="bg-peach/45"
+          color="bg-blush/60"
         />
       </div>
 
@@ -158,7 +158,7 @@ export default function InstructorDashboard() {
                         {learner?.phone && (
                           <a
                             href={`tel:${learner.phone}`}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-ink/12 bg-white px-3.5 py-1.5 hover:bg-muted/60"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-card px-3.5 py-1.5 hover:bg-muted/60"
                           >
                             <Phone className="h-3.5 w-3.5 text-primary" /> {learner.phone}
                           </a>
@@ -168,7 +168,7 @@ export default function InstructorDashboard() {
                             href={`https://maps.google.com/?q=${encodeURIComponent(lesson.pickup_address)}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-full border border-ink/12 bg-white px-3.5 py-1.5 hover:bg-muted/60"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-card px-3.5 py-1.5 hover:bg-muted/60"
                           >
                             <MapPin className="h-3.5 w-3.5 text-accent" /> {lesson.pickup_address} · Maps
                           </a>

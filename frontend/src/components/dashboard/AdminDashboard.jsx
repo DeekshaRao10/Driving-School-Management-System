@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Users, CalendarClock, IndianRupee, AlertCircle, PhoneCall, Car, IdCard, BookOpen } from 'lucide-react';
+import { Users, CalendarClock, IndianRupee, Car, PhoneCall, IdCard, Plus } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
 import { reportsApi, lessonsApi, vehiclesApi, licencesApi, enquiriesApi } from '../../services/api';
 import { formatINR, formatTime, todayISO } from '../../services/format';
@@ -13,6 +13,7 @@ import StatCard from './StatCard';
 import AlertList from './AlertList';
 import Card from '../common/Card';
 import Badge from '../common/Badge';
+import Button from '../common/Button';
 import Skeleton from '../common/Skeleton';
 
 export default function AdminDashboard() {
@@ -142,7 +143,7 @@ export default function AdminDashboard() {
     return list;
   }, [kpi, breakdownsRes.data, instructors, todayLessons, licencesRes.data, vehicles, finesRes.data, enquiriesRes.data, today]);
 
-  if (dashRes.loading) return <Skeleton variant="cards" rows={6} />;
+  if (dashRes.loading) return <Skeleton variant="cards" rows={4} />;
 
   const courseChartData = (incomeRes.data?.items || []).map((c) => ({
     name: c.course,
@@ -151,108 +152,87 @@ export default function AdminDashboard() {
 
   const firstName = user?.full_name?.split(' ')[0] || 'Admin';
 
-  const quickTiles = [
-    { label: 'Enquiries', icon: PhoneCall, to: '/learners?tab=enquiries', active: true },
-    { label: 'Book Lesson', icon: CalendarClock, to: '/lessons?tab=book' },
-    { label: 'Licences', icon: IdCard, to: '/learners?tab=licences' },
-    { label: 'Vehicles', icon: Car, to: '/vehicles' },
-    { label: 'Courses', icon: BookOpen, to: '/courses' },
-  ];
-
   return (
     <div className="space-y-6">
-      {/* Editorial Greeting + Illustrated Art + Quick Tiles */}
-      <div className="rounded-3xl border border-ink/10 bg-white p-6 sm:p-7 shadow-[0_12px_36px_-10px_rgba(24,24,27,0.08)] flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-          <img
-            src={heroAdmin}
-            alt="FirstGear operations illustration"
-            className="h-28 w-36 object-contain shrink-0 fg-float"
-          />
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-coral">FirstGear Pune · Control Tower</p>
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold mt-1">
-              Hello {firstName}
-            </h1>
-            <p className="text-sm font-medium text-ink/60 mt-1">
-              What are you managing today? 12 dual-control cars · 6 scooters · 10 instructors
-            </p>
+      {/* Editorial Hero Composition */}
+      <div className="rounded-3xl border border-ink/15 bg-card p-6 sm:p-8 shadow-[0_10px_32px_-10px_rgba(28,25,23,0.08)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div className="space-y-3 max-w-xl">
+          <div className="inline-flex items-center gap-2 rounded-full bg-blush px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+            FirstGear Pune · Control Tower
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-ink leading-tight">
+            Hello, {firstName}.
+          </h1>
+          <p className="text-sm sm:text-base font-medium text-ink/65">
+            {todayLessons.length} lessons on today&apos;s schedule · {kpi?.open_enquiries ?? 0} open enquiries · {kpi?.vehicles_off_road ?? 0} vehicle(s) off-road.
+          </p>
+          <div className="flex flex-wrap items-center gap-2.5 pt-2">
+            <Button variant="primary" size="sm" onClick={() => navigate('/lessons?tab=book')}>
+              <Plus className="h-4 w-4" /> Book Lesson
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => navigate('/learners?tab=enquiries')}>
+              <PhoneCall className="h-4 w-4" /> New Enquiry
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => navigate('/learners?tab=licences')}>
+              <IdCard className="h-4 w-4" /> Licence Pipeline
+            </Button>
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-3">
-          {quickTiles.map((tile) => {
-            const Icon = tile.icon;
-            return (
-              <button
-                key={tile.label}
-                type="button"
-                onClick={() => navigate(tile.to)}
-                className={`flex flex-col items-center justify-center gap-1.5 w-20 h-20 rounded-2xl border transition-all cursor-pointer ${
-                  tile.active
-                    ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(165,42,42,0.35)]'
-                    : 'bg-paper border-ink/15 text-ink hover:bg-blush/60 hover:-translate-y-0.5'
-                }`}
-              >
-                <Icon className="h-5 w-5" />
-                <span className="text-[11px] font-bold">{tile.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <img
+          src={heroAdmin}
+          alt="FirstGear operations editorial illustration"
+          className="h-36 w-48 sm:h-40 sm:w-56 object-contain shrink-0 self-center lg:self-auto fg-float"
+        />
       </div>
 
-      {/* KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      {/* Balanced 4-Column Executive KPI Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard
           label="Active Learners"
           value={kpi?.active_learners ?? 0}
+          hint={`${kpi?.open_enquiries ?? 0} open enquiries`}
           icon={Users}
-          color="bg-white"
           onClick={() => navigate('/learners')}
         />
         <StatCard
           label="Lessons Today"
           value={kpi?.lessons_today ?? 0}
+          hint="06:00 AM – 08:00 PM IST"
           icon={CalendarClock}
-          color="bg-white"
           onClick={() => navigate('/lessons')}
         />
         <StatCard
-          label="Income Today"
-          value={formatINR(kpi?.income_today ?? 0)}
-          hint={`Month: ${formatINR(kpi?.income_month ?? 0)}`}
+          label="Month Revenue"
+          value={formatINR(kpi?.income_month ?? 0)}
+          hint={`Today: ${formatINR(kpi?.income_today ?? 0)} · Dues: ${formatINR(kpi?.dues_outstanding ?? 0)}`}
           icon={IndianRupee}
           color="bg-ink text-white"
           onClick={() => navigate('/payments')}
         />
         <StatCard
-          label="Dues Outstanding"
-          value={formatINR(kpi?.dues_outstanding ?? 0)}
-          icon={AlertCircle}
-          color="bg-peach/45"
-          onClick={() => navigate('/payments?tab=dues')}
-        />
-        <StatCard
-          label="Open Enquiries"
-          value={kpi?.open_enquiries ?? 0}
-          icon={PhoneCall}
-          color="bg-white"
-          onClick={() => navigate('/learners?tab=enquiries')}
-        />
-        <StatCard
-          label="Vehicles Off-Road"
-          value={kpi?.vehicles_off_road ?? 0}
+          label="Fleet Status"
+          value={`${Math.max(0, 18 - (kpi?.vehicles_off_road ?? 0))} / 18`}
+          hint={kpi?.vehicles_off_road ? `${kpi.vehicles_off_road} off-road (tap to inspect)` : 'All vehicles available'}
           icon={Car}
-          color={kpi?.vehicles_off_road > 0 ? 'bg-danger/10' : 'bg-white'}
+          color={kpi?.vehicles_off_road > 0 ? 'bg-blush' : 'bg-card'}
           onClick={() => navigate('/vehicles')}
         />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <AlertList alerts={alerts.slice(0, 8)} />
+        <AlertList alerts={alerts.slice(0, 7)} />
 
-        <Card title="Today's Mini Timetable" subtitle={`${todayLessons.length} active slots`} accent>
+        <Card
+          title="Today's Schedule"
+          subtitle={`${todayLessons.length} active slots`}
+          accent
+          action={
+            <Button size="sm" variant="secondary" onClick={() => navigate('/lessons')}>
+              Full Timetable
+            </Button>
+          }
+        >
           <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
             {todayLessons.slice(0, 8).map((l) => (
               <div
@@ -267,8 +247,8 @@ export default function AdminDashboard() {
                     {instructorById[Number(l.instructor_id)]?.name} · {vehicleById[Number(l.vehicle_id)]?.vehicle_number}
                   </p>
                 </div>
-                <div className="text-right shrink-0">
-                  <p className="font-mono text-xs font-extrabold">{formatTime(l.start_time)}</p>
+                <div className="text-right shrink-0 flex items-center gap-2.5">
+                  <span className="font-mono text-xs font-bold">{formatTime(l.start_time)}</span>
                   <Badge status={l.status} />
                 </div>
               </div>
@@ -278,15 +258,15 @@ export default function AdminDashboard() {
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <Card title="Income by Course (₹)" accent>
+        <Card title="Revenue by Course (₹)" accent>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={courseChartData}>
-                <XAxis dataKey="name" tick={{ fontSize: 11, fontWeight: 600, fill: '#18181B' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#52525B' }} />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fontWeight: 600, fill: '#1C1917' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#57534E' }} />
                 <Tooltip
                   formatter={(v) => `₹${Number(v).toLocaleString('en-IN')}`}
-                  contentStyle={{ border: '1px solid #e4e4e7', borderRadius: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.08)' }}
+                  contentStyle={{ border: '1px solid #e7e5e4', borderRadius: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.08)' }}
                 />
                 <Bar dataKey="income" fill="#A52A2A" radius={[8, 8, 0, 0]} />
               </BarChart>
@@ -305,7 +285,7 @@ export default function AdminDashboard() {
                   </span>
                 </div>
                 <div className="mt-2 h-2.5 w-full rounded-full bg-muted overflow-hidden">
-                  <div className="h-full bg-coral rounded-full" style={{ width: `${row.rate}%` }} />
+                  <div className="h-full bg-primary rounded-full" style={{ width: `${row.rate}%` }} />
                 </div>
               </div>
             ))}

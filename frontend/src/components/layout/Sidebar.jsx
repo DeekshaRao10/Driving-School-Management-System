@@ -22,7 +22,6 @@ import useAuth from '../../hooks/useAuth';
 import { getNavItems } from '../../services/roles';
 import logoSvg from '../../assets/logo.svg';
 import Avatar from '../common/Avatar';
-import Badge from '../common/Badge';
 
 const ICONS = {
   LayoutDashboard,
@@ -61,23 +60,23 @@ export default function Sidebar({ onNavigate }) {
 
   return (
     <div className="flex h-full flex-col bg-card">
-      {/* Brand header */}
-      <div className="border-b border-ink/10 p-5">
+      {/* Editorial Brand Header */}
+      <div className="border-b border-ink/10 px-5 py-5">
         <div className="flex items-center gap-3">
           <img src={logoSvg} alt="FirstGear logo" className="h-10 w-10 shrink-0" />
           <div>
             <p className="font-display text-lg font-extrabold leading-none text-ink">
               FirstGear
             </p>
-            <p className="text-[11px] font-semibold text-ink/55 mt-1">
-              Driving School · Pune
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-primary mt-1">
+              Pune · Driving School
             </p>
           </div>
         </div>
       </div>
 
-      {/* Pill nav links */}
-      <nav aria-label="Primary navigation" className="flex-1 overflow-y-auto p-3.5 space-y-1">
+      {/* Editorial Navigation Rail */}
+      <nav aria-label="Primary navigation" className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
         {items.map((item) => {
           const Icon = ICONS[item.icon] || LayoutDashboard;
           const active = isNavActive(item);
@@ -86,41 +85,47 @@ export default function Sidebar({ onNavigate }) {
               key={item.to}
               to={item.to}
               onClick={onNavigate}
-              className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold transition-all min-h-[44px] ${
+              className={`group relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-all min-h-[42px] ${
                 active
-                  ? 'bg-primary text-white shadow-[0_6px_14px_-4px_rgba(165,42,42,0.28)]'
-                  : 'text-ink/75 hover:text-ink hover:bg-muted/70'
+                  ? 'bg-blush text-primary font-bold'
+                  : 'text-ink/70 font-medium hover:text-ink hover:bg-muted/60'
               }`}
             >
-              <Icon className="h-4 w-4 shrink-0" />
+              {active && (
+                <span
+                  className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-primary"
+                  aria-hidden="true"
+                />
+              )}
+              <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-primary' : 'text-ink/50 group-hover:text-ink'}`} />
               <span>{item.label}</span>
             </NavLink>
           );
         })}
       </nav>
 
-      {/* User card + logout */}
-      <div className="border-t border-ink/10 p-4 bg-paper/70">
-        <div className="flex items-center gap-2.5 mb-3">
-          <Avatar name={user?.full_name} size="sm" />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold truncate">{user?.full_name}</p>
-            <Badge
-              color={user?.role === 'admin' ? 'primary' : user?.role === 'instructor' ? 'lilac' : 'accent'}
-              className="mt-0.5"
-            >
-              {user?.role}
-            </Badge>
+      {/* Clean User Footer */}
+      <div className="border-t border-ink/10 p-4 bg-paper/50">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Avatar name={user?.full_name} size="sm" />
+            <div className="min-w-0">
+              <p className="text-sm font-bold truncate text-ink">{user?.full_name}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-ink/50">
+                {user?.role}
+              </p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={logout}
+            title="Sign out"
+            aria-label="Sign out"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink/15 bg-white text-ink/70 hover:text-primary hover:border-primary/40 transition-colors cursor-pointer"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={logout}
-          className="nb-btn bg-white text-ink w-full py-2 text-xs"
-        >
-          <LogOut className="h-4 w-4" />
-          Sign out
-        </button>
       </div>
     </div>
   );

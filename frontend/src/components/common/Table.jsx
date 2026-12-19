@@ -62,14 +62,14 @@ export default function Table({
   return (
     <div>
       {/* Desktop Table */}
-      <div className="hidden md:block overflow-x-auto rounded-2xl border border-ink/10 bg-card shadow-[0_6px_24px_-6px_rgba(24,24,27,0.07)]">
+      <div className="hidden md:block overflow-x-auto rounded-2xl border border-ink/12 bg-card shadow-[0_4px_20px_-6px_rgba(28,25,23,0.06)]">
         <table className="w-full text-left border-collapse">
-          <thead className="bg-paper border-b border-ink/10">
+          <thead className="bg-paper/80 border-b border-ink/12">
             <tr>
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-ink/60 ${
+                  className={`px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-ink/55 ${
                     col.align === 'right' ? 'text-right' : ''
                   }`}
                 >
@@ -95,13 +95,13 @@ export default function Table({
                 key={row[keyField] ?? idx}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 className={`border-b border-ink/8 last:border-b-0 transition-colors ${
-                  onRowClick ? 'cursor-pointer hover:bg-primary/5' : ''
+                  onRowClick ? 'cursor-pointer hover:bg-blush/40' : ''
                 }`}
               >
                 {columns.map((col) => (
                   <td
                     key={col.key}
-                    className={`px-4 py-3.5 text-sm font-medium ${
+                    className={`px-5 py-3.5 text-sm font-medium ${
                       col.align === 'right' ? 'text-right' : ''
                     } ${col.cellClass || ''}`}
                   >

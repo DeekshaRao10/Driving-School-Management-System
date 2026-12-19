@@ -78,54 +78,41 @@ export default function StudentDashboard() {
   const weakSkills = progressRes.data?.weak_skills || [];
   const firstName = user?.full_name?.split(' ')[0] || 'Driver';
 
-  const quickTiles = [
-    { label: 'Book Slot', icon: CalendarPlus, to: '/lessons?tab=book', active: true },
-    { label: 'Progress', icon: TrendingUp, to: '/learners/me?tab=progress' },
-    { label: 'Mock Tests', icon: ClipboardCheck, to: '/learners/me?tab=tests' },
-    { label: 'My Licence', icon: IdCard, to: '/learners/me?tab=licence' },
-  ];
-
   return (
     <div className="space-y-6">
-      {/* Editorial Greeting Card with Illustration */}
-      <div className="rounded-3xl border border-ink/10 bg-white p-6 shadow-[0_12px_36px_-10px_rgba(24,24,27,0.08)] flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-          <img
-            src={heroStudent}
-            alt="Learner driving car illustration"
-            className="h-28 w-36 object-contain shrink-0 fg-float"
-          />
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-coral">My Driving Journey</p>
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold mt-1">
-              Hello {firstName}
-            </h1>
-            <p className="text-sm font-medium text-ink/60 mt-1">
-              What are you up to today? {course?.name || 'Enrolled'} · Lesson {countdown.used} of {countdown.total} completed
-            </p>
+      {/* Editorial Greeting Composition */}
+      <div className="rounded-3xl border border-ink/15 bg-card p-6 sm:p-8 shadow-[0_10px_32px_-10px_rgba(28,25,23,0.08)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div className="space-y-3 max-w-xl">
+          <div className="inline-flex items-center gap-2 rounded-full bg-blush px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+            {course?.name || 'Enrolled'} · Lesson {countdown.used} of {countdown.total}
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-ink leading-tight">
+            Hello, {firstName}.
+          </h1>
+          <p className="text-sm sm:text-base font-medium text-ink/65">
+            Track your lessons, skill ratings, mock test readiness, and Pune RTO licence progress.
+          </p>
+          <div className="flex flex-wrap items-center gap-2.5 pt-2">
+            <Button variant="primary" size="sm" onClick={() => navigate('/lessons?tab=book')}>
+              <CalendarPlus className="h-4 w-4" /> Book a Slot
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => navigate('/learners/me?tab=tests')}>
+              <ClipboardCheck className="h-4 w-4" /> Practice Tests
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => navigate('/learners/me?tab=progress')}>
+              <TrendingUp className="h-4 w-4" /> My Progress
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => navigate('/learners/me?tab=licence')}>
+              <IdCard className="h-4 w-4" /> Licence
+            </Button>
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-3">
-          {quickTiles.map((tile) => {
-            const Icon = tile.icon;
-            return (
-              <button
-                key={tile.label}
-                type="button"
-                onClick={() => navigate(tile.to)}
-                className={`flex flex-col items-center justify-center gap-1.5 w-20 h-20 rounded-2xl border transition-all cursor-pointer ${
-                  tile.active
-                    ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(165,42,42,0.35)]'
-                    : 'bg-paper border-ink/15 text-ink hover:bg-blush/60 hover:-translate-y-0.5'
-                }`}
-              >
-                <Icon className="h-5 w-5" />
-                <span className="text-[11px] font-bold">{tile.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <img
+          src={heroStudent}
+          alt="Learner driving car editorial illustration"
+          className="h-36 w-48 sm:h-40 sm:w-56 object-contain shrink-0 self-center lg:self-auto fg-float"
+        />
       </div>
 
       <Card title="Course Progress" accent>
@@ -149,7 +136,6 @@ export default function StudentDashboard() {
           value={ready ? 'READY' : `${attempts.length} taken`}
           hint={ready ? 'Last 3 tests ≥ 80%' : 'Need 3 tests ≥ 80%'}
           icon={ClipboardCheck}
-          color="bg-white"
           onClick={() => navigate('/learners/me?tab=tests')}
         />
         <StatCard
@@ -157,7 +143,7 @@ export default function StudentDashboard() {
           value={formatINR(balanceDue)}
           hint={balanceDue > 0 ? 'Due before RTO test' : 'All bills paid'}
           icon={IndianRupee}
-          color={balanceDue > 0 ? 'bg-peach/45' : 'bg-white'}
+          color={balanceDue > 0 ? 'bg-blush/60' : 'bg-card'}
           onClick={() => navigate('/payments')}
         />
       </div>
