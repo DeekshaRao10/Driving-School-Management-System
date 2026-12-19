@@ -1,1 +1,43 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ink: #000000;
+  --color-paper: #FFFDF5;
+  --color-card: #FFFFFF;
+  --color-primary: #FFD23F;
+  --color-accent: #3BCEAC;
+  --color-info: #5B8DEF;
+  --color-warn: #FF9F1C;
+  --color-danger: #EE4266;
+  --color-lilac: #C3A6FF;
+  --color-muted: #F1EDE4;
+
+  --font-display: "Space Grotesk", sans-serif;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+@layer components {
+  .nb-card  { @apply bg-card border-[3px] border-ink rounded-md shadow-[4px_4px_0_0_#000] p-6; }
+  .nb-btn   { @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 font-bold border-[3px] border-ink rounded-md shadow-[4px_4px_0_0_#000] transition-all duration-150 cursor-pointer hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#000] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none disabled:opacity-50 disabled:pointer-events-none; }
+  .nb-input { @apply w-full bg-white border-[3px] border-ink rounded-md px-4 py-2.5 font-medium focus:outline-none focus:shadow-[4px_4px_0_0_#000] transition-all; }
+  .nb-badge { @apply inline-block px-2.5 py-0.5 text-xs font-bold uppercase border-2 border-ink rounded-full; }
+}
+
+@media print {
+  aside, header, .no-print { display: none !important; }
+  body { background: #ffffff !important; }
+  .nb-card { box-shadow: none !important; }
+}
