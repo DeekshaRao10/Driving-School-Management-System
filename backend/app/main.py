@@ -24,7 +24,12 @@ from app.routes import (
     learner_licenses,
     student_license,
     vehicle_breakdowns,
-    assessments
+    assessments,
+    enquiries,
+    learner_documents,
+    vehicle_expenses,
+    instructor_payments,
+    reports
 )
 from app.routes import (
     # Keep all your existing imports
@@ -126,3 +131,8 @@ app.include_router(student_payments.router, prefix="/api/v1")
 app.include_router(student_progress.router, prefix="/api/v1")
 app.include_router(student_instructors.router, prefix="/api/v1")
 app.include_router(student_vehicles.router, prefix="/api/v1")
+app.include_router(enquiries.router, prefix="/api/v1")
+app.include_router(learner_documents.router, prefix="/api/v1")
+app.include_router(vehicle_expenses.router, prefix="/api/v1")
+app.include_router(instructor_payments.router, prefix="/api/v1")
+app.include_router(reports.router, prefix="/api/v1")

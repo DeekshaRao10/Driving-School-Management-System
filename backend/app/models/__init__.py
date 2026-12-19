@@ -9,6 +9,10 @@ from app.models.user import User
 from app.models.learner_license import LearnerLicense
 from app.models.vehicle_breakdown import VehicleBreakdown
 from app.models.learner_assessment import LearnerAssessment
+from app.models.enquiry import Enquiry
+from app.models.learner_document import LearnerDocument
+from app.models.vehicle_expense import VehicleExpense
+from app.models.instructor_payment import InstructorPayment
 
 __all__ = [
     "Course",
@@ -20,5 +24,9 @@ __all__ = [
     "User",
     "LearnerLicense",
     "VehicleBreakdown",
-    "LearnerAssessment"
+    "LearnerAssessment",
+    "Enquiry",
+    "LearnerDocument",
+    "VehicleExpense",
+    "InstructorPayment"
 ]
