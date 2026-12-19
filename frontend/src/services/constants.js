@@ -158,7 +158,7 @@ export const SCHOOL_INFO = {
   phoneDisplay: '+91 XXXXX XXXXX',
   phoneHref: '+919822011223',
   whatsappNumber: '919822011223',
-  email: 'hello@firstgearpune.example',
+  email: 'hellofirstgradee@gmail.com',
   address: 'FC Road, Shivajinagar, Pune 411004 (Placeholder)',
   timings: '6:00 AM – 8:00 PM · All 7 days',
 };

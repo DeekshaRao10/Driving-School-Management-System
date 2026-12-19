@@ -2,11 +2,26 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Check, CheckCircle2, Info, ArrowUp } from 'lucide-react';
+import { Check, CheckCircle2, Info, ArrowUp, Mail } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { publicApi, getApiErrorMessage } from '../../services/api';
+import { SCHOOL_INFO } from '../../services/constants';
 import { publicEnquirySchema } from '../../services/validators';
 import spotEnquiry from '../../assets/spot-enquiry.svg';
+
+function buildEnquiryMailto(details) {
+  const subject = `FirstGear Enquiry: ${details.name} (${details.course_interest || 'Driving Course'})`;
+  const lines = [
+    `Name: ${details.name}`,
+    `Phone: ${details.phone}`,
+    details.email ? `Email: ${details.email}` : '',
+    details.course_interest ? `Course Interest: ${details.course_interest}` : '',
+    details.message ? `Message: ${details.message}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+  return `mailto:${SCHOOL_INFO.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines)}`;
+}
 
 export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = false, onDone }) {
   const [submitting, setSubmitting] = useState(false);
@@ -70,17 +85,26 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
         vals.pickup_location?.trim() ? `Area: ${vals.pickup_location.trim()}` : '',
       ].filter(Boolean);
 
-      await publicApi.createEnquiry({
+      const payload = {
         name: vals.name,
         phone: vals.phone,
         ...(vals.email ? { email: vals.email } : {}),
         course_interest: courseInterest,
         ...(detailParts.length > 0 ? { message: detailParts.join(' · ') } : {}),
-      });
-      setResultState({ type: 'success', name: vals.name, phone: vals.phone });
+      };
+
+      await publicApi.createEnquiry(payload);
+      setResultState({ type: 'success', ...payload });
     } catch (err) {
       if (err?.response?.status === 409) {
-        setResultState({ type: 'duplicate', name: vals.name, phone: vals.phone });
+        setResultState({
+          type: 'duplicate',
+          name: vals.name,
+          phone: vals.phone,
+          email: vals.email,
+          course_interest: vals.vehicle_interest,
+          message: vals.notes,
+        });
       } else {
         toast.error(getApiErrorMessage(err, 'Could not submit enquiry. Please try again.'));
       }
@@ -90,6 +114,7 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
   };
 
   if (resultState?.type === 'success') {
+    const mailtoHref = buildEnquiryMailto(resultState);
     return (
       <div className="py-6 text-center space-y-5">
         <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-accent/15 border border-accent/30 text-accent">
@@ -100,12 +125,16 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
             Thanks, {resultState.name}!
           </h3>
           <p className="text-sm font-medium text-ink/65 max-w-sm mx-auto">
-            Our team will call you on{' '}
-            <span className="font-mono font-bold text-ink">{resultState.phone}</span> soon.
+            Your query has been logged for{' '}
+            <span className="font-bold text-primary">{SCHOOL_INFO.email}</span> — our team will call
+            you on <span className="font-mono font-bold text-ink">{resultState.phone}</span> soon.
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <Link to="/signup" className="ed-btn-primary py-2.5 px-5 text-xs">
+          <a href={mailtoHref} className="ed-btn-primary py-2.5 px-5 text-xs">
+            <Mail className="h-3.5 w-3.5" /> Send via Email
+          </a>
+          <Link to="/signup" className="ed-btn-secondary py-2.5 px-5 text-xs">
             Create an account
           </Link>
           {inModal ? (
@@ -447,6 +476,16 @@ export default function PublicEnquiryForm({ courses = [] }) {
               </li>
             ))}
           </ul>
+
+          <div className="pt-2">
+            <a
+              href={`mailto:${SCHOOL_INFO.email}?subject=${encodeURIComponent('FirstGear Driving School Query')}`}
+              className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:underline"
+            >
+              <Mail className="h-4 w-4 shrink-0" />
+              Direct email: {SCHOOL_INFO.email}
+            </a>
+          </div>
         </div>
 
         <div className="lg:col-span-7 rounded-3xl border border-ink/15 bg-card p-6 sm:p-8 shadow-[0_16px_44px_-14px_rgba(28,25,23,0.12)]">

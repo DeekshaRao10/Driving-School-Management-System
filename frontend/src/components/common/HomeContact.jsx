@@ -59,8 +59,13 @@ export default function HomeContact({ lessonHours }) {
                   <span className="font-mono">{SCHOOL_INFO.phoneDisplay}</span>
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <Mail className="h-4 w-4 text-ink/50 shrink-0" strokeWidth={1.75} />
-                  <span>{SCHOOL_INFO.email}</span>
+                  <Mail className="h-4 w-4 text-primary shrink-0" strokeWidth={1.75} />
+                  <a
+                    href={`mailto:${SCHOOL_INFO.email}?subject=${encodeURIComponent('FirstGear Driving School Enquiry')}`}
+                    className="hover:text-primary transition-colors underline decoration-ink/25 underline-offset-4"
+                  >
+                    {SCHOOL_INFO.email}
+                  </a>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <MapPin className="h-4 w-4 text-ink/50 shrink-0 mt-0.5" strokeWidth={1.75} />
@@ -82,6 +87,13 @@ export default function HomeContact({ lessonHours }) {
               >
                 <MessageSquare className="h-3.5 w-3.5 text-primary" strokeWidth={1.75} />
                 WhatsApp
+              </a>
+              <a
+                href={`mailto:${SCHOOL_INFO.email}?subject=${encodeURIComponent('FirstGear Driving School Enquiry')}`}
+                className="ed-btn-secondary py-2.5 px-5 text-xs"
+              >
+                <Mail className="h-3.5 w-3.5 text-primary" strokeWidth={1.75} />
+                Email us
               </a>
             </div>
           </div>

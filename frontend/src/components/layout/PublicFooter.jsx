@@ -103,7 +103,14 @@ export default function PublicFooter({ onOpenEnquiry }) {
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">Contact</p>
             <ul className="space-y-2.5 text-sm text-ink/70 font-medium">
               <li>{SCHOOL_INFO.phoneDisplay}</li>
-              <li>{SCHOOL_INFO.email}</li>
+              <li>
+                <a
+                  href={`mailto:${SCHOOL_INFO.email}?subject=${encodeURIComponent('FirstGear Driving School Enquiry')}`}
+                  className="hover:text-primary transition-colors"
+                >
+                  {SCHOOL_INFO.email}
+                </a>
+              </li>
               <li className="text-ink/55">{SCHOOL_INFO.address}</li>
             </ul>
           </div>
