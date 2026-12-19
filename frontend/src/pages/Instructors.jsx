@@ -10,6 +10,7 @@ import { instructorsApi, lessonsApi, payrollApi } from '../services/api';
 import { can } from '../services/roles';
 import { ROLES } from '../services/constants';
 import { formatINR, formatDate, formatTime, todayISO, toPaise } from '../services/format';
+import heroInstructors from '../assets/hero-instructors.svg';
 import PageHeader from '../components/common/PageHeader';
 import Tabs from '../components/common/Tabs';
 import Card from '../components/common/Card';
@@ -276,6 +277,7 @@ export default function Instructors() {
       <PageHeader
         title={isInstructor ? 'My Pay & Leave' : 'Instructors & Payroll'}
         subtitle="Manage driving instructors, approvals, shifts, sick-day reassignment and monthly pay."
+        illustration={heroInstructors}
         actions={
           isAdmin && (
             <Button variant="primary" onClick={() => setAddOpen(true)}>

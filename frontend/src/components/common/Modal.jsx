@@ -39,7 +39,7 @@ export default function Modal({
       }}
     >
       <div
-        className={`w-full ${SIZES[size] || SIZES.md} bg-card border border-ink/10 rounded-3xl shadow-[0_24px_60px_-15px_rgba(0,0,0,0.25)] my-auto max-h-[90vh] flex flex-col overflow-hidden`}
+        className={`w-full ${SIZES[size] || SIZES.md} bg-card border border-ink/10 rounded-3xl shadow-[0_24px_60px_-15px_rgba(0,0,0,0.25)] my-auto max-h-[90vh] flex flex-col overflow-hidden fg-pop`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-ink/10 bg-paper px-6 py-4">
           <div>

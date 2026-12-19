@@ -40,7 +40,7 @@ export default function AppLayout() {
           onMenuClick={() => setDrawerOpen(true)}
           onAvatarClick={() => setProfileOpen(true)}
         />
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        <main key={location.pathname} className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto fg-page">
           <Outlet />
         </main>
       </div>

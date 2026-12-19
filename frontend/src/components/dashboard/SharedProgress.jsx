@@ -2,7 +2,7 @@ import { useParams } from 'react-router-dom';
 import { progressApi } from '../../services/api';
 import { formatDateTime } from '../../services/format';
 import useFetch from '../../hooks/useFetch';
-import logoSvg from '../../assets/logo.svg';
+import heroStudent from '../../assets/hero-student.svg';
 import Card from '../common/Card';
 import ProgressBar from '../common/ProgressBar';
 import SkillChart from '../common/SkillChart';
@@ -28,10 +28,10 @@ export default function SharedProgress() {
 
   return (
     <div className="min-h-screen bg-paper p-4 sm:p-8">
-      <div className="max-w-3xl mx-auto space-y-6">
+      <div className="max-w-3xl mx-auto space-y-6 fg-page">
         <div className="rounded-3xl border border-ink/10 bg-white p-6 shadow-[0_12px_36px_-10px_rgba(24,24,27,0.08)] flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <img src={logoSvg} alt="FirstGear logo" className="h-11 w-11" />
+          <div className="flex items-center gap-4">
+            <img src={heroStudent} alt="Learner progress" className="h-20 w-24 object-contain fg-float" />
             <div>
               <p className="text-xs font-bold uppercase text-primary">FirstGear Parent Progress View</p>
               <h1 className="font-display text-2xl font-extrabold">{data.learner_name}</h1>

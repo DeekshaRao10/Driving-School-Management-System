@@ -18,6 +18,37 @@
   --font-mono: "JetBrains Mono", monospace;
 }
 
+@keyframes fg-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fg-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes fg-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @layer base {
   body {
     background-color: var(--color-paper);
@@ -33,16 +64,31 @@
 
 @layer components {
   .nb-card {
-    @apply bg-card border border-ink/10 rounded-2xl shadow-[0_6px_24px_-6px_rgba(24,24,27,0.08)] p-5 sm:p-6;
+    @apply bg-card border border-ink/10 rounded-2xl shadow-[0_6px_24px_-6px_rgba(24,24,27,0.08)] p-5 sm:p-6 transition-all duration-200;
   }
   .nb-btn {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-full border border-ink/15 shadow-sm transition-all duration-150 cursor-pointer hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-full border border-ink/15 shadow-sm transition-all duration-200 cursor-pointer hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
   }
   .nb-input {
     @apply w-full bg-white border border-ink/15 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all;
   }
   .nb-badge {
     @apply inline-flex items-center px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full border border-ink/10;
+  }
+  .fg-page {
+    animation: fg-fade-up 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .fg-float {
+    animation: fg-float 5s ease-in-out infinite;
+  }
+  .fg-pop {
+    animation: fg-pop 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fg-page, .fg-float, .fg-pop {
+    animation: none !important;
   }
 }
 

@@ -70,6 +70,7 @@ export default function Courses() {
       <PageHeader
         title="Driving Courses"
         subtitle="Clear, transparent Pune training packages — dual-control cars & scooters."
+        illustration={heroStudent}
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -117,7 +118,7 @@ export default function Courses() {
                   <img
                     src={course.vehicle_type === 'scooter' ? heroInstructor : heroStudent}
                     alt={course.name}
-                    className="hidden sm:block h-20 w-24 object-contain shrink-0"
+                    className="hidden sm:block h-20 w-24 object-contain shrink-0 fg-float"
                   />
                 </div>
 

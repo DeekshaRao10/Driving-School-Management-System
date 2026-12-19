@@ -12,6 +12,7 @@ import { can } from '../services/roles';
 import { VEHICLE_DOC_TYPES } from '../services/constants';
 import { formatDate, formatINR, toPaise, todayISO } from '../services/format';
 import { getExpiryAlertLevel } from '../services/rules';
+import heroVehicles from '../assets/hero-vehicles.svg';
 import PageHeader from '../components/common/PageHeader';
 import Tabs from '../components/common/Tabs';
 import Card from '../components/common/Card';
@@ -336,6 +337,7 @@ export default function Vehicles() {
       <PageHeader
         title="Vehicles & Fleet"
         subtitle="12 dual-control cars + 6 scooters · Papers, services, fuel, breakdowns and fines."
+        illustration={heroVehicles}
         actions={
           <div className="flex flex-wrap gap-2">
             <Button variant="danger" onClick={() => setBreakdownOpen(true)}>

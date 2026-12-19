@@ -46,7 +46,7 @@ export default function PendingApproval() {
 
   return (
     <div className="min-h-screen bg-paper flex flex-col items-center justify-center p-5">
-      <div className="w-full max-w-xl rounded-3xl border border-ink/10 bg-card p-6 sm:p-8 shadow-[0_18px_48px_-12px_rgba(24,24,27,0.12)] space-y-6">
+      <div className="w-full max-w-xl rounded-3xl border border-ink/10 bg-card p-6 sm:p-8 shadow-[0_18px_48px_-12px_rgba(24,24,27,0.12)] space-y-6 fg-pop">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <img src={logoSvg} alt="FirstGear logo" className="h-10 w-10" />

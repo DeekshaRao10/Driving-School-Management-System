@@ -84,7 +84,7 @@ export default function InstructorDashboard() {
           <img
             src={heroInstructor}
             alt="Instructor steering wheel illustration"
-            className="h-28 w-36 object-contain shrink-0"
+            className="h-28 w-36 object-contain shrink-0 fg-float"
           />
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-primary">Instructor Day View</p>

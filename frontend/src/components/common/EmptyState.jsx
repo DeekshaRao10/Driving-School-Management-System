@@ -10,7 +10,7 @@ export default function EmptyState({
       <img
         src={spotEmpty}
         alt="No records illustration"
-        className="mb-3 h-28 w-32 object-contain"
+        className="mb-3 h-28 w-32 object-contain fg-float"
       />
       <h3 className="font-display text-lg font-extrabold">{title}</h3>
       <p className="mt-1 max-w-md text-sm text-ink/60">{description}</p>

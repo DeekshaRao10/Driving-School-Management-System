@@ -93,7 +93,7 @@ export default function StudentDashboard() {
           <img
             src={heroStudent}
             alt="Learner driving car illustration"
-            className="h-28 w-36 object-contain shrink-0"
+            className="h-28 w-36 object-contain shrink-0 fg-float"
           />
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-primary">My Driving Journey</p>

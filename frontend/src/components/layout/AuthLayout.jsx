@@ -20,12 +20,12 @@ export default function AuthLayout({
           </div>
         </div>
 
-        <div className="my-6 lg:my-8 flex flex-col items-center text-center">
+        <div className="my-6 lg:my-8 flex flex-col items-center text-center fg-page">
           <div className="w-full max-w-md mb-6">
             <img
               src={authIllust}
               alt="FirstGear editorial driving school illustration"
-              className="w-full h-auto drop-shadow-sm"
+              className="w-full h-auto drop-shadow-sm fg-float"
             />
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold leading-tight max-w-md text-ink">
@@ -44,7 +44,7 @@ export default function AuthLayout({
 
       {/* Right soft elevated form card */}
       <div className="flex-1 flex items-center justify-center p-5 sm:p-10 bg-paper">
-        <div className="w-full max-w-lg rounded-3xl border border-ink/10 bg-card p-6 sm:p-9 shadow-[0_16px_48px_-12px_rgba(24,24,27,0.1)]">
+        <div className="w-full max-w-lg rounded-3xl border border-ink/10 bg-card p-6 sm:p-9 shadow-[0_16px_48px_-12px_rgba(24,24,27,0.1)] fg-pop">
           {title && (
             <div className="mb-6">
               <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-ink">{title}</h2>

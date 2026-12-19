@@ -11,6 +11,7 @@ import { can } from '../services/roles';
 import { ROLES } from '../services/constants';
 import { formatDate, formatTime, todayISO } from '../services/format';
 import { isLateCancel } from '../services/rules';
+import heroLessons from '../assets/hero-lessons.svg';
 import PageHeader from '../components/common/PageHeader';
 import Tabs from '../components/common/Tabs';
 import Table from '../components/common/Table';
@@ -141,6 +142,7 @@ export default function Lessons() {
       <PageHeader
         title={isStudent ? 'My Driving Lessons' : isInstructor ? 'My Assigned Lessons' : 'Lessons & Timetable'}
         subtitle="Operating hours 6:00 AM – 8:00 PM · Zero double-booking · <3h cancel counts toward course."
+        illustration={heroLessons}
         actions={
           isAdmin && (
             <Button variant="primary" onClick={() => setDirectBookOpen(true)}>

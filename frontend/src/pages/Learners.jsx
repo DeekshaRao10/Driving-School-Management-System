@@ -32,6 +32,7 @@ import { can } from '../services/roles';
 import { ROLES, ENQUIRY_STATUSES, LICENCE_STAGES } from '../services/constants';
 import { formatDate, formatTime, formatINR, todayISO } from '../services/format';
 import { getLessonCountdown, getLlStatus, isTestReady } from '../services/rules';
+import heroLearners from '../assets/hero-learners.svg';
 import PageHeader from '../components/common/PageHeader';
 import Tabs from '../components/common/Tabs';
 import SearchBar from '../components/common/SearchBar';
@@ -690,6 +691,7 @@ export default function Learners() {
       <PageHeader
         title={isStudent ? 'Practice Tests' : 'Learners, Enquiries & Licences'}
         subtitle="Track every Pune learner from first enquiry phone call to permanent driving licence."
+        illustration={heroLearners}
         actions={
           isAdmin && (
             <div className="flex flex-wrap gap-2">

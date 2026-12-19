@@ -9,6 +9,7 @@ import { paymentsApi } from '../services/api';
 import { can } from '../services/roles';
 import { ROLES, PAYMENT_METHODS, PAYMENT_TYPES } from '../services/constants';
 import { formatINR, formatDate, titleCase } from '../services/format';
+import heroPayments from '../assets/hero-payments.svg';
 import PageHeader from '../components/common/PageHeader';
 import Tabs from '../components/common/Tabs';
 import Table from '../components/common/Table';
@@ -85,6 +86,7 @@ export default function Payments() {
       <PageHeader
         title={isStudent ? 'Bills & Payments' : 'Payments, GST Invoices & Dues'}
         subtitle="18% GST on tuition fees; government RTO fees shown separately with zero GST."
+        illustration={heroPayments}
         actions={
           isAdmin && (
             <Button
