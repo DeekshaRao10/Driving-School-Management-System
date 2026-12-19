@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CalendarPlus, AlertCircle } from 'lucide-react';
 import { lessonsApi } from '../../services/api';
-import { formatTime, formatINR } from '../../services/format';
+import { formatTime, formatINR, todayISO } from '../../services/format';
 import { getLessonCountdown, getExtraLessonPrice } from '../../services/rules';
 import { DEFAULT_SETTINGS } from '../../services/constants';
 import useFetch from '../../hooks/useFetch';
@@ -20,13 +20,17 @@ export default function SlotPicker({
   onConfirm,
   loading = false,
 }) {
-  const [selectedLearnerId, setSelectedLearnerId] = useState(learner?.id || learners[0]?.id || '');
-  const activeLearner =
-    learners.find((l) => Number(l.id) === Number(selectedLearnerId)) || learner;
-  const activeCourse = courses.find((c) => Number(c.id) === Number(activeLearner?.course_id)) || courses[1];
+  const [selectedLearnerId, setSelectedLearnerId] = useState(learner?.id || '');
+  const activeLearner = isAdmin
+    ? learners.find((l) => Number(l.id) === Number(selectedLearnerId)) || learners[0]
+    : learner;
+  const activeCourse =
+    courses.find((c) => Number(c.id) === Number(activeLearner?.course_id)) || courses[1] || courses[0];
 
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-  const [preferWoman, setPreferWoman] = useState(Boolean(activeLearner?.prefers_woman_instructor));
+  const today = todayISO();
+  const [date, setDate] = useState(today);
+  const [preferWomanPick, setPreferWomanPick] = useState(null);
+  const preferWoman = preferWomanPick ?? Boolean(activeLearner?.prefers_woman_instructor);
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [chosenInstId, setChosenInstId] = useState('');
   const [chosenVehId, setChosenVehId] = useState('');
@@ -71,7 +75,7 @@ export default function SlotPicker({
         {isAdmin && (
           <Select
             label="Learner"
-            value={selectedLearnerId}
+            value={activeLearner?.id || ''}
             onChange={(e) => {
               setSelectedLearnerId(Number(e.target.value));
               setSelectedSlot(null);
@@ -82,7 +86,7 @@ export default function SlotPicker({
         <Input
           label="Choose Date"
           type="date"
-          min={new Date().toISOString().slice(0, 10)}
+          min={today}
           value={date}
           onChange={(e) => {
             setDate(e.target.value);
@@ -94,7 +98,7 @@ export default function SlotPicker({
             type="checkbox"
             checked={preferWoman}
             onChange={(e) => {
-              setPreferWoman(e.target.checked);
+              setPreferWomanPick(e.target.checked);
               setSelectedSlot(null);
             }}
             className="h-4 w-4 accent-ink"
@@ -103,7 +107,7 @@ export default function SlotPicker({
         </label>
       </div>
 
-      {loadingSlots ? (
+      {loadingSlots || !activeCourse ? (
         <p className="text-sm font-bold text-ink/60 py-4">Checking live instructor & vehicle availability...</p>
       ) : slots.length === 0 ? (
         <div className="rounded-md border-[3px] border-dashed border-ink p-6 text-center text-sm font-bold text-ink/70">

@@ -6,7 +6,7 @@ import useFetch from '../hooks/useFetch';
 import useLookups from '../hooks/useLookups';
 import useMutation from '../hooks/useMutation';
 import useTabParam from '../hooks/useTabParam';
-import { lessonsApi, progressApi } from '../services/api';
+import { lessonsApi, progressApi, learnersApi } from '../services/api';
 import { can } from '../services/roles';
 import { ROLES } from '../services/constants';
 import { formatDate, formatTime, todayISO } from '../services/format';
@@ -67,6 +67,12 @@ export default function Lessons() {
     [isStudent, isInstructor, user?.learner_id, user?.instructor_id, statusFilter, instFilter, range.from, range.to]
   );
 
+  const studentLearnerRes = useFetch(
+    () => learnersApi.get(user.learner_id),
+    [user?.learner_id],
+    { enabled: Boolean(isStudent && user?.learner_id) }
+  );
+
   const createMut = useMutation((payload) => lessonsApi.create(payload), {
     successMessage: 'Lesson booked!',
     onSuccess: () => {
@@ -100,13 +106,13 @@ export default function Lessons() {
   const currentLearner = useMemo(
     () =>
       isStudent
-        ? {
+        ? studentLearnerRes.data || {
             id: user.learner_id,
             name: user.full_name,
-            course_id: lessons[0]?.course_id || 3,
+            course_id: 3,
           }
         : null,
-    [isStudent, user, lessons]
+    [isStudent, studentLearnerRes.data, user]
   );
 
   const tabs = [

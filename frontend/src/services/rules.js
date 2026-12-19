@@ -144,8 +144,9 @@ export function getWeakSkills(feedbackList = []) {
 }
 
 export function getExtraLessonPrice(course, settings = DEFAULT_SETTINGS) {
+  const cfg = settings || DEFAULT_SETTINGS;
   if (course?.name?.toLowerCase().includes('refresher')) {
-    return Number(settings.refresher_price) || DEFAULT_SETTINGS.refresher_price;
+    return Number(cfg.refresher_price) || DEFAULT_SETTINGS.refresher_price;
   }
-  return Number(settings.extra_lesson_price) || DEFAULT_SETTINGS.extra_lesson_price;
+  return Number(cfg.extra_lesson_price) || DEFAULT_SETTINGS.extra_lesson_price;
 }

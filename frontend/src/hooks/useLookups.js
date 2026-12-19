@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import useFetch from './useFetch';
 import { coursesApi, instructorsApi, vehiclesApi, learnersApi, settingsApi } from '../services/api';
+import { DEFAULT_SETTINGS } from '../services/constants';
 
 export default function useLookups({ includeLearners = true } = {}) {
   const coursesRes = useFetch(() => coursesApi.list(), []);
@@ -13,7 +14,7 @@ export default function useLookups({ includeLearners = true } = {}) {
   const instructors = useMemo(() => instructorsRes.data?.items || [], [instructorsRes.data]);
   const vehicles = useMemo(() => vehiclesRes.data?.items || [], [vehiclesRes.data]);
   const learners = useMemo(() => learnersRes.data?.items || [], [learnersRes.data]);
-  const settings = settingsRes.data || null;
+  const settings = settingsRes.data || DEFAULT_SETTINGS;
 
   const maps = useMemo(() => {
     const courseById = Object.fromEntries(courses.map((c) => [Number(c.id), c]));

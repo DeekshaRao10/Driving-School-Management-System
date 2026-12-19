@@ -24,7 +24,7 @@ export function timesOverlap(s1, e1, s2, e2) {
 }
 
 export function isWithinOperatingHours(startTime, endTime, settings = DEFAULT_SETTINGS) {
-  const op = settings.operating_hours || DEFAULT_SETTINGS.operating_hours;
+  const op = (settings || DEFAULT_SETTINGS).operating_hours || DEFAULT_SETTINGS.operating_hours;
   return (
     timeToMinutes(startTime) >= timeToMinutes(op.start) &&
     timeToMinutes(endTime) <= timeToMinutes(op.end)
@@ -32,7 +32,7 @@ export function isWithinOperatingHours(startTime, endTime, settings = DEFAULT_SE
 }
 
 export function isWithinShift(startTime, endTime, shift, settings = DEFAULT_SETTINGS) {
-  const shifts = settings.shifts || DEFAULT_SETTINGS.shifts;
+  const shifts = (settings || DEFAULT_SETTINGS).shifts || DEFAULT_SETTINGS.shifts;
   const s = shifts[shift];
   if (!s) return true;
   return (
@@ -162,7 +162,7 @@ export function computeAvailableSlots({
 }) {
   const duration = Number(course?.lesson_duration) || 45;
   const requiredType = getCourseVehicleType(course);
-  const op = settings.operating_hours || DEFAULT_SETTINGS.operating_hours;
+  const op = (settings || DEFAULT_SETTINGS).operating_hours || DEFAULT_SETTINGS.operating_hours;
   const startMin = timeToMinutes(op.start);
   const endMin = timeToMinutes(op.end);
 
