@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Car, Bike, Lock } from 'lucide-react';
+import { Car, Bike } from 'lucide-react';
 import { learnerProfileSchema } from '../../services/validators';
 import { coursesApi } from '../../services/api';
 import { COURSE_CARD_COLORS } from '../../services/constants';
@@ -79,17 +79,6 @@ export default function LearnerProfileForm({ onSubmit, loading }) {
         {errors.course_id && (
           <p className="text-xs font-bold text-danger mt-1.5">{errors.course_id.message}</p>
         )}
-      </div>
-
-      {/* Disabled coming-soon document card per Section 4.4 */}
-      <div className="rounded-md border-[3px] border-dashed border-ink/50 bg-muted/70 p-4 flex items-center justify-between gap-3 opacity-80">
-        <div>
-          <p className="text-sm font-bold">Documents Upload (ID / Address Proof)</p>
-          <p className="text-xs text-ink/70">Coming soon — office staff will verify paperwork at your first visit.</p>
-        </div>
-        <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-white px-2.5 py-0.5 text-[11px] font-bold uppercase shrink-0">
-          <Lock className="h-3 w-3" /> Coming soon
-        </span>
       </div>
 
       <Button type="submit" variant="accent" className="w-full" loading={loading}>
