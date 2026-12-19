@@ -125,9 +125,7 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
             Thanks, {resultState.name}!
           </h3>
           <p className="text-sm font-medium text-ink/65 max-w-sm mx-auto">
-            Your query has been logged for{' '}
-            <span className="font-bold text-primary">{SCHOOL_INFO.email}</span> — our team will call
-            you on <span className="font-mono font-bold text-ink">{resultState.phone}</span> soon.
+            Your query has been sent, our team will contact you soon.
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -166,8 +164,7 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
             We already have your enquiry.
           </h3>
           <p className="text-sm font-medium text-ink/65 max-w-sm mx-auto">
-            We&apos;ll call you soon on{' '}
-            <span className="font-mono font-bold text-ink">{resultState.phone}</span>.
+            Our team will contact you soon.
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -268,11 +265,10 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
                 key={opt.key}
                 type="button"
                 onClick={() => setValue('vehicle_interest', opt.key, { shouldValidate: true })}
-                className={`py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  vehicleInterest === opt.key
+                className={`py-2 rounded-lg text-xs font-bold transition cursor-pointer ${vehicleInterest === opt.key
                     ? 'bg-primary text-white shadow-xs'
                     : 'text-ink/65 hover:text-ink'
-                }`}
+                  }`}
               >
                 {opt.label}
               </button>
@@ -321,11 +317,10 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
                 key={String(opt.val)}
                 type="button"
                 onClick={() => setValue('has_learner_licence', opt.val, { shouldValidate: true })}
-                className={`py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  hasLl === opt.val
+                className={`py-2 rounded-lg text-xs font-bold transition cursor-pointer ${hasLl === opt.val
                     ? 'bg-primary text-white shadow-xs'
                     : 'text-ink/65 hover:text-ink'
-                }`}
+                  }`}
               >
                 {opt.label}
               </button>
@@ -347,11 +342,10 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
                 key={t.key}
                 type="button"
                 onClick={() => setValue('preferred_time', t.key)}
-                className={`py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  preferredTime === t.key
+                className={`py-2 rounded-lg text-xs font-bold transition cursor-pointer ${preferredTime === t.key
                     ? 'bg-card border border-ink/15 text-ink shadow-xs'
                     : 'text-ink/60 hover:text-ink'
-                }`}
+                  }`}
               >
                 {t.label}
               </button>
