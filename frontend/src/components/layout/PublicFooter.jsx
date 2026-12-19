@@ -99,16 +99,16 @@ export default function PublicFooter({ onOpenEnquiry }) {
         </div>
       </div>
 
-      {/* Giant faint newsprint editorial wordmark */}
+      {/* Editorial newsprint FIRSTGEAR masthead wordmark */}
       <div
         aria-hidden="true"
         className="mt-10 select-none pointer-events-none text-center overflow-hidden"
       >
         <p
-          className="font-display font-extrabold tracking-tighter text-[15vw] leading-[0.8]"
+          className="font-display font-extrabold tracking-tighter text-[15vw] leading-[0.82]"
           style={{
-            WebkitTextStroke: '1px rgba(28,25,23,0.08)',
-            color: 'transparent',
+            WebkitTextStroke: '2px rgba(165, 42, 42, 0.42)',
+            color: 'rgba(165, 42, 42, 0.12)',
           }}
         >
           FIRSTGEAR
