@@ -48,13 +48,13 @@ export default function CompleteProfile() {
       title="Complete your profile"
       subtitle={`Signed in as ${user.full_name} (${user.email})`}
     >
-      <div className="mb-5 flex items-center justify-between gap-2 rounded-md border-[2.5px] border-ink bg-muted px-3.5 py-2">
-        <div className="flex items-center gap-2 text-xs font-extrabold uppercase">
-          <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-accent px-2 py-0.5">
+      <div className="mb-5 flex items-center justify-between gap-2 rounded-2xl border border-ink/10 bg-paper px-4 py-2.5">
+        <div className="flex items-center gap-2 text-xs font-bold">
+          <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 text-accent px-2.5 py-0.5">
             <Check className="h-3 w-3" /> Account
           </span>
-          <span>→</span>
-          <span className="rounded-full border-2 border-ink bg-primary px-2 py-0.5">
+          <span className="text-ink/40">→</span>
+          <span className="rounded-full bg-primary text-white px-2.5 py-0.5">
             2. Profile
           </span>
         </div>

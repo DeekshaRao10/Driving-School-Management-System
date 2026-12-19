@@ -10,7 +10,7 @@ export default function Card({
 }) {
   return (
     <div
-      className={`bg-card border-[3px] border-ink rounded-md shadow-[4px_4px_0_0_#000] ${
+      className={`bg-card border border-ink/10 rounded-2xl shadow-[0_6px_24px_-6px_rgba(24,24,27,0.07)] ${
         noPad ? '' : 'p-5 sm:p-6'
       } ${className}`}
       {...props}
@@ -19,11 +19,11 @@ export default function Card({
         <div
           className={`flex flex-wrap items-center justify-between gap-3 ${
             noPad ? 'px-5 pt-5 pb-3' : 'mb-4'
-          } ${accent ? `border-b-[3px] border-ink pb-3` : ''}`}
+          } ${accent ? 'border-b border-ink/10 pb-3.5' : ''}`}
         >
           <div>
             {title && <h3 className="font-display text-lg font-extrabold leading-tight">{title}</h3>}
-            {subtitle && <p className="text-sm text-ink/70 mt-0.5">{subtitle}</p>}
+            {subtitle && <p className="text-xs sm:text-sm text-ink/55 mt-0.5">{subtitle}</p>}
           </div>
           {action && <div className="flex items-center gap-2">{action}</div>}
         </div>

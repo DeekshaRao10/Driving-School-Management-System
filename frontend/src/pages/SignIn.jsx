@@ -80,7 +80,7 @@ export default function SignIn() {
       {serverError && (
         <div
           role="alert"
-          className="mb-4 flex items-center gap-2 rounded-md border-[2.5px] border-ink bg-danger/15 px-3.5 py-2.5 text-sm font-bold text-danger"
+          className="mb-4 flex items-center gap-2 rounded-xl border border-danger/25 bg-danger/10 px-3.5 py-2.5 text-sm font-semibold text-danger"
         >
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{serverError}</span>
@@ -120,8 +120,8 @@ export default function SignIn() {
       </p>
 
       {USE_MOCKS && (
-        <div className="mt-6 border-t-2 border-ink/20 pt-4">
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-ink/60 mb-2">
+        <div className="mt-6 border-t border-ink/10 pt-4">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-ink/50 mb-2">
             Quick-fill Demo Accounts
           </p>
           <div className="flex flex-wrap gap-2">
@@ -130,7 +130,7 @@ export default function SignIn() {
                 key={acc.email}
                 type="button"
                 onClick={() => fillDemo(acc)}
-                className={`rounded border-2 border-ink px-2.5 py-1 text-xs font-bold shadow-[2px_2px_0_0_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none cursor-pointer ${acc.color}`}
+                className="rounded-full border border-ink/15 bg-paper px-3 py-1 text-xs font-semibold text-ink hover:bg-primary hover:text-white hover:border-primary transition-colors cursor-pointer"
               >
                 {acc.label}
               </button>

@@ -37,7 +37,7 @@ export default function FileUpload({
   return (
     <div className="flex flex-col gap-2">
       {label && <span className="text-sm font-bold">{label}</span>}
-      <div className="rounded-md border-[3px] border-dashed border-ink bg-muted/60 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="rounded-2xl border border-dashed border-ink/25 bg-paper p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="h-10 w-10 shrink-0 flex items-center justify-center rounded border-2 border-ink bg-white">
             {value?.type?.startsWith('image/') ? (

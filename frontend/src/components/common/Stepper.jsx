@@ -14,21 +14,29 @@ export default function Stepper({ steps = [], currentStep = 0, onStepClick }) {
                 type="button"
                 disabled={!onStepClick || idx > currentStep}
                 onClick={() => onStepClick?.(idx)}
-                className={`inline-flex items-center gap-2 rounded-md border-[2.5px] border-ink px-3 py-1.5 text-xs sm:text-sm font-bold transition-all ${
+                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all ${
                   isCurrent
-                    ? 'bg-primary text-ink shadow-[3px_3px_0_0_#000]'
+                    ? 'bg-primary border-primary text-white shadow-[0_6px_14px_-4px_rgba(229,37,33,0.4)]'
                     : isDone
-                    ? 'bg-accent text-ink'
-                    : 'bg-white text-ink/60'
+                    ? 'bg-accent/15 border-accent/30 text-accent'
+                    : 'bg-white border-ink/12 text-ink/55'
                 } ${onStepClick && idx <= currentStep ? 'cursor-pointer' : 'cursor-default'}`}
               >
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border-2 border-ink bg-white text-[11px] font-extrabold">
+                <span
+                  className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${
+                    isCurrent
+                      ? 'bg-white text-primary'
+                      : isDone
+                      ? 'bg-accent text-white'
+                      : 'bg-muted text-ink/70'
+                  }`}
+                >
                   {isDone ? <Check className="h-3 w-3" /> : idx + 1}
                 </span>
                 <span>{label}</span>
               </button>
               {idx < steps.length - 1 && (
-                <span className="h-[3px] w-4 sm:w-6 bg-ink" aria-hidden="true" />
+                <span className="h-[2px] w-4 sm:w-6 bg-ink/15" aria-hidden="true" />
               )}
             </li>
           );

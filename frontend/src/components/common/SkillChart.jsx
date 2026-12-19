@@ -13,7 +13,7 @@ export default function SkillChart({ skillAverages = [], weakSkills = [] }) {
   return (
     <div className="space-y-4">
       {weakSkills.length > 0 && (
-        <div className="rounded-md border-[2.5px] border-ink bg-danger/15 p-3.5 flex flex-wrap items-center gap-2">
+        <div className="rounded-xl border border-danger/25 bg-danger/10 p-3.5 flex flex-wrap items-center gap-2">
           <span className="text-xs font-extrabold uppercase text-danger">Needs Work:</span>
           {weakSkills.map((sk) => (
             <Badge key={sk} color="danger">

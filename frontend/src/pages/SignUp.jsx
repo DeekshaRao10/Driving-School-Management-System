@@ -86,32 +86,36 @@ export default function SignUp() {
             <button
               type="button"
               onClick={() => setValue('role', 'student', { shouldValidate: true })}
-              className={`flex items-center gap-2.5 rounded-md border-[3px] border-ink p-3 text-left transition-all cursor-pointer ${
+              className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
                 selectedRole === 'student'
-                  ? 'bg-accent shadow-[4px_4px_0_0_#000]'
-                  : 'bg-white hover:bg-muted/60'
+                  ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(229,37,33,0.45)]'
+                  : 'bg-paper border-ink/12 hover:bg-muted/60'
               }`}
             >
               <GraduationCap className="h-5 w-5 shrink-0" />
               <div>
                 <p className="font-display text-sm font-extrabold">Student</p>
-                <p className="text-[11px] font-medium text-ink/75">Book lessons & tests</p>
+                <p className={`text-[11px] font-medium ${selectedRole === 'student' ? 'text-white/80' : 'text-ink/60'}`}>
+                  Book lessons & tests
+                </p>
               </div>
             </button>
 
             <button
               type="button"
               onClick={() => setValue('role', 'instructor', { shouldValidate: true })}
-              className={`flex items-center gap-2.5 rounded-md border-[3px] border-ink p-3 text-left transition-all cursor-pointer ${
+              className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
                 selectedRole === 'instructor'
-                  ? 'bg-lilac shadow-[4px_4px_0_0_#000]'
-                  : 'bg-white hover:bg-muted/60'
+                  ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(229,37,33,0.45)]'
+                  : 'bg-paper border-ink/12 hover:bg-muted/60'
               }`}
             >
               <Car className="h-5 w-5 shrink-0" />
               <div>
                 <p className="font-display text-sm font-extrabold">Instructor</p>
-                <p className="text-[11px] font-medium text-ink/75">Requires admin approval</p>
+                <p className={`text-[11px] font-medium ${selectedRole === 'instructor' ? 'text-white/80' : 'text-ink/60'}`}>
+                  Requires admin approval
+                </p>
               </div>
             </button>
           </div>
@@ -167,7 +171,7 @@ export default function SignUp() {
 
         <Button
           type="submit"
-          variant={selectedRole === 'instructor' ? 'lilac' : 'accent'}
+          variant="primary"
           className="w-full"
           loading={submitting}
         >

@@ -112,22 +112,22 @@ export default function TimetableGrid({
       </div>
 
       {viewMode === 'day' ? (
-        <div className="overflow-x-auto rounded-md border-[3px] border-ink bg-card shadow-[4px_4px_0_0_#000]">
+        <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-card shadow-[0_6px_24px_-6px_rgba(24,24,27,0.07)]">
           <div className="min-w-[920px]">
             {/* Header row */}
             <div
-              className="grid border-b-[3px] border-ink bg-muted sticky top-0 z-10"
+              className="grid border-b border-ink/10 bg-paper sticky top-0 z-10"
               style={{
                 gridTemplateColumns: `80px repeat(${approvedInstructors.length}, minmax(115px, 1fr))`,
               }}
             >
-              <div className="p-2.5 text-xs font-extrabold uppercase border-r-2 border-ink">
+              <div className="p-2.5 text-xs font-bold uppercase text-ink/55 border-r border-ink/10">
                 Time
               </div>
               {approvedInstructors.map((inst) => (
-                <div key={inst.id} className="p-2.5 border-r border-ink/20 last:border-r-0">
+                <div key={inst.id} className="p-2.5 border-r border-ink/10 last:border-r-0">
                   <p className="text-xs font-extrabold truncate">{inst.name}</p>
-                  <p className="text-[10px] font-bold uppercase text-ink/60">
+                  <p className="text-[10px] font-semibold uppercase text-ink/50">
                     {inst.shift} {inst.on_leave_today ? '· LEAVE' : ''}
                   </p>
                 </div>
@@ -142,13 +142,13 @@ export default function TimetableGrid({
               }}
             >
               {/* Time labels column */}
-              <div className="border-r-2 border-ink bg-paper">
+              <div className="border-r border-ink/10 bg-paper">
                 {timeRows.map((t) => (
                   <div
                     key={t}
                     style={{ height: `${ROW_HEIGHT}px` }}
                     className={`px-2 text-[10px] font-mono flex items-center ${
-                      t.endsWith(':00') ? 'font-bold border-t border-ink/30' : 'text-ink/40'
+                      t.endsWith(':00') ? 'font-bold border-t border-ink/10' : 'text-ink/35'
                     }`}
                   >
                     {t.endsWith(':00') ? formatTime(t) : ''}
@@ -162,7 +162,7 @@ export default function TimetableGrid({
                   (l) => Number(l.instructor_id) === Number(inst.id)
                 );
                 return (
-                  <div key={inst.id} className="relative border-r border-ink/20 last:border-r-0">
+                  <div key={inst.id} className="relative border-r border-ink/10 last:border-r-0">
                     {timeRows.map((t) => {
                       const inShift =
                         !inst.on_leave_today &&
@@ -174,8 +174,8 @@ export default function TimetableGrid({
                           onDragOver={canDrag && inShift ? (e) => e.preventDefault() : undefined}
                           onDrop={canDrag && inShift ? () => handleDropOnCell(inst.id, t) : undefined}
                           className={`${
-                            t.endsWith(':00') ? 'border-t border-ink/25' : 'border-t border-ink/5'
-                          } ${!inShift ? 'bg-muted/80' : 'hover:bg-primary/15'}`}
+                            t.endsWith(':00') ? 'border-t border-ink/10' : 'border-t border-ink/5'
+                          } ${!inShift ? 'bg-muted/60' : 'hover:bg-primary/5'}`}
                         />
                       );
                     })}
@@ -205,12 +205,12 @@ export default function TimetableGrid({
                           onDragStart={() => setDraggingId(lesson.id)}
                           onClick={() => onSelectLesson?.(lesson)}
                           style={{ top: `${topPx}px`, height: `${heightPx - 2}px` }}
-                          className={`absolute left-1 right-1 rounded border-2 border-ink px-1.5 py-0.5 text-left shadow-[2px_2px_0_0_#000] overflow-hidden cursor-pointer ${badgeCls}`}
+                          className={`absolute left-1 right-1 rounded-lg border px-2 py-0.5 text-left shadow-xs overflow-hidden cursor-pointer ${badgeCls}`}
                         >
-                          <p className="text-[11px] font-extrabold truncate leading-tight">
+                          <p className="text-[11px] font-bold truncate leading-tight">
                             {learner?.name || `Learner #${lesson.learner_id}`}
                           </p>
-                          <p className="font-mono text-[10px] truncate opacity-90">
+                          <p className="font-mono text-[10px] truncate opacity-85">
                             {vehicle?.vehicle_number || ''} · {lesson.start_time}
                           </p>
                         </button>
@@ -229,12 +229,12 @@ export default function TimetableGrid({
               .filter((l) => l.lesson_date === d && l.status !== 'cancelled')
               .sort((a, b) => a.start_time.localeCompare(b.start_time));
             return (
-              <div key={d} className="rounded-md border-[3px] border-ink bg-card p-3 shadow-[3px_3px_0_0_#000]">
-                <p className="font-display text-xs font-extrabold border-b-2 border-ink pb-1.5 mb-2">
+              <div key={d} className="rounded-2xl border border-ink/10 bg-card p-3.5 shadow-sm">
+                <p className="font-display text-xs font-extrabold border-b border-ink/10 pb-2 mb-2.5">
                   {formatDate(d)}
                 </p>
                 {list.length === 0 ? (
-                  <p className="text-xs text-ink/50 py-3">No lessons</p>
+                  <p className="text-xs text-ink/45 py-3">No lessons</p>
                 ) : (
                   <div className="space-y-2">
                     {list.map((l) => (
@@ -242,13 +242,13 @@ export default function TimetableGrid({
                         key={l.id}
                         type="button"
                         onClick={() => onSelectLesson?.(l)}
-                        className="w-full text-left rounded border-2 border-ink bg-paper p-2 hover:bg-primary/20 cursor-pointer"
+                        className="w-full text-left rounded-xl border border-ink/10 bg-paper p-2.5 hover:bg-primary/5 cursor-pointer"
                       >
-                        <p className="font-mono text-[11px] font-bold">{formatTime(l.start_time)}</p>
-                        <p className="text-xs font-extrabold truncate">
+                        <p className="font-mono text-[11px] font-bold text-primary">{formatTime(l.start_time)}</p>
+                        <p className="text-xs font-bold truncate">
                           {learnerById[Number(l.learner_id)]?.name || `#${l.learner_id}`}
                         </p>
-                        <p className="text-[10px] text-ink/70 truncate">
+                        <p className="text-[10px] text-ink/60 truncate">
                           {vehicleById[Number(l.vehicle_id)]?.vehicle_number}
                         </p>
                       </button>

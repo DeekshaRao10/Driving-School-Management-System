@@ -62,14 +62,14 @@ export default function Table({
   return (
     <div>
       {/* Desktop Table */}
-      <div className="hidden md:block overflow-x-auto rounded-md border-[3px] border-ink bg-card shadow-[4px_4px_0_0_#000]">
+      <div className="hidden md:block overflow-x-auto rounded-2xl border border-ink/10 bg-card shadow-[0_6px_24px_-6px_rgba(24,24,27,0.07)]">
         <table className="w-full text-left border-collapse">
-          <thead className="bg-muted border-b-[3px] border-ink">
+          <thead className="bg-paper border-b border-ink/10">
             <tr>
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-ink ${
+                  className={`px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-ink/60 ${
                     col.align === 'right' ? 'text-right' : ''
                   }`}
                 >
@@ -77,7 +77,7 @@ export default function Table({
                     <button
                       type="button"
                       onClick={() => handleSort(col.key)}
-                      className="inline-flex items-center gap-1 hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-ink cursor-pointer"
                     >
                       {col.label}
                       <ArrowUpDown className="h-3.5 w-3.5" />
@@ -94,14 +94,14 @@ export default function Table({
               <tr
                 key={row[keyField] ?? idx}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
-                className={`border-b-2 border-ink/15 last:border-b-0 ${
-                  onRowClick ? 'cursor-pointer hover:bg-primary/20' : ''
+                className={`border-b border-ink/8 last:border-b-0 transition-colors ${
+                  onRowClick ? 'cursor-pointer hover:bg-primary/5' : ''
                 }`}
               >
                 {columns.map((col) => (
                   <td
                     key={col.key}
-                    className={`px-4 py-3 text-sm font-medium ${
+                    className={`px-4 py-3.5 text-sm font-medium ${
                       col.align === 'right' ? 'text-right' : ''
                     } ${col.cellClass || ''}`}
                   >
@@ -120,11 +120,11 @@ export default function Table({
           <div
             key={row[keyField] ?? idx}
             onClick={onRowClick ? () => onRowClick(row) : undefined}
-            className={`nb-card p-4 space-y-2 ${onRowClick ? 'cursor-pointer active:translate-x-[2px] active:translate-y-[2px]' : ''}`}
+            className={`nb-card p-4 space-y-2 ${onRowClick ? 'cursor-pointer hover:border-primary/40' : ''}`}
           >
             {columns.map((col) => (
               <div key={col.key} className="flex items-start justify-between gap-3 text-sm">
-                <span className="text-xs font-extrabold uppercase text-ink/60 shrink-0">
+                <span className="text-xs font-bold uppercase text-ink/50 shrink-0">
                   {col.label}
                 </span>
                 <div className="text-right font-medium">

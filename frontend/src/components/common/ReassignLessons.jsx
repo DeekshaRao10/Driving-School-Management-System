@@ -54,7 +54,7 @@ export default function ReassignLessons({
           const learner = learnerById[Number(lesson.learner_id)];
           const currentPick = picks[lesson.id] || {};
           return (
-            <div key={lesson.id} className="rounded-md border-[2.5px] border-ink bg-paper p-3.5 space-y-2.5">
+            <div key={lesson.id} className="rounded-xl border border-ink/10 bg-paper p-3.5 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-bold text-sm">{learner?.name || `Learner #${lesson.learner_id}`}</p>
                 <span className="font-mono text-xs font-bold">

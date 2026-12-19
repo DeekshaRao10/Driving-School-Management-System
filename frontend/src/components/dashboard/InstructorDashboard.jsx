@@ -74,40 +74,41 @@ export default function InstructorDashboard() {
     (t) => t.result === 'pending' && myLearnerIds.has(Number(t.learner_id))
   );
 
+  const firstName = user?.full_name?.split(' ')[0] || 'Instructor';
+
   return (
     <div className="space-y-6">
-      {/* Lilac Hero */}
-      <div className="rounded-md border-[3px] border-ink bg-lilac p-5 sm:p-6 shadow-[6px_6px_0_0_#000] flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-3xl border border-ink/10 bg-white p-6 shadow-[0_12px_36px_-10px_rgba(24,24,27,0.08)] flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-wider">Instructor Day View</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-lilac">Instructor Day View</p>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold mt-1">
-            Hello, {user.full_name}!
+            Hello {firstName}
           </h1>
-          <p className="text-sm font-semibold text-ink/80 mt-1">
+          <p className="text-sm font-medium text-ink/60 mt-1">
             {todayLessons.length} lesson(s) scheduled today ({formatDate(today)})
           </p>
         </div>
-        <Button variant="danger" size="lg" onClick={() => setBreakdownOpen(true)}>
+        <Button variant="primary" size="lg" onClick={() => setBreakdownOpen(true)}>
           <AlertTriangle className="h-5 w-5" />
           Report Breakdown
         </Button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard label="Lessons Today" value={todayLessons.length} icon={Clock} color="bg-primary" />
+        <StatCard label="Lessons Today" value={todayLessons.length} icon={Clock} color="bg-primary text-white" />
         <StatCard
           label="Hours This Month"
           value={`${monthPay?.hours_taught ?? 0} hrs`}
           hint={`${monthPay?.lessons_count ?? 0} completed lessons`}
           icon={CheckCircle2}
-          color="bg-accent"
+          color="bg-white"
         />
         <StatCard
           label="Estimated Pay"
           value={formatINR(monthPay?.amount ?? 0)}
           hint={monthPay?.status === 'paid' ? 'Paid' : 'Pending month-end'}
           icon={Wallet}
-          color="bg-white"
+          color="bg-peach/45"
         />
       </div>
 
@@ -115,7 +116,7 @@ export default function InstructorDashboard() {
         <div className="lg:col-span-2">
           <Card title="Today's Lessons Timeline" accent>
             {todayLessons.length === 0 ? (
-              <p className="text-sm font-bold text-ink/60 py-6">No lessons assigned for today.</p>
+              <p className="text-sm font-semibold text-ink/55 py-6">No lessons assigned for today.</p>
             ) : (
               <div className="space-y-4">
                 {todayLessons.map((lesson) => {
@@ -128,30 +129,30 @@ export default function InstructorDashboard() {
                   return (
                     <div
                       key={lesson.id}
-                      className="rounded-md border-[3px] border-ink bg-paper p-4 shadow-[3px_3px_0_0_#000] space-y-3"
+                      className="rounded-2xl border border-ink/10 bg-paper p-4 space-y-3"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
-                          <span className="font-mono text-sm font-extrabold">
+                          <span className="font-mono text-xs font-bold text-primary">
                             {formatTime(lesson.start_time)} – {formatTime(lesson.end_time)}
                           </span>
                           <h3 className="font-display text-lg font-extrabold mt-0.5">
                             {learner?.name || `Learner #${lesson.learner_id}`}
                           </h3>
-                          <p className="text-xs font-bold text-ink/70">
+                          <p className="text-xs font-semibold text-ink/60">
                             {vehicle?.vehicle_number} · Lesson {learnerTotal + 1} · {lesson.lesson_type}
                           </p>
                         </div>
                         <Badge status={lesson.status} />
                       </div>
 
-                      <div className="flex flex-wrap gap-2 text-xs font-bold">
+                      <div className="flex flex-wrap gap-2 text-xs font-semibold">
                         {learner?.phone && (
                           <a
                             href={`tel:${learner.phone}`}
-                            className="inline-flex items-center gap-1.5 rounded border-2 border-ink bg-white px-3 py-1.5 hover:bg-primary"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-ink/12 bg-white px-3.5 py-1.5 hover:bg-muted/60"
                           >
-                            <Phone className="h-3.5 w-3.5" /> {learner.phone}
+                            <Phone className="h-3.5 w-3.5 text-primary" /> {learner.phone}
                           </a>
                         )}
                         {lesson.pickup_address && (
@@ -159,9 +160,9 @@ export default function InstructorDashboard() {
                             href={`https://maps.google.com/?q=${encodeURIComponent(lesson.pickup_address)}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded border-2 border-ink bg-white px-3 py-1.5 hover:bg-accent"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-ink/12 bg-white px-3.5 py-1.5 hover:bg-muted/60"
                           >
-                            <MapPin className="h-3.5 w-3.5" /> {lesson.pickup_address} · Maps
+                            <MapPin className="h-3.5 w-3.5 text-accent" /> {lesson.pickup_address} · Maps
                           </a>
                         )}
                       </div>
@@ -177,7 +178,7 @@ export default function InstructorDashboard() {
                           </Button>
                           <Button
                             size="sm"
-                            variant="danger"
+                            variant="secondary"
                             onClick={() => {
                               setBreakdownOpen(true);
                               toast('Select the vehicle with the issue');
@@ -197,13 +198,13 @@ export default function InstructorDashboard() {
 
         <Card title="Learners with Upcoming RTO Tests" accent>
           {upcomingTests.length === 0 ? (
-            <p className="text-sm text-ink/60 py-4">No upcoming tests for your learners.</p>
+            <p className="text-sm text-ink/55 py-4">No upcoming tests for your learners.</p>
           ) : (
             <div className="space-y-3">
               {upcomingTests.map((t) => (
-                <div key={t.id} className="rounded border-2 border-ink bg-paper p-3 text-sm">
+                <div key={t.id} className="rounded-xl border border-ink/10 bg-paper p-3 text-sm">
                   <p className="font-bold">{t.learner_name}</p>
-                  <p className="text-xs font-mono font-bold text-ink/75 mt-0.5">
+                  <p className="text-xs font-mono font-semibold text-ink/65 mt-0.5">
                     {t.test_type.toUpperCase()} Test · {formatDate(t.test_date)}
                   </p>
                 </div>

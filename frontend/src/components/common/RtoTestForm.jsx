@@ -58,7 +58,7 @@ export default function RtoTestForm({
       </div>
 
       {isDlBlocked && (
-        <div className="flex items-start gap-2 rounded-md border-[2.5px] border-ink bg-danger/15 p-3 text-xs font-bold text-danger">
+        <div className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 p-3 text-xs font-semibold text-danger">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{llStatus.blockReason}</span>
         </div>

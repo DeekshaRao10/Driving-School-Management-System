@@ -30,8 +30,8 @@ export default function NotificationsPanel() {
           {notifications.map((n) => (
             <div
               key={n.id}
-              className={`rounded-md border-[2.5px] border-ink p-4 flex flex-wrap items-center justify-between gap-3 ${
-                n.read ? 'bg-white' : 'bg-primary/20 shadow-[3px_3px_0_0_#000]'
+              className={`rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3 ${
+                n.read ? 'bg-white border-ink/10' : 'bg-primary/5 border-primary/25 shadow-sm'
               }`}
             >
               <div className="space-y-1 min-w-0 flex-1">

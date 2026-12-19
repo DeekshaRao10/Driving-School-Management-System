@@ -53,8 +53,10 @@ export default function EnquiryForm({ courses = [], initialData, onSubmit, onCan
                 key={s.key}
                 type="button"
                 onClick={() => setValue('source', s.key)}
-                className={`flex items-center justify-center gap-1.5 min-h-[44px] rounded-md border-[2.5px] border-ink text-xs sm:text-sm font-bold cursor-pointer ${
-                  active ? 'bg-primary shadow-[3px_3px_0_0_#000]' : 'bg-white'
+                className={`flex items-center justify-center gap-1.5 min-h-[44px] rounded-full border text-xs sm:text-sm font-semibold cursor-pointer transition-all ${
+                  active
+                    ? 'bg-primary border-primary text-white shadow-[0_6px_16px_-4px_rgba(229,37,33,0.4)]'
+                    : 'bg-white border-ink/15 text-ink'
                 }`}
               >
                 <Icon className="h-4 w-4" />

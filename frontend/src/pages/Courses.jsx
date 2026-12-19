@@ -6,7 +6,7 @@ import useFetch from '../hooks/useFetch';
 import useMutation from '../hooks/useMutation';
 import { coursesApi, learnersApi } from '../services/api';
 import { can } from '../services/roles';
-import { COURSE_CARD_COLORS, ROLES } from '../services/constants';
+import { ROLES } from '../services/constants';
 import { formatINR, toPaise, toRupees } from '../services/format';
 import PageHeader from '../components/common/PageHeader';
 import Button from '../components/common/Button';
@@ -72,7 +72,14 @@ export default function Courses() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {courses.map((course, idx) => {
-          const bg = COURSE_CARD_COLORS[idx % COURSE_CARD_COLORS.length];
+          const headerAccents = [
+            'bg-peach/40 text-ink',
+            'bg-primary text-white',
+            'bg-ink text-white',
+            'bg-paper text-ink',
+          ];
+          const bg = headerAccents[idx % headerAccents.length];
+          const isDarkHeader = bg.includes('text-white');
           const Icon = course.vehicle_type === 'scooter' ? Bike : Car;
           const isEnrolled = isStudent && Number(enrolledCourseId) === Number(course.id);
           const isSuggestedNext =
@@ -81,23 +88,23 @@ export default function Courses() {
           return (
             <div
               key={course.id}
-              className="relative rounded-md border-[3px] border-ink bg-card shadow-[6px_6px_0_0_#000] overflow-hidden flex flex-col justify-between"
+              className="relative rounded-3xl border border-ink/10 bg-card shadow-[0_12px_32px_-10px_rgba(24,24,27,0.09)] overflow-hidden flex flex-col justify-between"
             >
               {isEnrolled && (
-                <div className="absolute right-4 top-4 rotate-6 rounded border-[2.5px] border-ink bg-primary px-3 py-1 font-display text-xs font-extrabold uppercase shadow-[2px_2px_0_0_#000]">
+                <div className="absolute right-4 top-4 rounded-full bg-white text-primary px-3 py-1 font-display text-xs font-extrabold uppercase shadow-sm">
                   ENROLLED
                 </div>
               )}
 
               <div>
-                <div className={`${bg} border-b-[3px] border-ink p-5`}>
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-10 w-10 items-center justify-center rounded border-2 border-ink bg-white">
+                <div className={`${bg} border-b border-ink/10 p-6`}>
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink shadow-xs">
                       <Icon className="h-5 w-5" />
                     </div>
                     <div>
                       <h3 className="font-display text-xl font-extrabold">{course.name}</h3>
-                      <p className="text-xs font-bold uppercase text-ink/75">
+                      <p className={`text-xs font-semibold uppercase ${isDarkHeader ? 'text-white/75' : 'text-ink/60'}`}>
                         {course.total_lessons} lessons × {course.lesson_duration} min
                       </p>
                     </div>
@@ -105,17 +112,17 @@ export default function Courses() {
                   <p className="font-mono text-3xl font-extrabold mt-4">{formatINR(course.fee)}</p>
                 </div>
 
-                <div className="p-5 space-y-3">
+                <div className="p-6 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold uppercase text-ink/60">Inclusions</span>
+                    <span className="text-xs font-bold uppercase text-ink/50">Inclusions</span>
                     {isAdmin && (
                       <Badge color="muted">{course.enrolled_count ?? 0} active learners</Badge>
                     )}
                   </div>
                   <ul className="space-y-2">
                     {(course.inclusions || []).map((inc) => (
-                      <li key={inc} className="flex items-center gap-2 text-sm font-medium">
-                        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-accent">
+                      <li key={inc} className="flex items-center gap-2.5 text-sm font-medium">
+                        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
                           <Check className="h-3 w-3" />
                         </span>
                         <span>{inc}</span>
@@ -125,7 +132,7 @@ export default function Courses() {
                 </div>
               </div>
 
-              <div className="border-t-[3px] border-ink bg-muted/50 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="border-t border-ink/10 bg-paper px-6 py-4 flex flex-wrap items-center justify-between gap-2">
                 {isAdmin ? (
                   <Button size="sm" variant="secondary" onClick={() => openEdit(course)}>
                     <Edit3 className="h-4 w-4" /> Edit Price & Lessons

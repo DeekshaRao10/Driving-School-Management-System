@@ -1,4 +1,10 @@
-const COLORS = ['bg-primary', 'bg-accent', 'bg-lilac', 'bg-info', 'bg-warn'];
+const COLORS = [
+  'bg-primary text-white',
+  'bg-peach text-ink',
+  'bg-accent text-white',
+  'bg-lilac text-white',
+  'bg-info text-white',
+];
 
 export default function Avatar({ name = '?', size = 'md', colorClass, className = '' }) {
   const initials = String(name)
@@ -21,7 +27,7 @@ export default function Avatar({ name = '?', size = 'md', colorClass, className 
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center rounded-md border-[2.5px] border-ink font-display font-extrabold text-ink shadow-[2px_2px_0_0_#000] ${bg} ${
+      className={`inline-flex shrink-0 items-center justify-center rounded-full border border-ink/10 font-display font-bold shadow-xs ${bg} ${
         sizes[size] || sizes.md
       } ${className}`}
       aria-label={name}

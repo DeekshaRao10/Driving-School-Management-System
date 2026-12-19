@@ -8,8 +8,8 @@ export default function ReceiptView({ payment, settings = DEFAULT_SETTINGS }) {
   const school = { ...DEFAULT_SETTINGS, ...settings };
 
   return (
-    <div className="rounded-md border-[3px] border-ink bg-white p-6 shadow-[4px_4px_0_0_#000] space-y-4">
-      <div className="flex items-start justify-between border-b-[3px] border-ink pb-3">
+    <div className="rounded-2xl border border-ink/10 bg-white p-6 shadow-[0_8px_24px_-6px_rgba(24,24,27,0.08)] space-y-4">
+      <div className="flex items-start justify-between border-b border-ink/10 pb-3">
         <div>
           <p className="font-display text-lg font-extrabold">{school.school_name}</p>
           <p className="text-xs text-ink/70">{school.school_address}</p>

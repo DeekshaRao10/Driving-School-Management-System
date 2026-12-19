@@ -30,12 +30,12 @@ export default function App() {
             position="top-right"
             toastOptions={{
               style: {
-                border: '3px solid #000',
-                borderRadius: '6px',
-                boxShadow: '4px 4px 0 0 #000',
-                background: '#FFFDF5',
-                color: '#000',
-                fontWeight: 700,
+                border: '1px solid rgba(24,24,27,0.12)',
+                borderRadius: '14px',
+                boxShadow: '0 12px 30px -8px rgba(24,24,27,0.15)',
+                background: '#FFFFFF',
+                color: '#18181B',
+                fontWeight: 600,
               },
             }}
           />

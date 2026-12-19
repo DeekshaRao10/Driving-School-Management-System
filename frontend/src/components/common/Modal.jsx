@@ -30,7 +30,7 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label={title || 'Dialog'}
@@ -39,25 +39,25 @@ export default function Modal({
       }}
     >
       <div
-        className={`w-full ${SIZES[size] || SIZES.md} bg-card border-[3px] border-ink rounded-md shadow-[6px_6px_0_0_#000] my-auto max-h-[90vh] flex flex-col`}
+        className={`w-full ${SIZES[size] || SIZES.md} bg-card border border-ink/10 rounded-3xl shadow-[0_24px_60px_-15px_rgba(0,0,0,0.25)] my-auto max-h-[90vh] flex flex-col overflow-hidden`}
       >
-        <div className="flex items-start justify-between gap-4 border-b-[3px] border-ink bg-primary px-5 py-4 rounded-t-sm">
+        <div className="flex items-start justify-between gap-4 border-b border-ink/10 bg-paper px-6 py-4">
           <div>
             {title && <h2 className="font-display text-xl font-extrabold text-ink">{title}</h2>}
-            {subtitle && <p className="text-sm font-medium text-ink/80 mt-0.5">{subtitle}</p>}
+            {subtitle && <p className="text-sm font-medium text-ink/60 mt-0.5">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border-[2.5px] border-ink bg-white text-ink shadow-[2px_2px_0_0_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none cursor-pointer"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink/15 bg-white text-ink shadow-xs hover:bg-muted cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
         <div className="p-5 sm:p-6 overflow-y-auto flex-1">{children}</div>
         {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-3 border-t-[3px] border-ink bg-muted px-5 py-4 rounded-b-sm">
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-ink/10 bg-paper px-6 py-4">
             {footer}
           </div>
         )}

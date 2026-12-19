@@ -43,12 +43,6 @@ const ICONS = {
   Bell,
 };
 
-const ROLE_BG = {
-  admin: 'bg-primary',
-  instructor: 'bg-lilac',
-  student: 'bg-accent',
-};
-
 export default function Sidebar({ onNavigate }) {
   const { user, logout } = useAuth();
   const location = useLocation();
@@ -67,23 +61,23 @@ export default function Sidebar({ onNavigate }) {
 
   return (
     <div className="flex h-full flex-col bg-card">
-      {/* Role-coloured logo block */}
-      <div className={`border-b-[3px] border-ink p-4 ${ROLE_BG[user?.role] || 'bg-primary'}`}>
+      {/* Brand header */}
+      <div className="border-b border-ink/10 p-5">
         <div className="flex items-center gap-3">
           <img src={logoSvg} alt="FirstGear logo" className="h-10 w-10 shrink-0" />
           <div>
             <p className="font-display text-lg font-extrabold leading-none text-ink">
-              FirstGear 🚗
+              FirstGear
             </p>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-ink/80 mt-0.5">
-              Pune Driving School
+            <p className="text-[11px] font-semibold text-ink/55 mt-1">
+              Driving School · Pune
             </p>
           </div>
         </div>
       </div>
 
-      {/* Nav links */}
-      <nav aria-label="Primary navigation" className="flex-1 overflow-y-auto p-3 space-y-1.5">
+      {/* Pill nav links */}
+      <nav aria-label="Primary navigation" className="flex-1 overflow-y-auto p-3.5 space-y-1">
         {items.map((item) => {
           const Icon = ICONS[item.icon] || LayoutDashboard;
           const active = isNavActive(item);
@@ -92,10 +86,10 @@ export default function Sidebar({ onNavigate }) {
               key={item.to}
               to={item.to}
               onClick={onNavigate}
-              className={`flex items-center gap-3 rounded-md border-[2.5px] px-3.5 py-2.5 text-sm font-bold transition-all min-h-[44px] ${
+              className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold transition-all min-h-[44px] ${
                 active
-                  ? 'border-ink bg-primary text-ink shadow-[3px_3px_0_0_#000]'
-                  : 'border-transparent text-ink hover:border-ink hover:bg-muted'
+                  ? 'bg-primary text-white shadow-[0_6px_16px_-4px_rgba(229,37,33,0.45)]'
+                  : 'text-ink/75 hover:text-ink hover:bg-muted/70'
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -106,8 +100,8 @@ export default function Sidebar({ onNavigate }) {
       </nav>
 
       {/* User card + logout */}
-      <div className="border-t-[3px] border-ink p-3 bg-muted/60">
-        <div className="flex items-center gap-2.5 mb-2.5">
+      <div className="border-t border-ink/10 p-4 bg-paper/70">
+        <div className="flex items-center gap-2.5 mb-3">
           <Avatar name={user?.full_name} size="sm" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold truncate">{user?.full_name}</p>

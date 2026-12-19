@@ -82,8 +82,10 @@ export default function InstructorProfileForm({ onSubmit, loading }) {
                 key={v.key}
                 type="button"
                 onClick={() => toggleVehicleType(v.key)}
-                className={`min-h-[44px] px-4 py-2 rounded-md border-[3px] border-ink text-sm font-bold transition-all cursor-pointer ${
-                  active ? 'bg-lilac shadow-[3px_3px_0_0_#000]' : 'bg-white'
+                className={`min-h-[44px] px-4 py-2 rounded-full border text-sm font-semibold transition-all cursor-pointer ${
+                  active
+                    ? 'bg-primary border-primary text-white shadow-[0_6px_16px_-4px_rgba(229,37,33,0.4)]'
+                    : 'bg-white border-ink/15 text-ink'
                 }`}
               >
                 {active ? '✓ ' : ''}
@@ -117,7 +119,7 @@ export default function InstructorProfileForm({ onSubmit, loading }) {
         {...register('address')}
       />
 
-      <Button type="submit" variant="lilac" className="w-full" loading={loading}>
+      <Button type="submit" variant="primary" className="w-full" loading={loading}>
         Submit Profile for Admin Approval
       </Button>
     </form>

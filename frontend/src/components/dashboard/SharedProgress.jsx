@@ -29,13 +29,13 @@ export default function SharedProgress() {
   return (
     <div className="min-h-screen bg-paper p-4 sm:p-8">
       <div className="max-w-3xl mx-auto space-y-6">
-        <div className="rounded-md border-[3px] border-ink bg-primary p-5 shadow-[6px_6px_0_0_#000] flex flex-wrap items-center justify-between gap-4">
+        <div className="rounded-3xl border border-ink/10 bg-white p-6 shadow-[0_12px_36px_-10px_rgba(24,24,27,0.08)] flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <img src={logoSvg} alt="FirstGear logo" className="h-10 w-10" />
+            <img src={logoSvg} alt="FirstGear logo" className="h-11 w-11" />
             <div>
-              <p className="text-xs font-extrabold uppercase">FirstGear Parent Progress View</p>
+              <p className="text-xs font-bold uppercase text-primary">FirstGear Parent Progress View</p>
               <h1 className="font-display text-2xl font-extrabold">{data.learner_name}</h1>
-              <p className="text-xs font-bold text-ink/75">{data.course_name}</p>
+              <p className="text-xs font-semibold text-ink/60">{data.course_name}</p>
             </div>
           </div>
           <Badge status={data.licence_stage} />
@@ -57,17 +57,17 @@ export default function SharedProgress() {
           {data.feedback?.length ? (
             <div className="space-y-3">
               {data.feedback.map((fb) => (
-                <div key={fb.id} className="rounded border-2 border-ink bg-paper p-3.5 text-sm">
+                <div key={fb.id} className="rounded-xl border border-ink/10 bg-paper p-3.5 text-sm">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold">{fb.instructor_name}</span>
-                    <span className="font-mono text-xs text-ink/60">{formatDateTime(fb.created_at)}</span>
+                    <span className="font-mono text-xs text-ink/50">{formatDateTime(fb.created_at)}</span>
                   </div>
-                  <p className="mt-1 text-ink/80">{fb.comment || 'Session completed.'}</p>
+                  <p className="mt-1 text-ink/75">{fb.comment || 'Session completed.'}</p>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-ink/60">No feedback notes yet.</p>
+            <p className="text-sm text-ink/55">No feedback notes yet.</p>
           )}
         </Card>
       </div>

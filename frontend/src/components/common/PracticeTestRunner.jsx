@@ -90,16 +90,16 @@ export default function PracticeTestRunner({ test, onSubmit, onExit, loading = f
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border-[3px] border-ink bg-primary px-4 py-3 shadow-[4px_4px_0_0_#000]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-white px-5 py-3.5 shadow-sm">
         <div>
           <h3 className="font-display text-lg font-extrabold">{test.title}</h3>
-          <p className="text-xs font-bold">
+          <p className="text-xs font-semibold text-ink/60">
             Question {currentIdx + 1} of {questions.length}
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 rounded border-2 border-ink bg-white px-3 py-1 font-mono text-sm font-extrabold">
-            <Clock className="h-4 w-4" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-paper px-3.5 py-1 font-mono text-sm font-bold">
+            <Clock className="h-4 w-4 text-primary" />
             {mins}:{secs}
           </span>
           <Button size="sm" variant="secondary" onClick={onExit}>
@@ -116,12 +116,12 @@ export default function PracticeTestRunner({ test, onSubmit, onExit, loading = f
             type="button"
             onClick={() => setCurrentIdx(i)}
             aria-label={`Question ${i + 1}`}
-            className={`h-7 w-7 rounded border-2 border-ink font-mono text-xs font-bold cursor-pointer ${
+            className={`h-8 w-8 rounded-full border font-mono text-xs font-bold cursor-pointer transition-all ${
               i === currentIdx
-                ? 'bg-primary shadow-[2px_2px_0_0_#000]'
+                ? 'bg-primary border-primary text-white shadow-sm'
                 : answers[i] != null
-                ? 'bg-accent'
-                : 'bg-white'
+                ? 'bg-accent/15 border-accent/30 text-accent'
+                : 'bg-white border-ink/15 text-ink/70'
             }`}
           >
             {i + 1}
@@ -136,7 +136,7 @@ export default function PracticeTestRunner({ test, onSubmit, onExit, loading = f
               <img
                 src={q.image_url}
                 alt="Road sign question"
-                className="h-32 w-32 object-contain rounded-md border-[3px] border-ink bg-white p-2 shadow-[3px_3px_0_0_#000]"
+                className="h-32 w-32 object-contain rounded-2xl border border-ink/10 bg-paper p-3 shadow-xs"
               />
             </div>
           )}
@@ -153,11 +153,17 @@ export default function PracticeTestRunner({ test, onSubmit, onExit, loading = f
                     next[currentIdx] = optIdx;
                     setAnswers(next);
                   }}
-                  className={`min-h-[52px] text-left rounded-md border-[3px] border-ink px-4 py-3 text-sm font-bold transition-all cursor-pointer flex items-center gap-3 ${
-                    chosen ? 'bg-accent shadow-[4px_4px_0_0_#000]' : 'bg-white hover:bg-muted'
+                  className={`min-h-[52px] text-left rounded-2xl border px-4 py-3 text-sm font-semibold transition-all cursor-pointer flex items-center gap-3 ${
+                    chosen
+                      ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(229,37,33,0.45)]'
+                      : 'bg-paper border-ink/10 hover:bg-muted/60'
                   }`}
                 >
-                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-paper font-mono text-xs font-extrabold">
+                  <span
+                    className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-extrabold ${
+                      chosen ? 'bg-white text-primary' : 'bg-white border border-ink/15 text-ink'
+                    }`}
+                  >
                     {String.fromCharCode(65 + optIdx)}
                   </span>
                   <span>{opt}</span>

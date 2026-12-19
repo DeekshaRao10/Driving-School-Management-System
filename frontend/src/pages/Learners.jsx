@@ -730,8 +730,8 @@ export default function Learners() {
               options={LICENCE_STAGES.map((s) => ({ value: s.key, label: s.label }))}
               wrapperClass="min-w-[160px]"
             />
-            <label className="flex items-center gap-2 min-h-[44px] px-3 rounded-md border-[3px] border-ink bg-white cursor-pointer select-none">
-              <input type="checkbox" checked={duesOnly} onChange={(e) => setDuesOnly(e.target.checked)} className="h-4 w-4 accent-ink" />
+            <label className="flex items-center gap-2 min-h-[44px] px-4 rounded-xl border border-ink/15 bg-white cursor-pointer select-none">
+              <input type="checkbox" checked={duesOnly} onChange={(e) => setDuesOnly(e.target.checked)} className="h-4 w-4 accent-primary" />
               <span className="text-xs font-bold">Dues &gt; 0</span>
             </label>
           </div>
@@ -822,7 +822,7 @@ export default function Learners() {
                 items: enquiriesList.filter((e) => e.status === st.key),
               }))}
               renderCard={(enq) => (
-                <div key={enq.id} className="rounded-md border-[2.5px] border-ink bg-white p-3 shadow-[3px_3px_0_0_#000] space-y-2">
+                <div key={enq.id} className="rounded-2xl border border-ink/10 bg-white p-3.5 shadow-sm space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-bold text-sm leading-tight">{enq.name}</p>
                     <Badge color="info">{enq.source}</Badge>
@@ -891,7 +891,7 @@ export default function Learners() {
                 <div
                   key={lic.learner_id}
                   onClick={() => navigate(`/learners/${lic.learner_id}?tab=licence`)}
-                  className="rounded-md border-[2.5px] border-ink bg-white p-3 shadow-[3px_3px_0_0_#000] cursor-pointer hover:bg-primary/15 space-y-1.5"
+                  className="rounded-2xl border border-ink/10 bg-white p-3.5 shadow-sm cursor-pointer hover:border-primary/40 space-y-1.5"
                 >
                   <p className="font-bold text-sm">{lic.learner_name}</p>
                   <p className="font-mono text-xs text-ink/70">{lic.ll_number || lic.phone}</p>

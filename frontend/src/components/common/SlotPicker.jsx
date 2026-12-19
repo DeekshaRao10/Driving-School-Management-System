@@ -63,8 +63,8 @@ export default function SlotPicker({
   return (
     <div className="space-y-5">
       {countdown.isCourseUsedUp && (
-        <div className="flex items-center gap-2.5 rounded-md border-[3px] border-ink bg-warn/30 p-3.5 text-sm font-bold">
-          <AlertCircle className="h-5 w-5 shrink-0" />
+        <div className="flex items-center gap-2.5 rounded-2xl border border-warn/40 bg-warn/15 p-3.5 text-sm font-semibold">
+          <AlertCircle className="h-5 w-5 shrink-0 text-warn" />
           <span>
             Course lessons used up ({countdown.used}/{countdown.total}). This booking will be billed as an Extra Lesson ({formatINR(extraPrice)} + GST).
           </span>
@@ -93,7 +93,7 @@ export default function SlotPicker({
             setSelectedSlot(null);
           }}
         />
-        <label className="flex items-center gap-2.5 min-h-[44px] px-3 rounded-md border-[3px] border-ink bg-white cursor-pointer select-none">
+        <label className="flex items-center gap-2.5 min-h-[44px] px-4 rounded-xl border border-ink/15 bg-white cursor-pointer select-none">
           <input
             type="checkbox"
             checked={preferWoman}
@@ -101,16 +101,16 @@ export default function SlotPicker({
               setPreferWomanPick(e.target.checked);
               setSelectedSlot(null);
             }}
-            className="h-4 w-4 accent-ink"
+            className="h-4 w-4 accent-primary"
           />
-          <span className="text-sm font-bold">Prefer Woman Instructor</span>
+          <span className="text-sm font-semibold">Prefer Woman Instructor</span>
         </label>
       </div>
 
       {loadingSlots || !activeCourse ? (
-        <p className="text-sm font-bold text-ink/60 py-4">Checking live instructor & vehicle availability...</p>
+        <p className="text-sm font-semibold text-ink/55 py-4">Checking live instructor & vehicle availability...</p>
       ) : slots.length === 0 ? (
-        <div className="rounded-md border-[3px] border-dashed border-ink p-6 text-center text-sm font-bold text-ink/70">
+        <div className="rounded-2xl border border-dashed border-ink/20 p-6 text-center text-sm font-semibold text-ink/60">
           No clash-free slots found for {date}. Try another date or turn off the filter.
         </div>
       ) : (
@@ -122,12 +122,14 @@ export default function SlotPicker({
                 key={slot.start_time}
                 type="button"
                 onClick={() => pickSlot(slot)}
-                className={`rounded-md border-[2.5px] border-ink p-2.5 text-center transition-all cursor-pointer min-h-[56px] ${
-                  active ? 'bg-primary shadow-[3px_3px_0_0_#000]' : 'bg-white hover:bg-muted'
+                className={`rounded-2xl border p-3 text-center transition-all cursor-pointer min-h-[60px] ${
+                  active
+                    ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(229,37,33,0.45)]'
+                    : 'bg-paper border-ink/10 hover:bg-muted/60'
                 }`}
               >
                 <p className="font-mono text-sm font-extrabold">{formatTime(slot.start_time)}</p>
-                <p className="text-[11px] font-bold text-ink/65">
+                <p className={`text-[11px] font-semibold ${active ? 'text-white/80' : 'text-ink/55'}`}>
                   {slot.instructors.length} inst · {slot.vehicles.length} veh
                 </p>
               </button>
@@ -137,7 +139,7 @@ export default function SlotPicker({
       )}
 
       {selectedSlot && (
-        <div className="rounded-md border-[3px] border-ink bg-accent/20 p-4 space-y-4">
+        <div className="rounded-2xl border border-ink/10 bg-paper p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="font-display text-base font-extrabold">
               Confirm {formatTime(selectedSlot.start_time)} – {formatTime(selectedSlot.end_time)}

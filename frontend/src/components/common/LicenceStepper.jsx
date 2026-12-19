@@ -20,24 +20,24 @@ export default function LicenceStepper({ licence }) {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded-md border-[2.5px] border-ink bg-white p-3">
-          <p className="text-[11px] font-bold uppercase text-ink/60">Current Stage</p>
+        <div className="rounded-xl border border-ink/10 bg-paper p-3.5">
+          <p className="text-[11px] font-bold uppercase text-ink/50">Current Stage</p>
           <div className="mt-1">
             <Badge status={licence.stage} />
           </div>
         </div>
-        <div className="rounded-md border-[2.5px] border-ink bg-white p-3">
-          <p className="text-[11px] font-bold uppercase text-ink/60">LL Number</p>
+        <div className="rounded-xl border border-ink/10 bg-paper p-3.5">
+          <p className="text-[11px] font-bold uppercase text-ink/50">LL Number</p>
           <p className="font-mono text-sm font-extrabold mt-1">{licence.ll_number || 'Not issued'}</p>
         </div>
-        <div className="rounded-md border-[2.5px] border-ink bg-white p-3">
-          <p className="text-[11px] font-bold uppercase text-ink/60">DL Eligible From</p>
+        <div className="rounded-xl border border-ink/10 bg-paper p-3.5">
+          <p className="text-[11px] font-bold uppercase text-ink/50">DL Eligible From</p>
           <p className="font-mono text-sm font-extrabold mt-1">
             {ll.dlEligibleFrom ? formatDate(ll.dlEligibleFrom) : '—'}
           </p>
         </div>
-        <div className="rounded-md border-[2.5px] border-ink bg-white p-3">
-          <p className="text-[11px] font-bold uppercase text-ink/60">LL Expiry</p>
+        <div className="rounded-xl border border-ink/10 bg-paper p-3.5">
+          <p className="text-[11px] font-bold uppercase text-ink/50">LL Expiry</p>
           <div className="flex items-center gap-2 mt-1">
             <span className="font-mono text-sm font-extrabold">
               {ll.llExpiryDate ? formatDate(ll.llExpiryDate) : '—'}

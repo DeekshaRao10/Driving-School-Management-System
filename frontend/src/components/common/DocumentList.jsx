@@ -24,7 +24,7 @@ export default function DocumentList({ documents = [], canUpload = false, onUplo
   return (
     <div className="space-y-5">
       {canUpload && (
-        <div className="rounded-md border-[3px] border-ink bg-muted/60 p-4 space-y-3">
+        <div className="rounded-2xl border border-ink/10 bg-paper p-4 space-y-3">
           <h4 className="font-display text-sm font-extrabold uppercase">Upload Document</h4>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <Select
@@ -52,7 +52,7 @@ export default function DocumentList({ documents = [], canUpload = false, onUplo
           {documents.map((doc) => (
             <div
               key={doc.id}
-              className="rounded-md border-[3px] border-ink bg-white p-4 shadow-[3px_3px_0_0_#000] flex flex-col justify-between gap-3"
+              className="rounded-2xl border border-ink/10 bg-white p-4 shadow-sm flex flex-col justify-between gap-3"
             >
               <div className="flex items-start gap-3">
                 <div className="h-11 w-11 shrink-0 flex items-center justify-center rounded border-2 border-ink bg-primary/40 overflow-hidden">

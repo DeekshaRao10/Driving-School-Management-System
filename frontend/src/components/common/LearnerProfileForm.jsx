@@ -3,7 +3,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Car, Bike } from 'lucide-react';
 import { learnerProfileSchema } from '../../services/validators';
 import { coursesApi } from '../../services/api';
-import { COURSE_CARD_COLORS } from '../../services/constants';
 import { formatINR } from '../../services/format';
 import useFetch from '../../hooks/useFetch';
 import Textarea from './Textarea';
@@ -49,7 +48,7 @@ export default function LearnerProfileForm({ onSubmit, loading }) {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {courses.map((course, idx) => {
+            {courses.map((course) => {
               const isSelected = selectedCourseId === Number(course.id);
               const Icon = course.vehicle_type === 'scooter' ? Bike : Car;
               return (
@@ -57,10 +56,10 @@ export default function LearnerProfileForm({ onSubmit, loading }) {
                   key={course.id}
                   type="button"
                   onClick={() => setValue('course_id', course.id, { shouldValidate: true })}
-                  className={`text-left rounded-md border-[3px] border-ink p-3.5 transition-all cursor-pointer ${
+                  className={`text-left rounded-2xl border p-4 transition-all cursor-pointer ${
                     isSelected
-                      ? `${COURSE_CARD_COLORS[idx % COURSE_CARD_COLORS.length]} shadow-[4px_4px_0_0_#000]`
-                      : 'bg-white hover:bg-muted/60'
+                      ? 'bg-primary border-primary text-white shadow-[0_10px_24px_-6px_rgba(229,37,33,0.45)]'
+                      : 'bg-paper border-ink/12 hover:bg-muted/60'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -68,7 +67,7 @@ export default function LearnerProfileForm({ onSubmit, loading }) {
                     <Icon className="h-4 w-4 shrink-0" />
                   </div>
                   <p className="font-mono text-base font-bold mt-1">{formatINR(course.fee)}</p>
-                  <p className="text-xs font-medium text-ink/75 mt-0.5">
+                  <p className={`text-xs font-medium mt-0.5 ${isSelected ? 'text-white/80' : 'text-ink/60'}`}>
                     {course.total_lessons} × {course.lesson_duration} min
                   </p>
                 </button>
@@ -81,7 +80,7 @@ export default function LearnerProfileForm({ onSubmit, loading }) {
         )}
       </div>
 
-      <Button type="submit" variant="accent" className="w-full" loading={loading}>
+      <Button type="submit" variant="primary" className="w-full" loading={loading}>
         Complete Learner Profile
       </Button>
     </form>

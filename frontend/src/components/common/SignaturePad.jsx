@@ -30,7 +30,7 @@ export default function SignaturePad({ value, onChange, label = 'Learner Signatu
           </span>
         )}
       </div>
-      <div className="rounded-md border-[3px] border-ink bg-white overflow-hidden shadow-[3px_3px_0_0_#000]">
+      <div className="rounded-2xl border border-ink/15 bg-white overflow-hidden shadow-xs">
         <SignatureCanvas
           ref={sigRef}
           penColor="#000000"

@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #000000;
-  --color-paper: #FFFDF5;
+  --color-ink: #18181B;
+  --color-paper: #F7F6F4;   /* warm gallery off-white */
   --color-card: #FFFFFF;
-  --color-primary: #FFD23F;
-  --color-accent: #3BCEAC;
-  --color-info: #5B8DEF;
-  --color-warn: #FF9F1C;
-  --color-danger: #EE4266;
-  --color-lilac: #C3A6FF;
-  --color-muted: #F1EDE4;
+  --color-primary: #E52521; /* bold editorial crimson-red */
+  --color-accent: #18A979;  /* fresh emerald green */
+  --color-info: #3B82F6;    /* crisp cobalt blue */
+  --color-warn: #F59E0B;    /* warm amber */
+  --color-danger: #DC2626;  /* alert red */
+  --color-lilac: #8B5CF6;   /* editorial violet */
+  --color-muted: #EFECE8;   /* soft warm stone */
+  --color-peach: #F3C6A5;   /* warm illustration tan/peach */
 
-  --font-display: "Space Grotesk", sans-serif;
+  --font-display: "Plus Jakarta Sans", sans-serif;
   --font-sans: "Inter", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 }
@@ -26,18 +27,27 @@
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 }
 
 @layer components {
-  .nb-card  { @apply bg-card border-[3px] border-ink rounded-md shadow-[4px_4px_0_0_#000] p-6; }
-  .nb-btn   { @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 font-bold border-[3px] border-ink rounded-md shadow-[4px_4px_0_0_#000] transition-all duration-150 cursor-pointer hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#000] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none disabled:opacity-50 disabled:pointer-events-none; }
-  .nb-input { @apply w-full bg-white border-[3px] border-ink rounded-md px-4 py-2.5 font-medium focus:outline-none focus:shadow-[4px_4px_0_0_#000] transition-all; }
-  .nb-badge { @apply inline-block px-2.5 py-0.5 text-xs font-bold uppercase border-2 border-ink rounded-full; }
+  .nb-card {
+    @apply bg-card border border-ink/10 rounded-2xl shadow-[0_6px_24px_-6px_rgba(24,24,27,0.08)] p-5 sm:p-6;
+  }
+  .nb-btn {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-full border border-ink/15 shadow-sm transition-all duration-150 cursor-pointer hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .nb-input {
+    @apply w-full bg-white border border-ink/15 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all;
+  }
+  .nb-badge {
+    @apply inline-flex items-center px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full border border-ink/10;
+  }
 }
 
 @media print {
   aside, header, .no-print { display: none !important; }
   body { background: #ffffff !important; }
-  .nb-card { box-shadow: none !important; }
+  .nb-card { box-shadow: none !important; border-color: #d4d4d8 !important; }
 }

@@ -8,19 +8,19 @@ export default function ErrorPage({ code = 404, title, message }) {
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center p-6">
-      <div className="nb-card max-w-md w-full text-center space-y-4">
+      <div className="nb-card max-w-md w-full text-center space-y-4 p-8">
         <div
-          className={`mx-auto flex h-16 w-16 items-center justify-center rounded-md border-[3px] border-ink shadow-[4px_4px_0_0_#000] ${
-            is403 ? 'bg-danger text-white' : 'bg-primary text-ink'
+          className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl ${
+            is403 ? 'bg-danger/10 text-danger' : 'bg-primary/10 text-primary'
           }`}
         >
           {is403 ? <ShieldAlert className="h-8 w-8" /> : <Compass className="h-8 w-8" />}
         </div>
-        <p className="font-mono text-4xl font-extrabold">{code}</p>
+        <p className="font-mono text-4xl font-extrabold text-ink">{code}</p>
         <h1 className="font-display text-2xl font-extrabold">
           {title || (is403 ? 'Access Denied' : 'Page Not Found')}
         </h1>
-        <p className="text-sm font-medium text-ink/75">
+        <p className="text-sm font-medium text-ink/65">
           {message ||
             (is403
               ? 'Your current role does not have permission to open this view.'

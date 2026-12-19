@@ -145,7 +145,7 @@ export default function EnrollWizard({
             />
           </div>
           {age < 18 && (
-            <div className="flex items-center gap-2 rounded-md border-[2.5px] border-ink bg-warn/30 p-3 text-xs font-bold">
+            <div className="flex items-center gap-2 rounded-xl border border-warn/40 bg-warn/15 p-3 text-xs font-semibold">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>Learner is under 18 ({age} yrs). Only gearless two-wheeler (50cc) with guardian consent is eligible for LL.</span>
             </div>
@@ -283,7 +283,7 @@ export default function EnrollWizard({
 
       {step === 4 && (
         <div className="space-y-4">
-          <div className="rounded-md border-[3px] border-ink bg-paper p-4 text-sm space-y-1">
+          <div className="rounded-2xl border border-ink/10 bg-paper p-4 text-sm space-y-1">
             <p className="font-display font-extrabold">Enrollment Declaration</p>
             <p className="text-ink/80">
               I, <strong>{form.name}</strong>, enroll in <strong>{selectedCourse?.name}</strong> at FirstGear Driving School, Pune. I agree to carry my Learner&apos;s Licence during road sessions and give 3+ hours notice for cancellations.

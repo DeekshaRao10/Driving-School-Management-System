@@ -1,32 +1,111 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 280" fill="none">
-  <!-- Road base -->
-  <rect x="12" y="196" width="396" height="68" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="4"/>
-  <line x1="36" y1="230" x2="92" y2="230" stroke="#000000" stroke-width="5" stroke-linecap="round"/>
-  <line x1="126" y1="230" x2="182" y2="230" stroke="#000000" stroke-width="5" stroke-linecap="round"/>
-  <line x1="216" y1="230" x2="272" y2="230" stroke="#000000" stroke-width="5" stroke-linecap="round"/>
-  <line x1="306" y1="230" x2="362" y2="230" stroke="#000000" stroke-width="5" stroke-linecap="round"/>
-  <!-- Traffic cone -->
-  <polygon points="348,196 364,132 380,196" fill="#FF9F1C" stroke="#000000" stroke-width="4" stroke-linejoin="round"/>
-  <rect x="340" y="192" width="48" height="10" rx="2" fill="#FF9F1C" stroke="#000000" stroke-width="4"/>
-  <line x1="354" y1="168" x2="374" y2="168" stroke="#FFFFFF" stroke-width="5"/>
-  <!-- Stop sign -->
-  <rect x="46" y="128" width="8" height="68" fill="#000000"/>
-  <polygon points="34,76 66,76 82,92 82,124 66,140 34,140 18,124 18,92" fill="#EE4266" stroke="#000000" stroke-width="4"/>
-  <text x="50" y="114" text-anchor="middle" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-weight="800" font-size="16">STOP</text>
-  <!-- Dual-control car -->
-  <rect x="116" y="124" width="186" height="58" rx="10" fill="#3BCEAC" stroke="#000000" stroke-width="4"/>
-  <path d="M148 124 L172 78 L256 78 L280 124 Z" fill="#C3A6FF" stroke="#000000" stroke-width="4" stroke-linejoin="round"/>
-  <rect x="174" y="88" width="32" height="28" rx="3" fill="#FFFDF5" stroke="#000000" stroke-width="3"/>
-  <rect x="214" y="88" width="36" height="28" rx="3" fill="#FFFDF5" stroke="#000000" stroke-width="3"/>
-  <!-- L-board -->
-  <rect x="190" y="54" width="40" height="24" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="3"/>
-  <path d="M204 60 V73 H216" stroke="#EE4266" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Wheels -->
-  <circle cx="160" cy="184" r="22" fill="#FFD23F" stroke="#000000" stroke-width="4"/>
-  <circle cx="160" cy="184" r="8" fill="#000000"/>
-  <circle cx="262" cy="184" r="22" fill="#FFD23F" stroke="#000000" stroke-width="4"/>
-  <circle cx="262" cy="184" r="8" fill="#000000"/>
-  <!-- Speed lines -->
-  <line x1="76" y1="148" x2="102" y2="148" stroke="#000000" stroke-width="4" stroke-linecap="round"/>
-  <line x1="88" y1="164" x2="106" y2="164" stroke="#000000" stroke-width="4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 400" fill="none">
+  <!-- Bold crimson circular editorial backdrop -->
+  <circle cx="230" cy="185" r="175" fill="#E52521"/>
+  <clipPath id="circleClip">
+    <circle cx="230" cy="185" r="175"/>
+  </clipPath>
+
+  <!-- Delicate background Pune street & cafe line-art inside crimson circle -->
+  <g clip-path="url(#circleClip)" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left building facade & arched windows -->
+    <rect x="65" y="48" width="110" height="220" fill="#DC2626" opacity="0.5"/>
+    <path d="M88 125 V82 C88 68 114 68 114 82 V125 Z"/>
+    <path d="M132 125 V82 C132 68 158 68 158 82 V125 Z"/>
+    <path d="M84 152 H164 L172 178 H76 Z" fill="#B91C1C" opacity="0.45"/>
+    <line x1="98" y1="152" x2="94" y2="178"/>
+    <line x1="118" y1="152" x2="117" y2="178"/>
+    <line x1="138" y1="152" x2="140" y2="178"/>
+    <!-- Right building & arched door + tree -->
+    <rect x="260" y="36" width="140" height="232" fill="#DC2626" opacity="0.4"/>
+    <path d="M292 215 V132 C292 104 342 104 342 132 V215 Z"/>
+    <line x1="317" y1="108" x2="317" y2="215"/>
+    <circle cx="242" cy="96" r="24" fill="#B91C1C" opacity="0.35"/>
+    <line x1="242" y1="108" x2="242" y2="180"/>
+    <!-- Street paving lines -->
+    <line x1="40" y1="276" x2="420" y2="276"/>
+    <line x1="55" y1="304" x2="405" y2="304"/>
+    <line x1="120" y1="276" x2="96" y2="345"/>
+    <line x1="230" y1="276" x2="230" y2="360"/>
+    <line x1="340" y1="276" x2="364" y2="345"/>
+  </g>
+
+  <!-- Subtle dark-red cat/traffic cone silhouette -->
+  <polygon points="362,272 374,232 386,272" fill="#991B1B"/>
+  <rect x="356" y="270" width="36" height="6" rx="2" fill="#991B1B"/>
+
+  <!-- Sleek editorial line-art dual-control car (tan/cream & black ink) -->
+  <g stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Car shadow -->
+    <ellipse cx="275" cy="296" rx="112" ry="12" fill="#991B1B" stroke="none" opacity="0.55"/>
+    <!-- Car body -->
+    <path d="M168 254 C170 232 184 222 204 220 L236 176 C246 164 262 158 286 158 H326 C348 158 362 172 370 202 L386 218 C396 226 398 242 396 258 C396 268 388 274 374 274 H182 C170 274 166 266 168 254 Z" fill="#F3C6A5"/>
+    <!-- Crimson racing stripe / door panel -->
+    <path d="M174 246 H392 C394 260 386 270 374 270 H182 C172 270 170 258 174 246 Z" fill="#E52521"/>
+    <!-- Windows -->
+    <path d="M214 216 L242 176 C248 168 258 166 274 166 H292 V216 Z" fill="#FFF7ED"/>
+    <path d="M302 166 H324 C338 166 348 174 356 202 L360 216 H302 Z" fill="#FFF7ED"/>
+    <!-- Driver silhouette inside window -->
+    <circle cx="268" cy="192" r="10" fill="#111111"/>
+    <path d="M254 216 C256 204 280 204 282 216" fill="#E52521"/>
+    <!-- Roof L-Board -->
+    <rect x="272" y="138" width="38" height="20" rx="5" fill="#FFFFFF"/>
+    <path d="M286 143 V153 H296" stroke="#E52521" stroke-width="3.2"/>
+    <!-- Wheels -->
+    <circle cx="220" cy="274" r="24" fill="#111111"/>
+    <circle cx="220" cy="274" r="12" fill="#FFF7ED"/>
+    <circle cx="220" cy="274" r="4" fill="#111111"/>
+    <circle cx="342" cy="274" r="24" fill="#111111"/>
+    <circle cx="342" cy="274" r="12" fill="#FFF7ED"/>
+    <circle cx="342" cy="274" r="4" fill="#111111"/>
+    <!-- Headlight -->
+    <ellipse cx="389" cy="235" rx="6" ry="8" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Foreground editorial character (Instructor in bold red coat + black ink line-art) -->
+  <g stroke="#111111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Ground shadow -->
+    <ellipse cx="118" cy="342" rx="44" ry="8" fill="#111111" opacity="0.16" stroke="none"/>
+    <!-- Back leg -->
+    <path d="M126 246 L146 312 L134 316 L112 252 Z" fill="#111111"/>
+    <!-- Front leg -->
+    <path d="M106 246 L86 320 L98 324 L120 254 Z" fill="#111111"/>
+    <!-- Dotted sock / legging highlights -->
+    <circle cx="96" cy="298" r="1.5" fill="#FFFFFF" stroke="none"/>
+    <circle cx="102" cy="282" r="1.5" fill="#FFFFFF" stroke="none"/>
+    <circle cx="136" cy="294" r="1.5" fill="#FFFFFF" stroke="none"/>
+    <!-- Sneakers -->
+    <path d="M72 326 C76 318 92 318 100 324 L104 334 H72 Z" fill="#111111"/>
+    <path d="M72 332 H104" stroke="#FFFFFF" stroke-width="2.5"/>
+    <path d="M132 318 C138 310 156 310 162 318 L166 328 H132 Z" fill="#111111"/>
+    <path d="M132 326 H166" stroke="#FFFFFF" stroke-width="2.5"/>
+    <!-- Red trench coat -->
+    <path d="M88 124 C92 114 134 114 140 130 L152 246 C128 256 84 256 72 242 Z" fill="#E52521"/>
+    <!-- Pocket detail -->
+    <path d="M84 198 H108 L106 222 H84 Z" fill="#DC2626"/>
+    <!-- Striped collar/scarf -->
+    <path d="M90 118 C96 104 128 104 134 118 L124 134 H96 Z" fill="#FFFFFF"/>
+    <line x1="98" y1="112" x2="104" y2="128"/>
+    <line x1="110" y1="110" x2="114" y2="130"/>
+    <line x1="122" y1="112" x2="124" y2="128"/>
+    <!-- Arm holding keys / clipboard -->
+    <path d="M132 132 L156 172 L182 164" fill="none" stroke="#E52521" stroke-width="14"/>
+    <path d="M132 132 L156 172 L182 164" fill="none"/>
+    <!-- Elbow patch -->
+    <ellipse cx="154" cy="170" rx="7" ry="4" fill="#111111" transform="rotate(-18 154 170)"/>
+    <!-- Hand & key fob -->
+    <circle cx="186" cy="162" r="7" fill="#F3C6A5"/>
+    <circle cx="195" cy="172" r="7" fill="none" stroke="#111111" stroke-width="2.5"/>
+    <path d="M196 179 L206 190" stroke="#111111" stroke-width="2.5"/>
+    <!-- Head & hair -->
+    <circle cx="115" cy="90" r="18" fill="#F3C6A5"/>
+    <path d="M96 86 C96 66 132 62 136 82 C126 76 112 78 104 92 Z" fill="#111111"/>
+    <circle cx="98" cy="72" r="7" fill="#111111"/>
+    <!-- Expressive eye & smile -->
+    <circle cx="122" cy="88" r="2" fill="#111111" stroke="none"/>
+    <path d="M118 98 Q123 102 128 97" stroke-width="2.2"/>
+  </g>
+
+  <!-- Floating celebratory hearts / spark lines -->
+  <path d="M292 118 C292 112 300 112 300 118 C300 112 308 112 308 118 C308 124 300 130 300 130 C300 130 292 124 292 118 Z" fill="#FFF7ED" stroke="#111111" stroke-width="2"/>
+  <path d="M316 106 C316 102 322 102 322 106 C322 102 328 102 328 106 C328 110 322 114 322 114 C322 114 316 110 316 106 Z" fill="#FFF7ED" stroke="#111111" stroke-width="2"/>
 </svg>

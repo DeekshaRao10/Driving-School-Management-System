@@ -53,13 +53,13 @@ export const STATUS_COLOR = {
 };
 
 export const BADGE_CLASSES = {
-  accent: 'bg-accent text-ink',
-  info: 'bg-info text-white',
-  warn: 'bg-warn text-ink',
-  danger: 'bg-danger text-white',
-  lilac: 'bg-lilac text-ink',
-  primary: 'bg-primary text-ink',
-  muted: 'bg-muted text-ink',
+  accent: 'bg-accent/15 text-accent border-accent/25',
+  info: 'bg-info/15 text-info border-info/25',
+  warn: 'bg-warn/20 text-ink border-warn/35',
+  danger: 'bg-danger/15 text-danger border-danger/25',
+  lilac: 'bg-lilac/15 text-lilac border-lilac/25',
+  primary: 'bg-primary text-white border-primary',
+  muted: 'bg-muted text-ink/75 border-ink/10',
 };
 
 export const SKILLS_LIST = [

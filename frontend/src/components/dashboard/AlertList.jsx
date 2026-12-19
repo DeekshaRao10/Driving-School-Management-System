@@ -14,22 +14,24 @@ export default function AlertList({ alerts = [], title = 'Today Needs Attention'
       accent
     >
       {alerts.length === 0 ? (
-        <p className="text-sm font-bold text-ink/60 py-4">No urgent issues right now.</p>
+        <p className="text-sm font-semibold text-ink/55 py-4">No urgent issues right now.</p>
       ) : (
         <div className="space-y-3">
           {alerts.map((al) => (
             <div
               key={al.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-md border-[2.5px] border-ink bg-paper p-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink/10 bg-paper p-3.5"
             >
               <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-danger mt-0.5" />
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-danger/10 text-danger">
+                  <AlertTriangle className="h-4 w-4" />
+                </span>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-extrabold">{al.title}</p>
+                    <p className="text-sm font-bold">{al.title}</p>
                     <Badge color={al.severity || 'warn'}>{al.tag || 'Attention'}</Badge>
                   </div>
-                  <p className="text-xs font-medium text-ink/75 mt-0.5">{al.message}</p>
+                  <p className="text-xs font-medium text-ink/65 mt-0.5">{al.message}</p>
                 </div>
               </div>
               {al.actionLabel && (

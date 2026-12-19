@@ -10,8 +10,8 @@ export default function InvoiceView({ invoice, settings = DEFAULT_SETTINGS, show
   const govtItems = (invoice.items || []).filter((i) => !i.gst_applicable);
 
   return (
-    <div className="rounded-md border-[3px] border-ink bg-white p-5 sm:p-6 shadow-[4px_4px_0_0_#000] space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b-[3px] border-ink pb-4">
+    <div className="rounded-2xl border border-ink/10 bg-white p-5 sm:p-6 shadow-[0_8px_24px_-6px_rgba(24,24,27,0.08)] space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ink/10 pb-4">
         <div>
           <p className="font-display text-xl font-extrabold">{school.school_name}</p>
           <p className="text-xs font-medium text-ink/75">{school.school_address}</p>

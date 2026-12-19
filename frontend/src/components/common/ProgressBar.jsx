@@ -2,7 +2,7 @@ export default function ProgressBar({
   value = 0,
   max = 100,
   label,
-  color = 'bg-accent',
+  color = 'bg-primary',
   showCount = true,
   className = '',
 }) {
@@ -12,18 +12,18 @@ export default function ProgressBar({
   return (
     <div className={`w-full ${className}`}>
       {(label || showCount) && (
-        <div className="flex items-center justify-between text-xs font-bold mb-1">
-          <span>{label}</span>
+        <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
+          <span className="text-ink/80">{label}</span>
           {showCount && (
-            <span className="font-mono">
+            <span className="font-mono font-bold text-ink">
               {value}/{max} ({pct}%)
             </span>
           )}
         </div>
       )}
-      <div className="h-4 w-full rounded-sm border-[2.5px] border-ink bg-muted overflow-hidden">
+      <div className="h-3 w-full rounded-full bg-muted overflow-hidden">
         <div
-          className={`h-full ${color} border-r-2 border-ink transition-all duration-300`}
+          className={`h-full ${color} rounded-full transition-all duration-300`}
           style={{ width: `${pct}%` }}
         />
       </div>
