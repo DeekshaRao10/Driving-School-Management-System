@@ -49,7 +49,7 @@ export default function SignUp() {
 
   const selectedRole = watch('role');
 
-  if (isAuthenticated && user) {
+  if (isAuthenticated && user && !queryRole && !queryCourseId) {
     return <Navigate to={getHomeRoute(user)} replace />;
   }
 

@@ -132,29 +132,51 @@ export default function HomeHowItWorks() {
           </svg>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {steps.map((step) => (
-              <div
-                key={step.num}
-                className="group relative rounded-3xl border border-ink/15 bg-card p-6 shadow-[0_6px_24px_-8px_rgba(28,25,23,0.08)] flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:border-primary/40"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="relative z-10 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-ink/12 bg-paper p-1.5 transition-transform duration-200 group-hover:scale-105">
-                      <img src={step.art} alt="" className="h-full w-full object-contain" />
-                    </span>
-                    <span className="font-mono text-2xl font-extrabold text-primary/35 leading-none select-none">
-                      {step.num}
-                    </span>
+            {steps.map((step) => {
+              const isSignUpStep = step.num === '01';
+              const cardClass =
+                'group relative rounded-3xl border border-ink/15 bg-card p-6 shadow-[0_6px_24px_-8px_rgba(28,25,23,0.08)] flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:border-primary/40';
+
+              const cardInner = (
+                <>
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="relative z-10 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-ink/12 bg-paper p-1.5 transition-transform duration-200 group-hover:scale-105">
+                        <img src={step.art} alt="" className="h-full w-full object-contain" />
+                      </span>
+                      <span className="font-mono text-2xl font-extrabold text-primary/35 leading-none select-none">
+                        {step.num}
+                      </span>
+                    </div>
+                    <h3 className="mt-5 font-display text-xl font-extrabold text-ink group-hover:text-primary transition-colors">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 text-sm text-ink/65 font-medium leading-relaxed">
+                      {step.desc}
+                    </p>
                   </div>
-                  <h3 className="mt-5 font-display text-xl font-extrabold text-ink">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-ink/65 font-medium leading-relaxed">
-                    {step.desc}
-                  </p>
+                  {isSignUpStep && (
+                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-primary">
+                      Open sign up <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  )}
+                </>
+              );
+
+              return isSignUpStep ? (
+                <Link
+                  key={step.num}
+                  to={`/signup?role=${role}`}
+                  className={`${cardClass} cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2`}
+                >
+                  {cardInner}
+                </Link>
+              ) : (
+                <div key={step.num} className={cardClass}>
+                  {cardInner}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
