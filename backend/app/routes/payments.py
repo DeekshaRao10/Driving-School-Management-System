@@ -1,10 +1,13 @@
 
 from decimal import Decimal
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.database.connection import get_db
+from app.core.config import settings
 from app.core.dependencies import require_role
 from app.models.user import User
 from app.models.payment import Payment
@@ -16,6 +19,22 @@ from app.schemas.payment import (
     PaymentListResponse
 )
 from app.schemas.payment_summary import PaymentSummaryResponse
+from app.schemas.razorpay import (
+    RazorpayOrderCreate,
+    RazorpayOrderResponse,
+    RazorpayVerification,
+    RazorpayVerificationResponse,
+)
+from app.services.invoices import (
+    calculate_gst,
+    create_invoice,
+    render_invoice_pdf,
+)
+from app.services.razorpay import (
+    create_order,
+    get_test_key_id,
+    verify_checkout_signature,
+)
 
 
 router = APIRouter(prefix="/payments", tags=["Payments"])
@@ -91,13 +110,194 @@ def create_payment(
             detail="Learner not found"
         )
 
-    payment = Payment(**payment_data.model_dump())
+    gst_rate, gst_amount = calculate_gst(payment_data.amount)
+    payment = Payment(
+        **payment_data.model_dump(),
+        gst_rate=gst_rate,
+        gst_amount=gst_amount,
+        total_amount=payment_data.amount + gst_amount,
+    )
 
     db.add(payment)
     db.commit()
     db.refresh(payment)
+    if payment.status == "paid":
+        invoice = create_invoice(db, payment, learner)
+        db.commit()
+        db.refresh(invoice)
 
     return payment
+
+
+@router.post(
+    "/razorpay/order",
+    response_model=RazorpayOrderResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_student_razorpay_order(
+    data: RazorpayOrderCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role("student")),
+):
+    if not current_user.learner_id:
+        raise HTTPException(status_code=400, detail="Student profile not found")
+    learner = db.query(Learner).filter(
+        Learner.id == current_user.learner_id
+    ).with_for_update().first()
+    if not learner:
+        raise HTTPException(status_code=404, detail="Student profile not found")
+
+    summary = calculate_payment_summary(learner, db)
+    if data.amount > summary["outstanding_balance"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Payment amount cannot exceed the outstanding balance",
+        )
+
+    pending_orders = db.query(Payment).filter(
+        Payment.learner_id == learner.id,
+        Payment.status == "pending",
+        Payment.razorpay_order_id.isnot(None),
+    ).order_by(Payment.id.desc()).with_for_update().all()
+    if pending_orders:
+        if len(pending_orders) > 1:
+            raise HTTPException(
+                status_code=409,
+                detail="Multiple payment checkouts are pending; contact the school administrator.",
+            )
+        pending = pending_orders[0]
+        if pending.amount != data.amount:
+            raise HTTPException(
+                status_code=409,
+                detail="Finish the pending checkout using the same payment amount before changing it.",
+            )
+        return {
+            "order_id": pending.razorpay_order_id,
+            "amount": int(pending.total_amount * 100),
+            "currency": "INR",
+            "key_id": get_test_key_id(),
+            "gst_amount": pending.gst_amount,
+            "total_amount": pending.total_amount,
+        }
+
+    gst_rate, gst_amount = calculate_gst(data.amount)
+    total_amount = data.amount + gst_amount
+    order = create_order(total_amount, f"DS{learner.id}{uuid4().hex[:16]}")
+    payment = Payment(
+        learner_id=learner.id,
+        amount=data.amount,
+        gst_rate=gst_rate,
+        gst_amount=gst_amount,
+        total_amount=total_amount,
+        payment_method="razorpay",
+        status="pending",
+        razorpay_order_id=order["id"],
+    )
+    db.add(payment)
+    db.commit()
+    return {
+        "order_id": order["id"],
+        "amount": order["amount"],
+        "currency": order["currency"],
+        "key_id": settings.RAZORPAY_KEY_ID,
+        "gst_amount": gst_amount,
+        "total_amount": total_amount,
+    }
+
+
+@router.post(
+    "/razorpay/verify",
+    response_model=RazorpayVerificationResponse,
+)
+def verify_student_razorpay_payment(
+    data: RazorpayVerification,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role("student")),
+):
+    if not current_user.learner_id:
+        raise HTTPException(status_code=400, detail="Student profile not found")
+    payment = db.query(Payment).filter(
+        Payment.razorpay_order_id == data.razorpay_order_id,
+        Payment.learner_id == current_user.learner_id,
+    ).with_for_update().first()
+    if not payment:
+        raise HTTPException(status_code=404, detail="Razorpay order not found")
+
+    if not verify_checkout_signature(
+        data.razorpay_order_id,
+        data.razorpay_payment_id,
+        data.razorpay_signature,
+    ):
+        raise HTTPException(status_code=400, detail="Invalid Razorpay payment signature")
+
+    if payment.status == "paid":
+        if payment.razorpay_payment_id != data.razorpay_payment_id:
+            raise HTTPException(status_code=409, detail="Order was already paid")
+        invoice = create_invoice(
+            db, payment, db.query(Learner).filter(
+                Learner.id == payment.learner_id
+            ).one()
+        )
+        db.commit()
+        db.refresh(payment)
+        db.refresh(invoice)
+        return {"payment": payment, "invoice_number": invoice.invoice_number}
+
+    if payment.status != "pending":
+        raise HTTPException(
+            status_code=409,
+            detail="This payment order is no longer pending",
+        )
+
+    payment.status = "paid"
+    payment.razorpay_payment_id = data.razorpay_payment_id
+    learner = db.query(Learner).filter(Learner.id == payment.learner_id).one()
+    invoice = create_invoice(db, payment, learner)
+    db.commit()
+    db.refresh(payment)
+    db.refresh(invoice)
+    return {"payment": payment, "invoice_number": invoice.invoice_number}
+
+
+def receipt_response(payment_id: int, db: Session, current_user: User) -> Response:
+    payment = db.query(Payment).filter(Payment.id == payment_id).first()
+    if not payment:
+        raise HTTPException(status_code=404, detail="Payment not found")
+    if current_user.role == "student" and current_user.learner_id != payment.learner_id:
+        raise HTTPException(status_code=403, detail="Cannot download another learner's receipt")
+    if payment.status != "paid":
+        raise HTTPException(status_code=404, detail="Receipt is available after payment")
+    learner = db.query(Learner).filter(Learner.id == payment.learner_id).first()
+    if not learner:
+        raise HTTPException(status_code=404, detail="Learner not found")
+    invoice = create_invoice(db, payment, learner)
+    db.commit()
+    pdf = render_invoice_pdf(invoice, payment)
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{invoice.invoice_number}.pdf"'
+        },
+    )
+
+
+@router.get("/{payment_id}/receipt.pdf")
+def download_admin_payment_receipt(
+    payment_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role("admin")),
+):
+    return receipt_response(payment_id, db, current_user)
+
+
+@router.get("/student/{payment_id}/receipt.pdf")
+def download_student_payment_receipt(
+    payment_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role("student")),
+):
+    return receipt_response(payment_id, db, current_user)
 
 
 @router.get("/summaries", response_model=list[PaymentSummaryResponse])

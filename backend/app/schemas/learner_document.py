@@ -19,6 +19,7 @@ class LearnerDocumentResponse(BaseModel):
     learner_id: int
     document_type: str
     file_name: str
+    file_url: str | None = None
     status: str
     remarks: str | None
     uploaded_at: datetime

@@ -13,6 +13,7 @@ from app.models.enquiry import Enquiry
 from app.models.learner_document import LearnerDocument
 from app.models.vehicle_expense import VehicleExpense
 from app.models.instructor_payment import InstructorPayment
+from app.models.invoice import Invoice
 
 __all__ = [
     "Course",
@@ -28,5 +29,6 @@ __all__ = [
     "Enquiry",
     "LearnerDocument",
     "VehicleExpense",
-    "InstructorPayment"
+    "InstructorPayment",
+    "Invoice"
 ]

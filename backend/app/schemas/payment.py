@@ -14,6 +14,9 @@ class PaymentResponse(BaseModel):
     id: int
     learner_id: int
     amount: Decimal
+    gst_rate: Decimal
+    gst_amount: Decimal
+    total_amount: Decimal
     payment_method: str
     payment_date: datetime
     status: str

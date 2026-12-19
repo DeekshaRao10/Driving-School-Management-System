@@ -1,9 +1,16 @@
+import secrets
+
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import require_role
 from app.database.connection import get_db
+from app.core.security import hash_password
+from app.models.course import Course
 from app.models.enquiry import Enquiry
+from app.models.learner import Learner
 from app.models.user import User
 from app.schemas.enquiry import (
     EnquiryCreate,
@@ -56,6 +63,68 @@ def update_enquiry_status(
     enquiry = db.query(Enquiry).filter(Enquiry.id == enquiry_id).first()
     if not enquiry:
         raise HTTPException(status_code=404, detail="Enquiry not found")
+
+    if data.status == "converted":
+        if enquiry.learner_id:
+            raise HTTPException(
+                status_code=409,
+                detail="This enquiry has already been converted"
+            )
+        if not enquiry.email:
+            raise HTTPException(
+                status_code=400,
+                detail="An email address is required before converting this enquiry"
+            )
+        if not data.course_id:
+            raise HTTPException(
+                status_code=422,
+                detail="course_id is required when converting an enquiry"
+            )
+
+        course = db.query(Course).filter(Course.id == data.course_id).first()
+        if not course:
+            raise HTTPException(status_code=404, detail="Course not found")
+        normalized_email = enquiry.email.strip().lower()
+        if db.query(User).filter(func.lower(User.email) == normalized_email).first():
+            raise HTTPException(
+                status_code=409,
+                detail="An account already exists for this email address"
+            )
+
+        temporary_password = data.initial_password or secrets.token_urlsafe(12)
+        learner = Learner(
+            name=enquiry.name,
+            email=normalized_email,
+            phone=enquiry.phone,
+            course_id=course.id,
+        )
+        db.add(learner)
+        db.flush()
+        user = User(
+            name=enquiry.name,
+            email=normalized_email,
+            phone=enquiry.phone,
+            hashed_password=hash_password(temporary_password),
+            role="student",
+            learner_id=learner.id,
+            is_approved=True,
+        )
+        db.add(user)
+        enquiry.learner_id = learner.id
+        enquiry.status = "converted"
+
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            raise HTTPException(
+                status_code=409,
+                detail="A learner account with this email already exists"
+            )
+        db.refresh(enquiry)
+        response = EnquiryResponse.model_validate(enquiry)
+        response.temporary_password = temporary_password
+        return response
 
     enquiry.status = data.status
     db.commit()

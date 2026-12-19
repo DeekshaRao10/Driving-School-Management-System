@@ -7,6 +7,9 @@ from pydantic import BaseModel
 class StudentPaymentItem(BaseModel):
     id: int
     amount: Decimal
+    gst_rate: Decimal
+    gst_amount: Decimal
+    total_amount: Decimal
     payment_method: str
     payment_date: date
     status: str

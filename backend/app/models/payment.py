@@ -22,6 +22,15 @@ class Payment(Base):
         Numeric(10, 2),
         nullable=False
     )
+    gst_rate: Mapped[Decimal] = mapped_column(
+        Numeric(5, 2), default=Decimal("18.00"), nullable=False
+    )
+    gst_amount: Mapped[Decimal] = mapped_column(
+        Numeric(10, 2), default=Decimal("0.00"), nullable=False
+    )
+    total_amount: Mapped[Decimal] = mapped_column(
+        Numeric(10, 2), default=Decimal("0.00"), nullable=False
+    )
 
     payment_method: Mapped[str] = mapped_column(
         String(30),
@@ -38,6 +47,12 @@ class Payment(Base):
         String(20),
         default="paid",
         nullable=False
+    )
+    razorpay_order_id: Mapped[str | None] = mapped_column(
+        String(100), unique=True, nullable=True
+    )
+    razorpay_payment_id: Mapped[str | None] = mapped_column(
+        String(100), unique=True, nullable=True
     )
 
     learner = relationship("Learner", back_populates="payments")
