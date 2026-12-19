@@ -11,16 +11,6 @@ import AuthLayout from '../components/layout/AuthLayout';
 import Input from '../components/common/Input';
 import Button from '../components/common/Button';
 
-const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
-
-const DEMO_ACCOUNTS = [
-  { label: 'Admin', email: 'admin@firstgear.in', pass: 'admin123', color: 'bg-primary' },
-  { label: 'Instructor', email: 'instructor@firstgear.in', pass: 'instructor123', color: 'bg-lilac' },
-  { label: 'Pending Inst.', email: 'newinstructor@firstgear.in', pass: 'instructor123', color: 'bg-warn' },
-  { label: 'Student', email: 'student@firstgear.in', pass: 'student123', color: 'bg-accent' },
-  { label: 'New Student', email: 'newstudent@firstgear.in', pass: 'student123', color: 'bg-info text-white' },
-];
-
 export default function SignIn() {
   const { user, isAuthenticated, login } = useAuth();
   const navigate = useNavigate();
@@ -31,7 +21,6 @@ export default function SignIn() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(signInSchema),
@@ -63,12 +52,6 @@ export default function SignIn() {
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const fillDemo = (acc) => {
-    setServerError('');
-    setValue('email', acc.email, { shouldValidate: true });
-    setValue('password', acc.pass, { shouldValidate: true });
   };
 
   return (
@@ -123,26 +106,6 @@ export default function SignIn() {
           Create an account
         </Link>
       </p>
-
-      {USE_MOCKS && (
-        <div className="mt-6 border-t border-ink/10 pt-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-ink/50 mb-2">
-            Quick-fill Demo Accounts
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.email}
-                type="button"
-                onClick={() => fillDemo(acc)}
-                className="rounded-full border border-ink/15 bg-paper px-3 py-1 text-xs font-semibold text-ink hover:bg-primary hover:text-white hover:border-primary transition-colors cursor-pointer"
-              >
-                {acc.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </AuthLayout>
   );
 }
