@@ -19,6 +19,7 @@ from app.routes import (
     admin,
     student,
     instructor_portal,
+    public,
     progress,
     learner_progress,
     learner_licenses,
@@ -115,6 +116,7 @@ app.include_router(vehicles.router, prefix="/api/v1")
 app.include_router(payments.router, prefix="/api/v1")
 app.include_router(dashboard.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(public.router, prefix="/api/v1")
 app.include_router(profiles.router, prefix="/api/v1")
 app.include_router(admin.router, prefix="/api/v1")
 app.include_router(student.router, prefix="/api/v1")
