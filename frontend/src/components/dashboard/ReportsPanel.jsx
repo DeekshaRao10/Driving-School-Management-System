@@ -131,7 +131,7 @@ export default function ReportsPanel() {
                 <XAxis dataKey="name" tick={{ fontSize: 11, fontWeight: 700, fill: '#000' }} />
                 <YAxis tick={{ fontSize: 11, fill: '#000' }} />
                 <Tooltip formatter={(v) => `₹${Number(v).toLocaleString('en-IN')}`} />
-                <Bar dataKey="income" fill="#FFD23F" stroke="#000" strokeWidth={2} />
+                <Bar dataKey="income" fill="#E5483A" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -162,7 +162,7 @@ export default function ReportsPanel() {
                   <XAxis dataKey="vehicle_number" tick={{ fontSize: 11, fontWeight: 700, fill: '#000' }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#000' }} />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#EE4266" stroke="#000" strokeWidth={2} />
+                  <Bar dataKey="count" fill="#E5483A" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

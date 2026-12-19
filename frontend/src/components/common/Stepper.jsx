@@ -16,7 +16,7 @@ export default function Stepper({ steps = [], currentStep = 0, onStepClick }) {
                 onClick={() => onStepClick?.(idx)}
                 className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all ${
                   isCurrent
-                    ? 'bg-primary border-primary text-white shadow-[0_6px_14px_-4px_rgba(15,118,110,0.28)]'
+                    ? 'bg-ink border-ink text-white shadow-[0_6px_14px_-4px_rgba(24,24,27,0.22)]'
                     : isDone
                     ? 'bg-accent/15 border-accent/30 text-accent'
                     : 'bg-white border-ink/12 text-ink/55'

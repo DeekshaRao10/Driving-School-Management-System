@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 170" fill="none">
-  <circle cx="110" cy="86" r="74" fill="#CCFBF1"/>
+  <circle cx="110" cy="86" r="74" fill="#FDECE8"/>
   <clipPath id="lrnClip"><circle cx="110" cy="86" r="74"/></clipPath>
-  <g clip-path="url(#lrnClip)" stroke="#99F6E4" stroke-width="2">
+  <g clip-path="url(#lrnClip)" stroke="#F5CFC7" stroke-width="2">
     <line x1="30" y1="128" x2="190" y2="128"/>
-    <rect x="48" y="34" width="44" height="94" fill="#99F6E4" opacity="0.45"/>
-    <rect x="130" y="40" width="50" height="88" fill="#99F6E4" opacity="0.35"/>
+    <rect x="48" y="34" width="44" height="94" fill="#F9DDD7" opacity="0.5"/>
+    <rect x="130" y="40" width="50" height="88" fill="#F9DDD7" opacity="0.4"/>
   </g>
-  <g stroke="#0F172A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#18181B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
     <rect x="46" y="48" width="128" height="78" rx="14" fill="#FFFFFF"/>
-    <rect x="58" y="62" width="34" height="40" rx="8" fill="#F4EDE4"/>
-    <circle cx="75" cy="76" r="8" fill="#0F172A"/>
-    <path d="M63 98 C65 89 85 89 87 98" fill="#0F766E"/>
-    <line x1="104" y1="68" x2="158" y2="68" stroke="#0F766E"/>
+    <rect x="58" y="62" width="34" height="40" rx="8" fill="#F3C6A5"/>
+    <circle cx="75" cy="76" r="8" fill="#18181B"/>
+    <path d="M63 98 C65 89 85 89 87 98" fill="#E5483A"/>
+    <line x1="104" y1="68" x2="158" y2="68" stroke="#E5483A"/>
     <line x1="104" y1="82" x2="150" y2="82"/>
     <line x1="104" y1="96" x2="136" y2="96"/>
-    <circle cx="154" cy="108" r="14" fill="#10B981"/>
+    <circle cx="154" cy="108" r="14" fill="#18A979"/>
     <path d="M148 108 L152 112 L161 103" stroke="#FFFFFF" stroke-width="2.6"/>
   </g>
 </svg>

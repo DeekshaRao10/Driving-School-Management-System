@@ -87,7 +87,7 @@ export default function InstructorDashboard() {
             className="h-28 w-36 object-contain shrink-0 fg-float"
           />
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-primary">Instructor Day View</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-coral">Instructor Day View</p>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold mt-1">
               Hello {firstName}
             </h1>
@@ -103,7 +103,7 @@ export default function InstructorDashboard() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard label="Lessons Today" value={todayLessons.length} icon={Clock} color="bg-primary text-white" />
+        <StatCard label="Lessons Today" value={todayLessons.length} icon={Clock} color="bg-ink text-white" />
         <StatCard
           label="Hours This Month"
           value={`${monthPay?.hours_taught ?? 0} hrs`}

@@ -170,7 +170,7 @@ export default function AdminDashboard() {
             className="h-28 w-36 object-contain shrink-0 fg-float"
           />
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-primary">FirstGear Pune · Control Tower</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-coral">FirstGear Pune · Control Tower</p>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold mt-1">
               Hello {firstName}
             </h1>
@@ -190,8 +190,8 @@ export default function AdminDashboard() {
                 onClick={() => navigate(tile.to)}
                 className={`flex flex-col items-center justify-center gap-1.5 w-20 h-20 rounded-2xl border transition-all cursor-pointer ${
                   tile.active
-                    ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(15,118,110,0.35)]'
-                    : 'bg-paper border-ink/10 text-ink hover:bg-muted/60 hover:-translate-y-0.5'
+                    ? 'bg-coral border-coral text-white shadow-[0_8px_20px_-6px_rgba(229,72,58,0.38)]'
+                    : 'bg-paper border-ink/10 text-ink hover:bg-blush/60 hover:-translate-y-0.5'
                 }`}
               >
                 <Icon className="h-5 w-5" />
@@ -223,7 +223,7 @@ export default function AdminDashboard() {
           value={formatINR(kpi?.income_today ?? 0)}
           hint={`Month: ${formatINR(kpi?.income_month ?? 0)}`}
           icon={IndianRupee}
-          color="bg-primary text-white"
+          color="bg-ink text-white"
           onClick={() => navigate('/payments')}
         />
         <StatCard
@@ -288,7 +288,7 @@ export default function AdminDashboard() {
                   formatter={(v) => `₹${Number(v).toLocaleString('en-IN')}`}
                   contentStyle={{ border: '1px solid #e4e4e7', borderRadius: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.08)' }}
                 />
-                <Bar dataKey="income" fill="#0F766E" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="income" fill="#E5483A" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -305,7 +305,7 @@ export default function AdminDashboard() {
                   </span>
                 </div>
                 <div className="mt-2 h-2.5 w-full rounded-full bg-muted overflow-hidden">
-                  <div className="h-full bg-primary rounded-full" style={{ width: `${row.rate}%` }} />
+                  <div className="h-full bg-coral rounded-full" style={{ width: `${row.rate}%` }} />
                 </div>
               </div>
             ))}

@@ -15,7 +15,7 @@ export default function StatCard({ label, value, hint, icon: Icon, color = 'bg-c
         {Icon && (
           <div
             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-              isDark ? 'bg-white/20 text-white' : 'bg-paper text-primary'
+              isDark ? 'bg-white/15 text-white' : 'bg-blush text-coral'
             }`}
           >
             <Icon className="h-4 w-4" />

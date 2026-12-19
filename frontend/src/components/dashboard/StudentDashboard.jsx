@@ -96,7 +96,7 @@ export default function StudentDashboard() {
             className="h-28 w-36 object-contain shrink-0 fg-float"
           />
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-primary">My Driving Journey</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-coral">My Driving Journey</p>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold mt-1">
               Hello {firstName}
             </h1>
@@ -116,8 +116,8 @@ export default function StudentDashboard() {
                 onClick={() => navigate(tile.to)}
                 className={`flex flex-col items-center justify-center gap-1.5 w-20 h-20 rounded-2xl border transition-all cursor-pointer ${
                   tile.active
-                    ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(15,118,110,0.35)]'
-                    : 'bg-paper border-ink/10 text-ink hover:bg-muted/60 hover:-translate-y-0.5'
+                    ? 'bg-coral border-coral text-white shadow-[0_8px_20px_-6px_rgba(229,72,58,0.38)]'
+                    : 'bg-paper border-ink/10 text-ink hover:bg-blush/60 hover:-translate-y-0.5'
                 }`}
               >
                 <Icon className="h-5 w-5" />
@@ -142,7 +142,7 @@ export default function StudentDashboard() {
           value={nextLesson ? formatTime(nextLesson.start_time) : 'None'}
           hint={nextLesson ? formatDate(nextLesson.lesson_date) : 'Book a slot anytime'}
           icon={CalendarClock}
-          color="bg-primary text-white"
+          color="bg-ink text-white"
         />
         <StatCard
           label="Practice Test Readiness"

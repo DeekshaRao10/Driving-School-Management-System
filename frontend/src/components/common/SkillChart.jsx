@@ -47,7 +47,7 @@ export default function SkillChart({ skillAverages = [], weakSkills = [] }) {
               {skillAverages.map((entry) => (
                 <Cell
                   key={entry.skill}
-                  fill={entry.average <= 2.5 ? '#EE4266' : entry.average < 4 ? '#FFD23F' : '#3BCEAC'}
+                  fill={entry.average <= 2.5 ? '#E5483A' : entry.average < 4 ? '#F3C6A5' : '#18A979'}
                 />
               ))}
             </Bar>
