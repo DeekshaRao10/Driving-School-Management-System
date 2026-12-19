@@ -1,22 +1,62 @@
+
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.core.config import settings
-from app.routes.learners import router as learner_router
-from app.routes.courses import router as course_router
-from app.routes.instructors import router as instructor_router
-from app.routes.lessons import router as lesson_router
-from app.routes.vehicles import router as vehicle_router
-from app.routes.payments import router as payment_router
-from app.routes.dashboard import router as dashboard_router
+
+from app.routes import (
+    learners,
+    courses,
+    instructors,
+    lessons,
+    vehicles,
+    payments,
+    dashboard,
+    auth,
+    profiles,
+    admin,
+    student,
+    instructor_portal,
+    progress,
+    learner_progress,
+    learner_licenses,
+    student_license,
+    vehicle_breakdowns,
+    assessments
+)
+from app.routes import (
+    # Keep all your existing imports
+    student_assessments
+)
+from app.routes import (
+    # Keep all existing imports
+    student_course
+)
+from app.routes import (
+    # Keep all existing imports
+    student_payments
+)
+from app.routes import (
+    # Keep all existing imports
+    student_progress
+)
+from app.routes import (
+    # Keep all existing imports
+    student_instructors
+)
+from app.routes import (
+    # Keep all existing imports
+    student_vehicles
+)
 
 app = FastAPI(
     title=settings.APP_NAME,
     description="API for managing driving school operations",
     version="1.0.0"
 )
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -39,34 +79,50 @@ async def http_exception_handler(request: Request, exc: HTTPException):
 
 
 @app.exception_handler(RequestValidationError)
-async def validation_exception_handler(request: Request, exc: RequestValidationError):
+async def validation_exception_handler(
+    request: Request,
+    exc: RequestValidationError
+):
     return JSONResponse(
         status_code=422,
         content={
-            "detail": "Invalid request data",
+            "detail": exc.errors(),
             "status_code": 422
         }
     )
 
 
-app.include_router(learner_router, prefix="/api/v1")
-app.include_router(course_router, prefix="/api/v1")
-app.include_router(instructor_router, prefix="/api/v1")
-app.include_router(lesson_router, prefix="/api/v1")
-app.include_router(vehicle_router, prefix="/api/v1")
-app.include_router(payment_router, prefix="/api/v1")
-app.include_router(dashboard_router, prefix="/api/v1")
-
-
 @app.get("/")
-def home():
-    return {
-        "message": "Driving School Management System API is running"
-    }
+def root():
+    return {"message": "Driving School Management System API is running"}
 
 
 @app.get("/api/v1/health")
 def health_check():
-    return {
-        "status": "healthy"
-    }
+    return {"status": "healthy"}
+
+
+app.include_router(learners.router, prefix="/api/v1")
+app.include_router(courses.router, prefix="/api/v1")
+app.include_router(instructors.router, prefix="/api/v1")
+app.include_router(lessons.router, prefix="/api/v1")
+app.include_router(vehicles.router, prefix="/api/v1")
+app.include_router(payments.router, prefix="/api/v1")
+app.include_router(dashboard.router, prefix="/api/v1")
+app.include_router(auth.router, prefix="/api/v1")
+app.include_router(profiles.router, prefix="/api/v1")
+app.include_router(admin.router, prefix="/api/v1")
+app.include_router(student.router, prefix="/api/v1")
+app.include_router(instructor_portal.router, prefix="/api/v1")
+app.include_router(progress.router, prefix="/api/v1")
+app.include_router(learner_progress.router, prefix="/api/v1")
+app.include_router(learner_licenses.router, prefix="/api/v1")
+app.include_router(student_license.router, prefix="/api/v1")
+app.include_router(vehicle_breakdowns.router, prefix="/api/v1")
+app.include_router(assessments.router, prefix="/api/v1")
+app.include_router(student_assessments.router, prefix="/api/v1")
+app.include_router(student_course.router, prefix="/api/v1")
+app.include_router(student_payments.router, prefix="/api/v1")
+app.include_router(student_progress.router, prefix="/api/v1")
+app.include_router(student_instructors.router, prefix="/api/v1")
+app.include_router(student_vehicles.router, prefix="/api/v1")
