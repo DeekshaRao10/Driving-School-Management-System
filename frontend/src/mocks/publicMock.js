@@ -51,7 +51,7 @@ export const publicMock = {
     await mockDelay(300);
     const db = getDb();
     const dup = db.enquiries.find(
-      (e) => e.phone === payload.phone && e.status !== 'lost'
+      (e) => e.phone === payload.phone && e.status !== 'closed'
     );
     if (dup) {
       throwApiError(409, "We already have your enquiry. We'll call you soon.");
@@ -64,14 +64,10 @@ export const publicMock = {
       phone: payload.phone,
       email: payload.email || '',
       source: 'website',
-      vehicle_interest: payload.vehicle_interest,
-      course_id: payload.course_id || null,
-      has_learner_licence: Boolean(payload.has_learner_licence),
-      wants_trial: Boolean(payload.wants_trial),
-      preferred_time: payload.preferred_time || 'morning',
-      pickup_location: payload.pickup_location || '',
-      notes: payload.notes || '',
-      status: payload.wants_trial ? 'trial_booked' : 'new',
+      course_interest: payload.course_interest || '',
+      message: payload.message || '',
+      notes: payload.message || '',
+      status: 'new',
       follow_up_date: createdAt.slice(0, 10),
       created_at: createdAt,
     };

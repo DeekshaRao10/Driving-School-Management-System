@@ -12,6 +12,10 @@ export function formatINR(paise) {
   return inrFormatter.format(amount);
 }
 
+export function formatRupees(rupees) {
+  return inrFormatter.format(Number(rupees) || 0);
+}
+
 export function toPaise(rupees) {
   return Math.round((Number(rupees) || 0) * 100);
 }

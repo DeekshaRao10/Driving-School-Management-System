@@ -202,25 +202,96 @@ export const learnersMock = {
   async getDocuments(learnerId) {
     await mockDelay(120);
     const db = getDb();
-    return {
-      items: db.learner_documents.filter((d) => Number(d.learner_id) === Number(learnerId)),
+    const items = db.learner_documents
+      .filter((d) => Number(d.learner_id) === Number(learnerId))
+      .map((d) => ({
+        ...d,
+        document_type: d.document_type || d.doc_type,
+        file_name: d.file_name || d.file_url || `document-${d.id}`,
+        status: d.status || 'pending',
+        remarks: d.remarks || '',
+      }));
+    return { items, total: items.length };
+  },
+
+  async listAllDocuments() {
+    await mockDelay(120);
+    const db = getDb();
+    const items = db.learner_documents.map((d) => {
+      const learner = db.learners.find((l) => Number(l.id) === Number(d.learner_id));
+      return {
+        ...d,
+        learner_name: learner?.name || `Learner #${d.learner_id}`,
+        document_type: d.document_type || d.doc_type,
+        file_name: d.file_name || d.file_url || `document-${d.id}`,
+        status: d.status || 'pending',
+        remarks: d.remarks || '',
+      };
+    });
+    return { items, total: items.length };
+  },
+
+  async uploadDocument({ document_type, file, learner_id }) {
+    await mockDelay(200);
+    const db = getDb();
+    let targetLearnerId = learner_id ? Number(learner_id) : null;
+    if (!targetLearnerId) {
+      const token = localStorage.getItem('fg_access_token') || '';
+      const userId = Number(token.split(':')[1] || 0);
+      const learner = db.learners.find((l) => Number(l.user_id) === userId);
+      if (!learner) throwApiError(400, 'No learner profile linked to current account');
+      targetLearnerId = learner.id;
+    }
+
+    const docId = nextId(db.learner_documents);
+    const doc = {
+      id: docId,
+      learner_id: targetLearnerId,
+      document_type,
+      doc_type: document_type,
+      file_name: file?.name || `upload-${docId}.pdf`,
+      file_url: `/api/v1/learner-documents/${docId}/file`,
+      status: 'pending',
+      remarks: '',
+      uploaded_at: new Date().toISOString(),
     };
+    db.learner_documents.unshift(doc);
+    saveDb(db);
+    return doc;
+  },
+
+  async updateDocumentStatus(documentId, { status, remarks = '' }) {
+    await mockDelay(150);
+    const db = getDb();
+    const doc = db.learner_documents.find((d) => Number(d.id) === Number(documentId));
+    if (!doc) throwApiError(404, 'Document not found');
+    if (!['pending', 'verified', 'rejected'].includes(status)) {
+      throwApiError(422, 'Status must be pending, verified, or rejected');
+    }
+    doc.status = status;
+    doc.remarks = remarks || '';
+    saveDb(db);
+    return doc;
+  },
+
+  async downloadDocumentBlob(documentId) {
+    await mockDelay(120);
+    const db = getDb();
+    const doc = db.learner_documents.find((d) => Number(d.id) === Number(documentId));
+    if (!doc) throwApiError(404, 'Document not found');
+    if (!doc.file_url) {
+      throwApiError(404, 'This legacy record has no downloadable file');
+    }
+    const content = `FirstGear Mock Document\nID: ${doc.id}\nType: ${doc.document_type || doc.doc_type}\nFile: ${doc.file_name || doc.file_url}\nStatus: ${doc.status || 'pending'}\n`;
+    return new Blob([content], { type: 'text/plain;charset=utf-8' });
   },
 
   async addDocument(learnerId, payload) {
-    await mockDelay();
-    const db = getDb();
-    const doc = {
-      id: nextId(db.learner_documents),
-      learner_id: Number(learnerId),
-      doc_type: payload.doc_type,
-      file_url: payload.file_url,
-      data_url: payload.data_url || '',
-      uploaded_at: new Date().toISOString(),
-    };
-    db.learner_documents.push(doc);
-    saveDb(db);
-    return doc;
+    return this.uploadDocument({
+      document_type: payload.document_type || payload.doc_type || 'id_proof',
+      file: { name: payload.file_url || 'document.pdf' },
+      learner_id: learnerId,
+    });
   },
 
   async saveSignature(learnerId, signatureDataUrl) {

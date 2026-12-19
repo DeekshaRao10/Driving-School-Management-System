@@ -6,7 +6,7 @@ export const PERMISSIONS = {
   manage_settings: [ROLES.ADMIN],
   view_notifications: [ROLES.ADMIN, ROLES.INSTRUCTOR, ROLES.STUDENT],
   // Enquiries
-  view_enquiries: [ROLES.ADMIN, ROLES.INSTRUCTOR],
+  view_enquiries: [ROLES.ADMIN],
   manage_enquiries: [ROLES.ADMIN],
   // Learners
   view_learners: [ROLES.ADMIN, ROLES.INSTRUCTOR],

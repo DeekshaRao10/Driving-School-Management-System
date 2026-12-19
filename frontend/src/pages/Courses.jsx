@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 import useFetch from '../hooks/useFetch';
 import useMutation from '../hooks/useMutation';
-import { coursesApi, learnersApi } from '../services/api';
+import { coursesApi, publicApi, learnersApi } from '../services/api';
 import { can } from '../services/roles';
 import { ROLES } from '../services/constants';
 import { formatINR, toPaise, toRupees } from '../services/format';
@@ -23,7 +23,11 @@ import Skeleton from '../components/common/Skeleton';
 export default function Courses() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const coursesRes = useFetch(() => coursesApi.list(), []);
+  const isAdmin = can(user?.role, 'manage_courses');
+  const coursesRes = useFetch(
+    () => (isAdmin ? coursesApi.list() : publicApi.getCourses()),
+    [isAdmin]
+  );
   const learnerRes = useFetch(
     () => learnersApi.get(user.learner_id),
     [user?.learner_id],
@@ -56,7 +60,6 @@ export default function Courses() {
 
   const courses = coursesRes.data?.items || [];
   const enrolledCourseId = learnerRes.data?.course_id;
-  const isAdmin = can(user?.role, 'manage_courses');
   const isStudent = user?.role === ROLES.STUDENT;
 
   const openEdit = (course) => {

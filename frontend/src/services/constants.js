@@ -14,11 +14,13 @@ export const STATUS_COLOR = {
   ready: 'accent',
   valid: 'accent',
   approved: 'accent',
+  verified: 'accent',
   resolved: 'accent',
   converted: 'accent',
   // info (blue)
   scheduled: 'info',
   new: 'info',
+  contacted: 'info',
   booked: 'info',
   in_progress: 'info',
   ll_applied: 'info',
@@ -50,6 +52,7 @@ export const STATUS_COLOR = {
   // muted
   inactive: 'muted',
   unavailable: 'muted',
+  closed: 'muted',
 };
 
 export const BADGE_CLASSES = {
@@ -88,10 +91,10 @@ export const LICENCE_STAGES = [
 
 export const ENQUIRY_STATUSES = [
   { key: 'new', label: 'New' },
+  { key: 'contacted', label: 'Contacted' },
   { key: 'follow_up', label: 'Follow-up' },
-  { key: 'trial_booked', label: 'Trial Booked' },
   { key: 'converted', label: 'Converted' },
-  { key: 'lost', label: 'Lost' },
+  { key: 'closed', label: 'Closed' },
 ];
 
 export const ENQUIRY_SOURCES = [

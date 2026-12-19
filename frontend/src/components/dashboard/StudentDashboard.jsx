@@ -10,8 +10,9 @@ import {
   lessonsApi,
   progressApi,
   practiceTestsApi,
+  paymentsApi,
 } from '../../services/api';
-import { formatDate, formatTime, formatINR } from '../../services/format';
+import { formatDate, formatTime, formatRupees } from '../../services/format';
 import { getLessonCountdown, isLateCancel, isTestReady } from '../../services/rules';
 import heroStudent from '../../assets/hero-student.svg';
 import spotCalendar from '../../assets/spot-calendar.svg';
@@ -47,6 +48,9 @@ export default function StudentDashboard() {
     [learnerId],
     { enabled: Boolean(learnerId) }
   );
+  const paymentOverviewRes = useFetch(() => paymentsApi.getStudentOverview(), [], {
+    enabled: Boolean(learnerId),
+  });
 
   const [cancelTarget, setCancelTarget] = useState(null);
 
@@ -75,7 +79,7 @@ export default function StudentDashboard() {
     .filter((l) => l.status === 'scheduled')
     .sort((a, b) => `${a.lesson_date} ${a.start_time}`.localeCompare(`${b.lesson_date} ${b.start_time}`))[0];
 
-  const balanceDue = (learner?.invoices || []).reduce((s, i) => s + (i.balance || 0), 0);
+  const balanceDue = Number(paymentOverviewRes.data?.outstanding_balance ?? 0);
   const attempts = attemptsRes.data?.items || [];
   const ready = isTestReady(attempts);
   const latestFeedback = progressRes.data?.feedback?.[0];
@@ -104,7 +108,7 @@ export default function StudentDashboard() {
     },
     {
       label: 'Billing',
-      sub: formatINR(balanceDue),
+      sub: formatRupees(balanceDue),
       art: spotRupee,
       to: '/payments',
     },
@@ -208,7 +212,7 @@ export default function StudentDashboard() {
         />
         <StatCard
           label="Balance Due"
-          value={formatINR(balanceDue)}
+          value={formatRupees(balanceDue)}
           hint={balanceDue > 0 ? 'Due before RTO test' : 'All bills paid'}
           icon={IndianRupee}
           art={spotRupee}

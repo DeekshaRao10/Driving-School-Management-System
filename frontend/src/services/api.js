@@ -18,17 +18,32 @@ import { settingsMock } from '../mocks/settingsMock';
 import { publicMock } from '../mocks/publicMock';
 
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  'http://localhost:8000/api/v1';
 export const TOKEN_STORAGE_KEY = 'fg_access_token';
 
 export const http = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1',
+  baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 });
 
 const publicHttp = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1',
+  baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 });
+
+function triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 http.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -67,8 +82,17 @@ const dataOf = (promise) => promise.then((r) => r.data);
 export const authApi = {
   register: (payload) =>
     USE_MOCKS ? authMock.register(payload) : dataOf(http.post('/auth/register', payload)),
-  login: (payload) =>
-    USE_MOCKS ? authMock.login(payload) : dataOf(http.post('/auth/login', payload)),
+  login: (payload) => {
+    if (USE_MOCKS) return authMock.login(payload);
+    const form = new URLSearchParams();
+    form.append('username', payload.email || payload.username || '');
+    form.append('password', payload.password || '');
+    return dataOf(
+      http.post('/auth/login', form, {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      })
+    );
+  },
   me: () => (USE_MOCKS ? authMock.me() : dataOf(http.get('/auth/me'))),
   updateMe: (payload) =>
     USE_MOCKS ? authMock.updateMe(payload) : dataOf(http.put('/auth/me', payload)),
@@ -94,15 +118,57 @@ export const enquiriesApi = {
   list: (params) =>
     USE_MOCKS ? enquiriesMock.list(params) : dataOf(http.get('/enquiries', { params })),
   create: (payload) =>
-    USE_MOCKS ? enquiriesMock.create(payload) : dataOf(http.post('/enquiries', payload)),
+    USE_MOCKS ? enquiriesMock.create(payload) : dataOf(publicHttp.post('/enquiries', payload)),
   update: (id, payload) =>
     USE_MOCKS ? enquiriesMock.update(id, payload) : dataOf(http.put(`/enquiries/${id}`, payload)),
+  updateStatus: (id, payload) =>
+    USE_MOCKS
+      ? enquiriesMock.updateStatus(id, payload)
+      : dataOf(http.put(`/enquiries/${id}/status`, payload)),
   remove: (id) =>
     USE_MOCKS ? enquiriesMock.remove(id) : dataOf(http.delete(`/enquiries/${id}`)),
-  convert: (id, learnerId) =>
+  convert: (id, payload) =>
     USE_MOCKS
-      ? enquiriesMock.convert(id, learnerId)
-      : dataOf(http.post(`/enquiries/${id}/convert`, { learner_id: learnerId })),
+      ? enquiriesMock.updateStatus(id, { status: 'converted', ...(typeof payload === 'object' ? payload : { learner_id: payload }) })
+      : dataOf(http.put(`/enquiries/${id}/status`, { status: 'converted', ...(typeof payload === 'object' ? payload : {}) })),
+};
+
+export const learnerDocumentsApi = {
+  listAll: () =>
+    USE_MOCKS ? learnersMock.listAllDocuments() : dataOf(http.get('/learner-documents')),
+  listByLearner: (learnerId) =>
+    USE_MOCKS
+      ? learnersMock.getDocuments(learnerId)
+      : dataOf(http.get(`/learner-documents/learner/${learnerId}`)),
+  upload: ({ document_type, file, learner_id }) => {
+    if (USE_MOCKS) {
+      return learnersMock.uploadDocument({ document_type, file, learner_id });
+    }
+    const formData = new FormData();
+    formData.append('document_type', document_type);
+    formData.append('file', file);
+    if (learner_id != null && learner_id !== '') {
+      formData.append('learner_id', String(learner_id));
+    }
+    return dataOf(
+      http.post('/learner-documents/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+    );
+  },
+  updateStatus: (documentId, payload) =>
+    USE_MOCKS
+      ? learnersMock.updateDocumentStatus(documentId, payload)
+      : dataOf(http.put(`/learner-documents/${documentId}/status`, payload)),
+  downloadFile: async (documentId, fileName = `document-${documentId}`) => {
+    if (USE_MOCKS) {
+      const blob = await learnersMock.downloadDocumentBlob(documentId);
+      triggerBlobDownload(blob, fileName);
+      return;
+    }
+    const res = await http.get(`/learner-documents/${documentId}/file`, { responseType: 'blob' });
+    triggerBlobDownload(res.data, fileName);
+  },
 };
 
 export const learnersApi = {
@@ -286,6 +352,28 @@ export const paymentsApi = {
     USE_MOCKS ? paymentsMock.list(params) : dataOf(http.get('/payments', { params })),
   create: (payload) =>
     USE_MOCKS ? paymentsMock.create(payload) : dataOf(http.post('/payments', payload)),
+  getStudentOverview: () =>
+    USE_MOCKS ? paymentsMock.getStudentOverview() : dataOf(http.get('/student/payment-overview')),
+  createRazorpayOrder: (amountRupees) =>
+    USE_MOCKS
+      ? paymentsMock.createRazorpayOrder(amountRupees)
+      : dataOf(http.post('/payments/razorpay/order', { amount: Number(amountRupees) })),
+  verifyRazorpayPayment: (payload) =>
+    USE_MOCKS
+      ? paymentsMock.verifyRazorpayPayment(payload)
+      : dataOf(http.post('/payments/razorpay/verify', payload)),
+  downloadReceiptPdf: async (paymentId, { isStudent = false } = {}) => {
+    if (USE_MOCKS) {
+      const blob = await paymentsMock.downloadReceiptPdf(paymentId);
+      triggerBlobDownload(blob, `FirstGear-Receipt-${paymentId}.pdf`);
+      return;
+    }
+    const path = isStudent
+      ? `/payments/student/${paymentId}/receipt.pdf`
+      : `/payments/${paymentId}/receipt.pdf`;
+    const res = await http.get(path, { responseType: 'blob' });
+    triggerBlobDownload(res.data, `FirstGear-Receipt-${paymentId}.pdf`);
+  },
   listInvoices: (params) =>
     USE_MOCKS ? paymentsMock.listInvoices(params) : dataOf(http.get('/invoices', { params })),
   getInvoice: (id) =>
@@ -351,5 +439,5 @@ export const publicApi = {
   createEnquiry: (payload) =>
     USE_MOCKS
       ? publicMock.createEnquiry(payload)
-      : dataOf(publicHttp.post('/public/enquiries', payload)),
+      : dataOf(publicHttp.post('/enquiries', payload)),
 };

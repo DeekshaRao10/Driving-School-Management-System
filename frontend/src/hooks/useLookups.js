@@ -1,14 +1,35 @@
 import { useMemo } from 'react';
+import useAuth from './useAuth';
 import useFetch from './useFetch';
-import { coursesApi, instructorsApi, vehiclesApi, learnersApi, settingsApi } from '../services/api';
-import { DEFAULT_SETTINGS } from '../services/constants';
+import {
+  coursesApi,
+  publicApi,
+  instructorsApi,
+  vehiclesApi,
+  learnersApi,
+  settingsApi,
+} from '../services/api';
+import { DEFAULT_SETTINGS, ROLES } from '../services/constants';
 
 export default function useLookups({ includeLearners = true } = {}) {
-  const coursesRes = useFetch(() => coursesApi.list(), []);
-  const instructorsRes = useFetch(() => instructorsApi.list({ include_all: true }), []);
-  const vehiclesRes = useFetch(() => vehiclesApi.list(), []);
-  const learnersRes = useFetch(() => learnersApi.list(), [], { enabled: includeLearners });
-  const settingsRes = useFetch(() => settingsApi.get(), []);
+  const { user } = useAuth();
+  const isAdmin = user?.role === ROLES.ADMIN;
+
+  const coursesRes = useFetch(
+    () => (isAdmin ? coursesApi.list() : publicApi.getCourses()),
+    [isAdmin],
+    { enabled: Boolean(user) }
+  );
+  const instructorsRes = useFetch(() => instructorsApi.list({ include_all: true }), [], {
+    enabled: isAdmin || user?.role === ROLES.INSTRUCTOR,
+  });
+  const vehiclesRes = useFetch(() => vehiclesApi.list(), [], {
+    enabled: isAdmin || user?.role === ROLES.INSTRUCTOR,
+  });
+  const learnersRes = useFetch(() => learnersApi.list(), [], {
+    enabled: Boolean(includeLearners && isAdmin),
+  });
+  const settingsRes = useFetch(() => settingsApi.get(), [], { enabled: isAdmin });
 
   const courses = useMemo(() => coursesRes.data?.items || [], [coursesRes.data]);
   const instructors = useMemo(() => instructorsRes.data?.items || [], [instructorsRes.data]);
@@ -26,10 +47,12 @@ export default function useLookups({ includeLearners = true } = {}) {
 
   const refetchAll = () => {
     coursesRes.refetch();
-    instructorsRes.refetch();
-    vehiclesRes.refetch();
-    if (includeLearners) learnersRes.refetch();
-    settingsRes.refetch();
+    if (isAdmin || user?.role === ROLES.INSTRUCTOR) {
+      instructorsRes.refetch();
+      vehiclesRes.refetch();
+    }
+    if (includeLearners && isAdmin) learnersRes.refetch();
+    if (isAdmin) settingsRes.refetch();
   };
 
   return {

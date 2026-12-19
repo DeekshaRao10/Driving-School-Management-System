@@ -10,7 +10,7 @@ import signOneWay from '../assets/sign-one-way.svg';
 import signHorn from '../assets/sign-horn-prohibited.svg';
 import signRoundabout from '../assets/sign-roundabout.svg';
 
-const STORAGE_KEY = 'firstgear_mock_db_v1';
+const STORAGE_KEY = 'firstgear_mock_db_v2';
 
 function iso(d) {
   return format(d, 'yyyy-MM-dd');
@@ -241,23 +241,23 @@ function buildSeedData() {
     },
   ];
 
-  // Enquiries (15 across statuses & sources)
+  // Enquiries (15 across contract statuses: new, contacted, follow_up, converted, closed)
   const enquirySeed = [
-    { name: 'Karan Malhotra', phone: '9823411101', source: 'call', vehicle_interest: 'car', course_id: 3, status: 'new', pickup_location: 'Baner', follow_up_date: today },
-    { name: 'Megha Nair', phone: '9823411102', source: 'whatsapp', vehicle_interest: 'scooter', course_id: 1, status: 'new', pickup_location: 'Kothrud', follow_up_date: today },
-    { name: 'Suresh Tiwari', phone: '9823411103', source: 'walk_in', vehicle_interest: 'car', course_id: 2, status: 'follow_up', pickup_location: 'Shivajinagar', follow_up_date: today },
-    { name: 'Pooja Bhandari', phone: '9823411104', source: 'call', vehicle_interest: 'car', course_id: 3, status: 'follow_up', pickup_location: 'Viman Nagar', follow_up_date: tomorrow },
-    { name: 'Rishabh Verma', phone: '9823411105', source: 'whatsapp', vehicle_interest: 'car', course_id: 4, status: 'trial_booked', pickup_location: 'Aundh', follow_up_date: tomorrow },
-    { name: 'Nidhi Kulkarni', phone: '9823411106', source: 'call', vehicle_interest: 'scooter', course_id: 1, status: 'trial_booked', pickup_location: 'Deccan', follow_up_date: tomorrow },
-    { name: 'Ajay Sharma', phone: '9823411107', source: 'walk_in', vehicle_interest: 'car', course_id: 2, status: 'new', pickup_location: 'Wakad', follow_up_date: tomorrow },
-    { name: 'Snehal More', phone: '9823411108', source: 'whatsapp', vehicle_interest: 'car', course_id: 3, status: 'follow_up', pickup_location: 'Karve Nagar', follow_up_date: iso(addDays(now, 2)) },
-    { name: 'Varun Dixit', phone: '9823411109', source: 'call', vehicle_interest: 'car', course_id: 2, status: 'lost', pickup_location: 'Hadapsar', follow_up_date: yesterday },
-    { name: 'Kaveri Deshmukh', phone: '9823411110', source: 'walk_in', vehicle_interest: 'car', course_id: 3, status: 'converted', pickup_location: 'Kothrud', follow_up_date: yesterday },
-    { name: 'Tejas Bhosale', phone: '9823411111', source: 'call', vehicle_interest: 'car', course_id: 2, status: 'converted', pickup_location: 'Deccan', follow_up_date: yesterday },
-    { name: 'Rhea Joshi', phone: '9823411112', source: 'whatsapp', vehicle_interest: 'scooter', course_id: 1, status: 'converted', pickup_location: 'Baner', follow_up_date: yesterday },
-    { name: 'Manish Gupta', phone: '9823411113', source: 'call', vehicle_interest: 'car', course_id: 3, status: 'converted', pickup_location: 'Aundh', follow_up_date: yesterday },
-    { name: 'Pallavi Sawant', phone: '9823411114', source: 'walk_in', vehicle_interest: 'car', course_id: 2, status: 'converted', pickup_location: 'Wakad', follow_up_date: yesterday },
-    { name: 'Deepak Rane', phone: '9823411115', source: 'whatsapp', vehicle_interest: 'car', course_id: 4, status: 'lost', pickup_location: 'Pashan', follow_up_date: yesterday },
+    { name: 'Karan Malhotra', phone: '9823411101', source: 'call', vehicle_interest: 'car', course_id: 3, course_interest: 'Car + Licence', status: 'new', pickup_location: 'Baner', follow_up_date: today },
+    { name: 'Megha Nair', phone: '9823411102', source: 'whatsapp', vehicle_interest: 'scooter', course_id: 1, course_interest: 'Two-Wheeler', status: 'new', pickup_location: 'Kothrud', follow_up_date: today },
+    { name: 'Suresh Tiwari', phone: '9823411103', source: 'walk_in', vehicle_interest: 'car', course_id: 2, course_interest: 'Car Learner', status: 'follow_up', pickup_location: 'Shivajinagar', follow_up_date: today },
+    { name: 'Pooja Bhandari', phone: '9823411104', source: 'call', vehicle_interest: 'car', course_id: 3, course_interest: 'Car + Licence', status: 'follow_up', pickup_location: 'Viman Nagar', follow_up_date: tomorrow },
+    { name: 'Rishabh Verma', phone: '9823411105', source: 'whatsapp', vehicle_interest: 'car', course_id: 4, course_interest: 'Refresher', status: 'contacted', pickup_location: 'Aundh', follow_up_date: tomorrow },
+    { name: 'Nidhi Kulkarni', phone: '9823411106', source: 'call', vehicle_interest: 'scooter', course_id: 1, course_interest: 'Two-Wheeler', status: 'contacted', pickup_location: 'Deccan', follow_up_date: tomorrow },
+    { name: 'Ajay Sharma', phone: '9823411107', source: 'walk_in', vehicle_interest: 'car', course_id: 2, course_interest: 'Car Learner', status: 'new', pickup_location: 'Wakad', follow_up_date: tomorrow },
+    { name: 'Snehal More', phone: '9823411108', source: 'whatsapp', vehicle_interest: 'car', course_id: 3, course_interest: 'Car + Licence', status: 'follow_up', pickup_location: 'Karve Nagar', follow_up_date: iso(addDays(now, 2)) },
+    { name: 'Varun Dixit', phone: '9823411109', source: 'call', vehicle_interest: 'car', course_id: 2, course_interest: 'Car Learner', status: 'closed', pickup_location: 'Hadapsar', follow_up_date: yesterday },
+    { name: 'Kaveri Deshmukh', phone: '9823411110', source: 'walk_in', vehicle_interest: 'car', course_id: 3, course_interest: 'Car + Licence', status: 'converted', pickup_location: 'Kothrud', follow_up_date: yesterday },
+    { name: 'Tejas Bhosale', phone: '9823411111', source: 'call', vehicle_interest: 'car', course_id: 2, course_interest: 'Car Learner', status: 'converted', pickup_location: 'Deccan', follow_up_date: yesterday },
+    { name: 'Rhea Joshi', phone: '9823411112', source: 'whatsapp', vehicle_interest: 'scooter', course_id: 1, course_interest: 'Two-Wheeler', status: 'converted', pickup_location: 'Baner', follow_up_date: yesterday },
+    { name: 'Manish Gupta', phone: '9823411113', source: 'call', vehicle_interest: 'car', course_id: 3, course_interest: 'Car + Licence', status: 'converted', pickup_location: 'Aundh', follow_up_date: yesterday },
+    { name: 'Pallavi Sawant', phone: '9823411114', source: 'walk_in', vehicle_interest: 'car', course_id: 2, course_interest: 'Car Learner', status: 'converted', pickup_location: 'Wakad', follow_up_date: yesterday },
+    { name: 'Deepak Rane', phone: '9823411115', source: 'whatsapp', vehicle_interest: 'car', course_id: 4, course_interest: 'Refresher', status: 'closed', pickup_location: 'Pashan', follow_up_date: yesterday },
   ];
   const enquiries = enquirySeed.map((e, i) => ({
     id: i + 1,
@@ -265,6 +265,7 @@ function buildSeedData() {
     email: `${e.name.toLowerCase().replace(/\s+/g, '.')}@gmail.com`,
     has_learner_licence: i % 3 === 0,
     preferred_time: i % 2 === 0 ? '07:00' : '17:30',
+    message: 'Requested Pune doorstep pickup details.',
     notes: 'Requested Pune doorstep pickup details.',
     created_at: `${iso(subDays(now, 14 - (i % 10)))}T11:00:00Z`,
   }));
@@ -495,11 +496,11 @@ function buildSeedData() {
     },
   ];
 
-  // Learner documents
+  // Learner documents (matching backend contract fields + older file_url=null record)
   const learner_documents = [
-    { id: 1, learner_id: 1, doc_type: 'id_proof', file_url: 'Aadhaar_Aarav.pdf', uploaded_at: `${iso(subDays(now, 24))}T11:00:00Z` },
-    { id: 2, learner_id: 1, doc_type: 'address_proof', file_url: 'ElectricityBill_Kothrud.pdf', uploaded_at: `${iso(subDays(now, 24))}T11:05:00Z` },
-    { id: 3, learner_id: 1, doc_type: 'learner_licence', file_url: 'MH12LL20261001.pdf', uploaded_at: `${iso(subDays(now, 20))}T15:00:00Z` },
+    { id: 1, learner_id: 1, document_type: 'id_proof', doc_type: 'id_proof', file_name: 'Aadhaar_Aarav.pdf', file_url: '/api/v1/learner-documents/1/file', status: 'verified', remarks: 'Verified with Aadhaar card', uploaded_at: `${iso(subDays(now, 24))}T11:00:00Z` },
+    { id: 2, learner_id: 1, document_type: 'address_proof', doc_type: 'address_proof', file_name: 'ElectricityBill_Kothrud.pdf', file_url: '/api/v1/learner-documents/2/file', status: 'pending', remarks: '', uploaded_at: `${iso(subDays(now, 24))}T11:05:00Z` },
+    { id: 3, learner_id: 1, document_type: 'learner_licence', doc_type: 'learner_licence', file_name: 'Legacy_LL_Metadata_Only.pdf', file_url: null, status: 'verified', remarks: 'Legacy metadata-only record', uploaded_at: `${iso(subDays(now, 20))}T15:00:00Z` },
   ];
 
   // Practice Tests (3 tests, 32 questions total)

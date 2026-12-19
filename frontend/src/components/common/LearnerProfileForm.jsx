@@ -2,14 +2,17 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Car, Bike } from 'lucide-react';
 import { learnerProfileSchema } from '../../services/validators';
-import { coursesApi } from '../../services/api';
+import { publicApi } from '../../services/api';
 import { formatINR } from '../../services/format';
 import useFetch from '../../hooks/useFetch';
 import Textarea from './Textarea';
 import Button from './Button';
 
 export default function LearnerProfileForm({ onSubmit, loading }) {
-  const { data: coursesData, loading: loadingCourses } = useFetch(() => coursesApi.list(), []);
+  const { data: coursesData, loading: loadingCourses } = useFetch(
+    () => publicApi.getCourses(),
+    []
+  );
   const courses = coursesData?.items || [];
 
   const {

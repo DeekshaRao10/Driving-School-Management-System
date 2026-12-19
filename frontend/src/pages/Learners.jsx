@@ -11,6 +11,8 @@ import {
   CheckCircle2,
   XCircle,
   Play,
+  FileText,
+  Copy,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
@@ -22,11 +24,13 @@ import useTabParam from '../hooks/useTabParam';
 import useDebounce from '../hooks/useDebounce';
 import {
   learnersApi,
+  learnerDocumentsApi,
   enquiriesApi,
   licencesApi,
   lessonsApi,
   progressApi,
   practiceTestsApi,
+  getApiErrorMessage,
 } from '../services/api';
 import { can } from '../services/roles';
 import { ROLES, ENQUIRY_STATUSES, LICENCE_STAGES } from '../services/constants';
@@ -81,24 +85,20 @@ export default function Learners() {
 
   const [enrollOpen, setEnrollOpen] = useState(false);
   const [convertEnq, setConvertEnq] = useState(null);
+  const [convertForm, setConvertForm] = useState({ course_id: '', initial_password: '' });
+  const [convertedCreds, setConvertedCreds] = useState(null);
   const [enqOpen, setEnqOpen] = useState(false);
-  const [trialEnq, setTrialEnq] = useState(null);
   const [editLearnerOpen, setEditLearnerOpen] = useState(false);
   const [rtoModalOpen, setRtoModalOpen] = useState(false);
   const [llEditForm, setLlEditForm] = useState({ ll_number: '', ll_issue_date: todayISO() });
   const [activeTest, setActiveTest] = useState(null);
-  const [trialForm, setTrialForm] = useState({
-    lesson_date: todayISO(),
-    start_time: '10:00',
-    instructor_id: '',
-    vehicle_id: '',
-  });
+  const [downloadingDocId, setDownloadingDocId] = useState(null);
+  const [reviewingDocId, setReviewingDocId] = useState(null);
   const [failPrompt, setFailPrompt] = useState(false);
   const [passPrompt, setPassPrompt] = useState(false);
 
   const {
     courses,
-    instructors,
     vehicles,
     settings,
     courseById,
@@ -121,7 +121,10 @@ export default function Learners() {
   );
 
   const enquiriesRes = useFetch(() => enquiriesApi.list(), [], {
-    enabled: !isDetail && (isAdmin || isInstructor),
+    enabled: !isDetail && isAdmin,
+  });
+  const allDocsRes = useFetch(() => learnerDocumentsApi.listAll(), [], {
+    enabled: !isDetail && isAdmin,
   });
   const licencesListRes = useFetch(
     () => licencesApi.list({ instructor_id: isInstructor ? user.instructor_id : undefined }),
@@ -139,6 +142,11 @@ export default function Learners() {
   const detailRes = useFetch(() => learnersApi.get(resolvedId), [resolvedId], {
     enabled: isDetail && Boolean(resolvedId),
   });
+  const detailDocsRes = useFetch(
+    () => learnerDocumentsApi.listByLearner(resolvedId),
+    [resolvedId],
+    { enabled: isDetail && Boolean(resolvedId) && (isAdmin || isStudent) }
+  );
   const detailLessonsRes = useFetch(
     () => lessonsApi.list({ learner_id: resolvedId }),
     [resolvedId],
@@ -188,40 +196,45 @@ export default function Learners() {
     },
   });
 
-  const enqStatusMut = useMutation(({ id, status }) => enquiriesApi.update(id, { status }), {
-    successMessage: 'Enquiry updated',
-    onSuccess: () => enquiriesRes.refetch(),
-  });
+  const enqStatusMut = useMutation(
+    ({ id, status }) => enquiriesApi.updateStatus(id, { status }),
+    {
+      successMessage: 'Enquiry status updated',
+      onSuccess: () => enquiriesRes.refetch(),
+    }
+  );
 
-  const bookTrialMut = useMutation(
+  const convertEnqMut = useMutation(
     async () => {
-      const enq = trialEnq;
-      const learner = await learnersApi.create({
-        name: enq.name,
-        phone: enq.phone,
-        email: enq.email,
-        address: enq.pickup_location || 'Pune',
-        course_id: enq.course_id || 2,
-        pickup_address: enq.pickup_location || 'Pune',
-        initial_payment_paise: 0,
+      if (!convertEnq?.email?.trim()) {
+        throw new Error('Enquiry must have an email address before converting.');
+      }
+      if (!convertForm.course_id) {
+        throw new Error('Select a course to convert this enquiry.');
+      }
+      if (convertForm.initial_password && convertForm.initial_password.length < 8) {
+        throw new Error('Initial password must be at least 8 characters.');
+      }
+      const res = await enquiriesApi.updateStatus(convertEnq.id, {
+        status: 'converted',
+        course_id: Number(convertForm.course_id),
+        ...(convertForm.initial_password ? { initial_password: convertForm.initial_password } : {}),
       });
-      await lessonsApi.create({
-        learner_id: learner.id,
-        instructor_id: Number(trialForm.instructor_id || instructors.find((i) => i.approval_status === 'approved')?.id),
-        vehicle_id: Number(trialForm.vehicle_id || vehicles.find((v) => v.status === 'available')?.id),
-        lesson_date: trialForm.lesson_date,
-        start_time: trialForm.start_time,
-        lesson_type: 'trial',
-        pickup_address: enq.pickup_location || 'Pune',
-      });
-      await enquiriesApi.update(enq.id, { status: 'trial_booked' });
+      return { res, sourceEnq: convertEnq };
     },
     {
-      successMessage: 'Trial lesson booked!',
-      onSuccess: () => {
-        setTrialEnq(null);
+      successMessage: 'Enquiry converted to learner account!',
+      onSuccess: ({ res, sourceEnq }) => {
+        setConvertEnq(null);
+        setConvertForm({ course_id: '', initial_password: '' });
         enquiriesRes.refetch();
         learnersRes.refetch();
+        setConvertedCreds({
+          name: sourceEnq.name,
+          email: sourceEnq.email,
+          learner_id: res?.learner_id,
+          temporary_password: res?.temporary_password,
+        });
       },
     }
   );
@@ -238,12 +251,52 @@ export default function Learners() {
   );
 
   const uploadDocMut = useMutation(
-    (payload) => learnersApi.addDocument(resolvedId, payload),
+    (payload) =>
+      learnerDocumentsApi.upload({
+        document_type: payload.document_type,
+        file: payload.file,
+        learner_id: isAdmin ? payload.learner_id || resolvedId : undefined,
+      }),
     {
-      successMessage: 'Document attached',
-      onSuccess: () => detailRes.refetch(),
+      successMessage: 'Document uploaded',
+      onSuccess: () => {
+        if (isDetail) detailDocsRes.refetch();
+        if (isAdmin && !isDetail) allDocsRes.refetch();
+      },
     }
   );
+
+  const reviewDocMut = useMutation(
+    async ({ documentId, payload }) => {
+      setReviewingDocId(documentId);
+      try {
+        return await learnerDocumentsApi.updateStatus(documentId, payload);
+      } finally {
+        setReviewingDocId(null);
+      }
+    },
+    {
+      successMessage: 'Document status updated',
+      onSuccess: () => {
+        if (isDetail) detailDocsRes.refetch();
+        if (isAdmin && !isDetail) allDocsRes.refetch();
+      },
+    }
+  );
+
+  const handleDownloadDoc = async (doc) => {
+    setDownloadingDocId(doc.id);
+    try {
+      await learnerDocumentsApi.downloadFile(
+        doc.id,
+        doc.file_name || doc.file_url || `document-${doc.id}`
+      );
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Could not download document'));
+    } finally {
+      setDownloadingDocId(null);
+    }
+  };
 
   const updateLicenceMut = useMutation(
     (payload) => licencesApi.update(resolvedId, payload),
@@ -398,7 +451,7 @@ export default function Learners() {
       { key: 'overview', label: 'Overview' },
       { key: 'lessons', label: 'Lessons' },
       { key: 'progress', label: 'Progress' },
-      ...(isAdmin ? [{ key: 'documents', label: 'Documents' }] : []),
+      ...(isAdmin || isStudent ? [{ key: 'documents', label: 'Documents' }] : []),
       { key: 'licence', label: 'Licence & RTO' },
       ...(!isInstructor ? [{ key: 'payments', label: 'Payments' }] : []),
       { key: 'activity', label: 'Activity' },
@@ -525,12 +578,17 @@ export default function Learners() {
           </div>
         )}
 
-        {detailTab === 'documents' && isAdmin && (
+        {detailTab === 'documents' && (isAdmin || isStudent) && (
           <DocumentList
-            documents={learner.documents || []}
-            canUpload={isAdmin}
+            documents={detailDocsRes.data?.items || learner.documents || []}
+            canUpload={isAdmin || isStudent}
+            canReview={isAdmin}
             uploading={uploadDocMut.loading}
+            downloadingId={downloadingDocId}
+            reviewingId={reviewingDocId}
             onUpload={(payload) => uploadDocMut.mutate(payload)}
+            onReview={(docId, payload) => reviewDocMut.mutate({ documentId: docId, payload })}
+            onDownload={handleDownloadDoc}
           />
         )}
 
@@ -686,6 +744,7 @@ export default function Learners() {
     ...(can(user?.role, 'view_enquiries')
       ? [{ key: 'enquiries', label: 'Enquiries & Trials', icon: PhoneCall }]
       : []),
+    ...(isAdmin ? [{ key: 'documents', label: 'Documents', icon: FileText }] : []),
     ...(can(user?.role, 'view_licence_pipeline')
       ? [{ key: 'licences', label: 'Licence Pipeline', icon: IdCard }]
       : []),
@@ -695,6 +754,7 @@ export default function Learners() {
   const learnersList = learnersRes.data?.items || [];
   const allLessons = allLessonsRes.data?.items || [];
   const enquiriesList = enquiriesRes.data?.items || [];
+  const allDocsList = allDocsRes.data?.items || [];
   const licencesList = licencesListRes.data?.items || [];
 
   return (
@@ -838,37 +898,43 @@ export default function Learners() {
                 <div key={enq.id} className="rounded-2xl border border-ink/10 bg-white p-3.5 shadow-sm space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-bold text-sm leading-tight">{enq.name}</p>
-                    <Badge color="info">{enq.source}</Badge>
+                    <Badge status={enq.status}>{enq.status}</Badge>
                   </div>
                   <p className="font-mono text-xs text-ink/75">{enq.phone}</p>
+                  {enq.email && <p className="text-xs text-ink/60 truncate">{enq.email}</p>}
                   <p className="text-xs font-medium text-ink/75">
-                    {courseById[Number(enq.course_id)]?.name} · {enq.pickup_location}
+                    {enq.course_interest || courseById[Number(enq.course_id)]?.name || 'General enquiry'}
                   </p>
-                  {isAdmin && !['converted', 'lost'].includes(enq.status) && (
+                  {(enq.message || enq.notes) && (
+                    <p className="text-[11px] text-ink/60 line-clamp-2">{enq.message || enq.notes}</p>
+                  )}
+                  {isAdmin && !['converted', 'closed'].includes(enq.status) && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {enq.status === 'new' && (
+                        <Button size="sm" variant="secondary" onClick={() => enqStatusMut.mutate({ id: enq.id, status: 'contacted' })}>
+                          Contacted
+                        </Button>
+                      )}
+                      {enq.status !== 'follow_up' && (
                         <Button size="sm" variant="secondary" onClick={() => enqStatusMut.mutate({ id: enq.id, status: 'follow_up' })}>
                           Follow-up
                         </Button>
                       )}
-                      {enq.status !== 'trial_booked' && (
-                        <Button
-                          size="sm"
-                          variant="lilac"
-                          onClick={() => {
-                            setTrialEnq(enq);
-                            setTrialForm((p) => ({
-                              ...p,
-                              instructor_id: instructors.find((i) => i.approval_status === 'approved')?.id || '',
-                              vehicle_id: vehicles.find((v) => v.status === 'available')?.id || '',
-                            }));
-                          }}
-                        >
-                          Book Trial
-                        </Button>
-                      )}
-                      <Button size="sm" variant="accent" onClick={() => setConvertEnq(enq)}>
+                      <Button
+                        size="sm"
+                        variant="accent"
+                        onClick={() => {
+                          setConvertEnq(enq);
+                          setConvertForm({
+                            course_id: enq.course_id || courses[1]?.id || courses[0]?.id || '',
+                            initial_password: '',
+                          });
+                        }}
+                      >
                         Convert
+                      </Button>
+                      <Button size="sm" variant="danger" onClick={() => enqStatusMut.mutate({ id: enq.id, status: 'closed' })}>
+                        Close
                       </Button>
                     </div>
                   )}
@@ -881,13 +947,55 @@ export default function Learners() {
               columns={[
                 { key: 'name', label: 'Name', sortable: true },
                 { key: 'phone', label: 'Phone', render: (r) => <span className="font-mono text-xs">{r.phone}</span> },
-                { key: 'source', label: 'Source', render: (r) => <Badge color="info">{r.source}</Badge> },
-                { key: 'pickup_location', label: 'Area' },
+                { key: 'email', label: 'Email', render: (r) => r.email || '—' },
+                { key: 'course_interest', label: 'Course Interest', render: (r) => r.course_interest || courseById[Number(r.course_id)]?.name || '—' },
                 { key: 'status', label: 'Status', render: (r) => <Badge status={r.status} /> },
+                {
+                  key: 'actions',
+                  label: 'Action',
+                  render: (r) =>
+                    isAdmin && !['converted', 'closed'].includes(r.status) ? (
+                      <Button
+                        size="sm"
+                        variant="accent"
+                        onClick={() => {
+                          setConvertEnq(r);
+                          setConvertForm({
+                            course_id: r.course_id || courses[1]?.id || courses[0]?.id || '',
+                            initial_password: '',
+                          });
+                        }}
+                      >
+                        Convert
+                      </Button>
+                    ) : (
+                      '—'
+                    ),
+                },
               ]}
             />
           )}
         </div>
+      )}
+
+      {activeTab === 'documents' && isAdmin && (
+        allDocsRes.loading ? (
+          <Skeleton variant="cards" rows={4} />
+        ) : (
+          <DocumentList
+            documents={allDocsList}
+            canUpload={isAdmin}
+            canReview={isAdmin}
+            requireLearnerSelect
+            learners={learnersList}
+            uploading={uploadDocMut.loading}
+            downloadingId={downloadingDocId}
+            reviewingId={reviewingDocId}
+            onUpload={(payload) => uploadDocMut.mutate(payload)}
+            onReview={(docId, payload) => reviewDocMut.mutate({ documentId: docId, payload })}
+            onDownload={handleDownloadDoc}
+          />
+        )
       )}
 
       {activeTab === 'licences' && !isStudent && (
@@ -945,42 +1053,132 @@ export default function Learners() {
       </Modal>
 
       <Modal
-        open={enrollOpen || Boolean(convertEnq)}
-        onClose={() => { setEnrollOpen(false); setConvertEnq(null); }}
-        title={convertEnq ? `Convert Enquiry: ${convertEnq.name}` : 'Enroll New Learner'}
+        open={enrollOpen}
+        onClose={() => setEnrollOpen(false)}
+        title="Enroll New Learner"
         size="xl"
       >
         <EnrollWizard
           courses={courses}
           settings={settings}
-          initialEnquiry={convertEnq}
           loading={enrollMut.loading}
-          onCancel={() => { setEnrollOpen(false); setConvertEnq(null); }}
+          onCancel={() => setEnrollOpen(false)}
           onSubmit={(vals) => enrollMut.mutate(vals)}
         />
       </Modal>
 
-      <Modal open={Boolean(trialEnq)} onClose={() => setTrialEnq(null)} title={`Book Trial Lesson for ${trialEnq?.name}`} size="sm">
-        <form onSubmit={(e) => { e.preventDefault(); bookTrialMut.mutate(); }} className="space-y-4">
-          <Input label="Date" type="date" required value={trialForm.lesson_date} onChange={(e) => setTrialForm((p) => ({ ...p, lesson_date: e.target.value }))} />
-          <Input label="Start Time" type="time" required value={trialForm.start_time} onChange={(e) => setTrialForm((p) => ({ ...p, start_time: e.target.value }))} />
+      <Modal
+        open={Boolean(convertEnq)}
+        onClose={() => setConvertEnq(null)}
+        title={`Convert Enquiry: ${convertEnq?.name || ''}`}
+        subtitle="Creates a linked learner profile and student login account."
+        size="sm"
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            convertEnqMut.mutate();
+          }}
+          className="space-y-4"
+        >
+          <div className="rounded-2xl border border-ink/10 bg-paper p-3.5 text-xs space-y-1">
+            <p className="font-bold text-ink">{convertEnq?.name}</p>
+            <p className="font-mono text-ink/70">{convertEnq?.phone}</p>
+            <p className="font-mono text-ink/70">
+              Email: {convertEnq?.email || <span className="text-danger font-bold">Missing email (required)</span>}
+            </p>
+          </div>
+
           <Select
-            label="Instructor"
-            value={trialForm.instructor_id}
-            onChange={(e) => setTrialForm((p) => ({ ...p, instructor_id: e.target.value }))}
-            options={instructors.filter((i) => i.approval_status === 'approved').map((i) => ({ value: i.id, label: i.name }))}
+            label="Course"
+            required
+            value={convertForm.course_id}
+            onChange={(e) => setConvertForm((p) => ({ ...p, course_id: e.target.value }))}
+            options={courses.map((c) => ({
+              value: c.id,
+              label: `${c.name} — ${formatINR(c.fee)}`,
+            }))}
           />
-          <Select
-            label="Vehicle"
-            value={trialForm.vehicle_id}
-            onChange={(e) => setTrialForm((p) => ({ ...p, vehicle_id: e.target.value }))}
-            options={vehicles.filter((v) => v.status === 'available').map((v) => ({ value: v.id, label: `${v.vehicle_number} (${v.vehicle_type})` }))}
+
+          <Input
+            label="Initial Password (optional, min 8 chars)"
+            type="password"
+            minLength={8}
+            placeholder="Leave blank to auto-generate temporary password"
+            value={convertForm.initial_password}
+            onChange={(e) => setConvertForm((p) => ({ ...p, initial_password: e.target.value }))}
           />
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setTrialEnq(null)}>Cancel</Button>
-            <Button type="submit" variant="primary" loading={bookTrialMut.loading}>Book Trial</Button>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" onClick={() => setConvertEnq(null)}>Cancel</Button>
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={!convertEnq?.email?.trim() || !convertForm.course_id}
+              loading={convertEnqMut.loading}
+            >
+              Convert Enquiry
+            </Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(convertedCreds)}
+        onClose={() => setConvertedCreds(null)}
+        title="Student Credentials Created"
+        subtitle="Save or share these credentials now — temporary_password is shown only once."
+        size="sm"
+      >
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-primary/25 bg-blush/45 p-4 space-y-2 text-sm">
+            <div className="flex justify-between">
+              <span className="text-ink/70">Learner ID</span>
+              <span className="font-mono font-extrabold text-ink">#{convertedCreds?.learner_id}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-ink/70">Login Email</span>
+              <span className="font-mono font-bold text-ink">{convertedCreds?.email}</span>
+            </div>
+            <div className="flex justify-between items-center pt-1 border-t border-primary/15">
+              <span className="text-ink/70">Temporary Password</span>
+              <span className="font-mono text-base font-extrabold text-primary">
+                {convertedCreds?.temporary_password || 'Set by admin'}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2">
+            {convertedCreds?.temporary_password && (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={async () => {
+                  const txt = `Email: ${convertedCreds.email}\nPassword: ${convertedCreds.temporary_password}`;
+                  try {
+                    await navigator.clipboard.writeText(txt);
+                    toast.success('Credentials copied');
+                  } catch {
+                    toast.success('Copy credentials manually');
+                  }
+                }}
+              >
+                <Copy className="h-3.5 w-3.5" /> Copy Credentials
+              </Button>
+            )}
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => {
+                const targetId = convertedCreds?.learner_id;
+                setConvertedCreds(null);
+                if (targetId) navigate(`/learners/${targetId}`);
+              }}
+            >
+              Open Learner Profile
+            </Button>
+          </div>
+        </div>
       </Modal>
     </div>
   );

@@ -60,18 +60,22 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
 
     setSubmitting(true);
     try {
+      const selectedCourse = courses.find((c) => Number(c.id) === Number(vals.course_id));
+      const courseInterest = selectedCourse?.name || vals.vehicle_interest || 'car';
+      const detailParts = [
+        vals.notes?.trim(),
+        vals.wants_trial ? 'Trial lesson requested' : '',
+        vals.has_learner_licence ? 'Has Learner Licence' : '',
+        vals.preferred_time ? `Preferred: ${vals.preferred_time}` : '',
+        vals.pickup_location?.trim() ? `Area: ${vals.pickup_location.trim()}` : '',
+      ].filter(Boolean);
+
       await publicApi.createEnquiry({
         name: vals.name,
         phone: vals.phone,
-        email: vals.email || undefined,
-        vehicle_interest: vals.vehicle_interest,
-        course_id: vals.course_id ? Number(vals.course_id) : null,
-        has_learner_licence: Boolean(vals.has_learner_licence),
-        wants_trial: Boolean(vals.wants_trial),
-        preferred_time: vals.preferred_time || 'morning',
-        pickup_location: vals.pickup_location || '',
-        notes: vals.notes || '',
-        source: 'website',
+        ...(vals.email ? { email: vals.email } : {}),
+        course_interest: courseInterest,
+        ...(detailParts.length > 0 ? { message: detailParts.join(' · ') } : {}),
       });
       setResultState({ type: 'success', name: vals.name, phone: vals.phone });
     } catch (err) {
