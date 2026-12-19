@@ -1,10 +1,9 @@
-import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Users, CalendarClock, IndianRupee, Car, ArrowUpRight } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
-import { reportsApi, lessonsApi, vehiclesApi, licencesApi, enquiriesApi } from '../../services/api';
-import { formatINR, formatTime, todayISO } from '../../services/format';
-import { getLlStatus, getExpiryAlertLevel } from '../../services/rules';
+import { adminApi } from '../../services/adminApi';
+import { formatRupees, formatTime, todayISO } from '../../services/format';
+import { getLlStatus } from '../../services/rules';
 import useAuth from '../../hooks/useAuth';
 import useFetch from '../../hooks/useFetch';
 import useLookups from '../../hooks/useLookups';
@@ -27,135 +26,119 @@ export default function AdminDashboard() {
   const today = todayISO();
   const { instructors, vehicles, learnerById, vehicleById, instructorById } = useLookups();
 
-  const dashRes = useFetch(() => reportsApi.dashboard(), []);
-  const incomeRes = useFetch(() => reportsApi.incomeByCourse(), []);
-  const funnelRes = useFetch(() => reportsApi.enquiryConversion(), []);
-  const todayLessonsRes = useFetch(() => lessonsApi.list({ date: today }), [today]);
-  const breakdownsRes = useFetch(() => vehiclesApi.listBreakdowns(), []);
-  const finesRes = useFetch(() => vehiclesApi.listFines(), []);
-  const licencesRes = useFetch(() => licencesApi.list(), []);
-  const enquiriesRes = useFetch(() => enquiriesApi.list(), []);
+  const dashRes = useFetch(() => adminApi.getDashboard(), []);
+  const reportRes = useFetch(() => adminApi.getReportOverview(), []);
+  const incomeRes = useFetch(() => adminApi.getRevenueByCourse(), []);
+  const funnelRes = useFetch(() => adminApi.getEnquiryConversion(), []);
+  const todayLessonsRes = useFetch(() => adminApi.listLessons(), []);
+  const breakdownsRes = useFetch(() => adminApi.listBreakdowns(), []);
+  const licencesRes = useFetch(() => adminApi.listLicences(), []);
+  const enquiriesRes = useFetch(() => adminApi.listEnquiries(), []);
+  const paymentsRes = useFetch(() => adminApi.listPayments(), []);
+  const paymentSummariesRes = useFetch(() => adminApi.listPaymentSummaries(), []);
+  const pendingInstructorsRes = useFetch(() => adminApi.listPendingInstructors(), []);
 
   const kpi = dashRes.data;
-  const todayLessons = (todayLessonsRes.data?.items || []).filter((l) => l.status !== 'cancelled');
+  const lessons = todayLessonsRes.data?.items || [];
+  const todayLessons = lessons.filter(
+    (lesson) => lesson.lesson_date === today && lesson.status === 'scheduled'
+  );
+  const enquiries = enquiriesRes.data?.items || [];
+  const openEnquiries = enquiries.filter(
+    (enquiry) => !['converted', 'closed'].includes(enquiry.status)
+  ).length;
+  const pendingInstructors = pendingInstructorsRes.data?.items || [];
+  const offRoadVehicles = vehicles.filter((vehicle) => vehicle.status !== 'available').length;
+  const payments = paymentsRes.data?.items || [];
+  const paymentsThisMonth = payments
+    .filter((payment) => payment.status === 'paid' && String(payment.payment_date).startsWith(today.slice(0, 7)))
+    .reduce((total, payment) => total + Number(payment.amount || 0), 0);
+  const paymentsToday = payments
+    .filter((payment) => payment.status === 'paid' && String(payment.payment_date).startsWith(today))
+    .reduce((total, payment) => total + Number(payment.amount || 0), 0);
+  const outstandingBalance = (paymentSummariesRes.data || []).reduce(
+    (total, summary) => total + Number(summary.outstanding_balance || 0),
+    0
+  );
 
-  const alerts = useMemo(() => {
-    const list = [];
-    if (kpi?.pending_approvals > 0) {
-      list.push({
-        id: 'pending-inst',
-        title: `${kpi.pending_approvals} instructor(s) awaiting approval`,
-        message: 'Review submitted profile and driving licence to make them bookable.',
-        tag: 'Approval',
-        severity: 'warn',
+  const alerts = [];
+  if (pendingInstructors.length > 0) {
+    alerts.push({
+      id: 'pending-inst',
+      title: `${pendingInstructors.length} instructor(s) awaiting approval`,
+      message: 'Review submitted instructor profiles and approve eligible accounts.',
+      tag: 'Approval',
+      severity: 'warn',
+      actionLabel: 'Review',
+      to: '/instructors?tab=approvals',
+    });
+  }
+
+  (breakdownsRes.data?.items || [])
+    .filter((breakdown) => breakdown.status === 'reported')
+    .forEach((b) => {
+      alerts.push({
+        id: `bd-${b.id}`,
+        title: `Vehicle breakdown: ${vehicleById[Number(b.vehicle_id)]?.vehicle_number || `#${b.vehicle_id}`}`,
+        message: b.description,
+        tag: 'Breakdown',
+        severity: 'danger',
         actionLabel: 'Review',
-        to: '/instructors?tab=approvals',
-      });
-    }
-
-    (breakdownsRes.data?.items || [])
-      .filter((b) => b.status === 'open')
-      .forEach((b) => {
-        list.push({
-          id: `bd-${b.id}`,
-          title: `Vehicle breakdown: ${b.vehicle_number}`,
-          message: `${b.description} (${b.affected_lesson_ids?.length || 0} lessons affected)`,
-          tag: 'Breakdown',
-          severity: 'danger',
-          actionLabel: 'Reassign',
-          to: '/vehicles?tab=breakdowns',
-        });
-      });
-
-    instructors
-      .filter((i) => i.on_leave_today)
-      .forEach((inst) => {
-        const affectedCount = todayLessons.filter(
-          (l) => Number(l.instructor_id) === Number(inst.id) && l.status === 'scheduled'
-        ).length;
-        list.push({
-          id: `leave-${inst.id}`,
-          title: `${inst.name} is on leave today`,
-          message: `${affectedCount} scheduled lesson(s) need reassignment.`,
-          tag: 'Instructor Leave',
-          severity: affectedCount > 0 ? 'danger' : 'warn',
-          actionLabel: 'Reassign',
-          to: `/instructors/${inst.id}`,
-        });
-      });
-
-    (licencesRes.data?.items || []).forEach((lic) => {
-      const st = getLlStatus(lic, today);
-      if (['expired', 'critical', 'warn', 'due_soon'].includes(st.alertLevel)) {
-        list.push({
-          id: `ll-${lic.learner_id}`,
-          title: st.alertLevel === 'expired' ? `LL EXPIRED: ${lic.learner_name}` : `LL expiring in ${st.daysToExpiry}d: ${lic.learner_name}`,
-          message: `LL ${lic.ll_number} expiry ${st.llExpiryDate}`,
-          tag: 'LL Expiry',
-          severity: st.alertLevel === 'expired' || st.alertLevel === 'critical' ? 'danger' : 'warn',
-          actionLabel: 'Open',
-          to: `/learners/${lic.learner_id}?tab=licence`,
-        });
-      }
-    });
-
-    vehicles.forEach((v) => {
-      (v.papers || []).forEach((p) => {
-        const exp = getExpiryAlertLevel(p.expiry_date, today);
-        if (['expired', 'critical', 'warn', 'due_soon'].includes(exp.level)) {
-          list.push({
-            id: `paper-${v.id}-${p.doc_type}`,
-            title: `${p.doc_type.toUpperCase()} expiring: ${v.vehicle_number}`,
-            message: exp.daysLeft < 0 ? 'Expired' : `${exp.daysLeft} days left (${p.expiry_date})`,
-            tag: 'Vehicle Paper',
-            severity: exp.daysLeft <= 7 ? 'danger' : 'warn',
-            actionLabel: 'View',
-            to: `/vehicles/${v.id}`,
-          });
-        }
+        to: '/vehicles?tab=breakdowns',
       });
     });
 
-    (finesRes.data?.items || [])
-      .filter((f) => f.status === 'unpaid')
-      .forEach((f) => {
-        list.push({
-          id: `fine-${f.id}`,
-          title: `Unpaid challan: ${f.vehicle_number}`,
-          message: `${f.offence} (${formatINR(f.amount)})`,
-          tag: 'Fine',
-          severity: 'warn',
-          actionLabel: 'Fines',
-          to: '/vehicles?tab=fines',
-        });
-      });
-
-    const followUpsDue = (enquiriesRes.data?.items || []).filter(
-      (e) => !['converted', 'lost'].includes(e.status) && e.follow_up_date && e.follow_up_date <= today
-    ).length;
-    if (followUpsDue > 0) {
-      list.push({
-        id: 'enq-followup',
-        title: `${followUpsDue} enquiry follow-up(s) due`,
-        message: 'Call back prospective Pune learners to book trials.',
-        tag: 'Enquiries',
-        severity: 'info',
-        actionLabel: 'Enquiries',
-        to: '/learners?tab=enquiries',
+  (licencesRes.data?.items || []).forEach((lic) => {
+    const st = getLlStatus(lic, today);
+    if (['expired', 'critical', 'warn', 'due_soon'].includes(st.alertLevel)) {
+      alerts.push({
+        id: `ll-${lic.learner_id}`,
+        title: st.alertLevel === 'expired'
+          ? `LL EXPIRED: ${learnerById[Number(lic.learner_id)]?.name || `Learner #${lic.learner_id}`}`
+          : `LL expiring in ${st.daysToExpiry}d: ${learnerById[Number(lic.learner_id)]?.name || `Learner #${lic.learner_id}`}`,
+        message: `LL ${lic.ll_number} expiry ${st.llExpiryDate}`,
+        tag: 'LL Expiry',
+        severity: st.alertLevel === 'expired' || st.alertLevel === 'critical' ? 'danger' : 'warn',
+        actionLabel: 'Open',
+        to: `/learners/${lic.learner_id}?tab=licence`,
       });
     }
+  });
 
-    return list;
-  }, [kpi, breakdownsRes.data, instructors, todayLessons, licencesRes.data, vehicles, finesRes.data, enquiriesRes.data, today]);
+  if (reportRes.data?.pending_documents > 0) {
+    alerts.push({
+      id: 'pending-documents',
+      title: `${reportRes.data.pending_documents} document(s) awaiting review`,
+      message: 'Verify or reject learner documents from the Documents workspace.',
+      tag: 'Documents',
+      severity: 'warn',
+      actionLabel: 'Review',
+      to: '/learners?tab=documents',
+    });
+  }
 
   if (dashRes.loading) return <Skeleton variant="cards" rows={4} />;
+  if (dashRes.error) {
+    return (
+      <Card>
+        <h1 className="font-display text-xl font-extrabold">Dashboard data unavailable</h1>
+        <p className="mt-2 text-sm text-danger">{dashRes.error}</p>
+        <p className="mt-2 text-sm text-ink/60">
+          Check that the backend is running and the signed-in account has admin access.
+        </p>
+      </Card>
+    );
+  }
 
   const courseChartData = (incomeRes.data?.items || []).map((c) => ({
     name: c.course,
-    income: Math.round((c.amount || 0) / 100),
+    income: Math.round(Number(c.amount || 0)),
   }));
 
-  const firstName = user?.full_name?.split(' ')[0] || 'Admin';
+  const firstName = (user?.full_name || user?.name)?.split(' ')[0] || 'Admin';
+  const availableVehicles = vehicles.filter((vehicle) => vehicle.status === 'available').length;
+  const carCount = vehicles.filter((vehicle) => vehicle.vehicle_type === 'car').length;
+  const scooterCount = vehicles.filter((vehicle) => vehicle.vehicle_type === 'scooter').length;
 
   const quickTiles = [
     {
@@ -167,7 +150,7 @@ export default function AdminDashboard() {
     },
     {
       label: 'Enquiries',
-      sub: `${kpi?.open_enquiries ?? 0} open`,
+      sub: `${openEnquiries} open`,
       art: spotEnquiry,
       to: '/learners?tab=enquiries',
     },
@@ -179,7 +162,7 @@ export default function AdminDashboard() {
     },
     {
       label: 'Fleet',
-      sub: '18 vehicles',
+      sub: `${vehicles.length} vehicles`,
       art: spotCar,
       to: '/vehicles',
     },
@@ -206,7 +189,7 @@ export default function AdminDashboard() {
             FirstGear Pune · Control Tower
           </p>
           <p className="text-xs font-medium text-ink/60 mt-1 max-w-xs">
-            12 dual-control cars · 6 scooters · 10 instructors on roster
+            {carCount} cars · {scooterCount} scooters · {instructors.length} instructors on roster
           </p>
         </div>
 
@@ -220,8 +203,8 @@ export default function AdminDashboard() {
               Hello, {firstName}.
             </h1>
             <p className="text-sm sm:text-base font-medium text-ink/65 mt-1.5">
-              What are you managing today? {todayLessons.length} scheduled lessons · {kpi?.open_enquiries ?? 0} open enquiries ·{' '}
-              {kpi?.vehicles_off_road ?? 0} vehicle(s) off-road.
+              What are you managing today? {todayLessons.length} scheduled lessons · {openEnquiries} open enquiries ·{' '}
+              {offRoadVehicles} vehicle(s) off-road.
             </p>
           </div>
 
@@ -274,23 +257,23 @@ export default function AdminDashboard() {
         <StatCard
           label="Active Learners"
           value={kpi?.active_learners ?? 0}
-          hint={`${kpi?.open_enquiries ?? 0} open enquiries`}
+          hint={`${openEnquiries} open enquiries`}
           icon={Users}
           art={spotEnquiry}
           onClick={() => navigate('/learners')}
         />
         <StatCard
           label="Lessons Today"
-          value={kpi?.lessons_today ?? 0}
+          value={todayLessons.length}
           hint="06:00 AM – 08:00 PM IST"
           icon={CalendarClock}
           art={spotCalendar}
           onClick={() => navigate('/lessons')}
         />
         <StatCard
-          label="Month Revenue"
-          value={formatINR(kpi?.income_month ?? 0)}
-          hint={`Today: ${formatINR(kpi?.income_today ?? 0)} · Dues: ${formatINR(kpi?.dues_outstanding ?? 0)}`}
+          label="Total Revenue"
+          value={formatRupees(kpi?.total_revenue ?? 0)}
+          hint={`This month: ${formatRupees(paymentsThisMonth)} · Today: ${formatRupees(paymentsToday)} · Dues: ${formatRupees(outstandingBalance)}`}
           icon={IndianRupee}
           art={spotRupee}
           tone="auburn"
@@ -298,8 +281,8 @@ export default function AdminDashboard() {
         />
         <StatCard
           label="Fleet Status"
-          value={`${Math.max(0, 18 - (kpi?.vehicles_off_road ?? 0))} / 18`}
-          hint={kpi?.vehicles_off_road ? `${kpi.vehicles_off_road} off-road (tap to inspect)` : 'All vehicles available'}
+          value={`${availableVehicles} / ${vehicles.length}`}
+          hint={offRoadVehicles ? `${offRoadVehicles} off-road (tap to inspect)` : 'All vehicles available'}
           icon={Car}
           art={spotCar}
           tone={kpi?.vehicles_off_road > 0 ? 'blush' : 'paper'}
@@ -366,7 +349,7 @@ export default function AdminDashboard() {
             {(funnelRes.data?.items || []).map((row) => (
               <div key={row.source} className="rounded-xl border border-ink/10 bg-paper p-3.5">
                 <div className="flex items-center justify-between text-sm font-bold">
-                  <span className="uppercase">{row.source.replace('_', ' ')}</span>
+                  <span className="uppercase">{row.source.replaceAll('_', ' ')}</span>
                   <span className="font-mono">
                     {row.converted} / {row.total} ({row.rate}%)
                   </span>

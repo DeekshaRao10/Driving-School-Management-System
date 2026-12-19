@@ -6,8 +6,13 @@ import { ROLES } from '../../services/constants';
 import Avatar from '../common/Avatar';
 import NotificationBell from './NotificationBell';
 
-export default function Topbar({ pageTitle, onMenuClick, onAvatarClick }) {
+export default function Topbar({
+  pageTitle,
+  onMenuClick,
+  onAvatarClick,
+}) {
   const { user } = useAuth();
+  const userName = user?.full_name || user?.name;
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
 
@@ -60,9 +65,9 @@ export default function Topbar({ pageTitle, onMenuClick, onAvatarClick }) {
           aria-label="Open profile modal"
           className="inline-flex items-center gap-2.5 rounded-full border border-ink/12 bg-card pl-1.5 pr-3 py-1 hover:border-primary/40 transition-colors cursor-pointer"
         >
-          <Avatar name={user?.full_name} size="sm" />
+          <Avatar name={userName} size="sm" />
           <span className="hidden sm:inline text-xs font-bold text-ink">
-            {user?.full_name?.split(' ')[0]}
+            {userName?.split(' ')[0]}
           </span>
         </button>
       </div>

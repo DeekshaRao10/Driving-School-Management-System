@@ -17,11 +17,11 @@ import { notificationsMock } from '../mocks/notificationsMock';
 import { settingsMock } from '../mocks/settingsMock';
 import { publicMock } from '../mocks/publicMock';
 
-const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
+export const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
 const API_BASE_URL =
   import.meta.env.VITE_API_URL ||
   import.meta.env.VITE_API_BASE_URL ||
-  'http://localhost:8000/api/v1';
+  'http://localhost:8002/api/v1';
 export const TOKEN_STORAGE_KEY = 'fg_access_token';
 
 export const http = axios.create({
@@ -80,8 +80,19 @@ export function getApiErrorMessage(err, fallback = 'Something went wrong') {
 const dataOf = (promise) => promise.then((r) => r.data);
 
 export const authApi = {
-  register: (payload) =>
-    USE_MOCKS ? authMock.register(payload) : dataOf(http.post('/auth/register', payload)),
+  register: (payload) => {
+    if (USE_MOCKS) return authMock.register(payload);
+
+    const endpoint = {
+      student: '/auth/register/student',
+      instructor: '/auth/register/instructor',
+    }[payload.role];
+    if (!endpoint) throw new Error('Choose a valid account type');
+    const { full_name, email, phone, password } = payload;
+    return dataOf(
+      http.post(endpoint, { name: full_name, email, phone, password })
+    );
+  },
   login: (payload) => {
     if (USE_MOCKS) return authMock.login(payload);
     const form = new URLSearchParams();
