@@ -74,7 +74,7 @@ export default function HomeJourney() {
         <div className="relative mt-14">
           <div
             aria-hidden="true"
-            className="hidden lg:block absolute top-4 left-4 right-4 h-0.5 bg-ink/12 rounded-full"
+            className="hidden lg:block absolute top-4 left-4 right-[calc((100%-13rem)/7)] h-0.5 bg-ink/12 rounded-full"
           >
             <div
               className="h-full bg-primary rounded-full transition-all duration-300"
@@ -83,7 +83,7 @@ export default function HomeJourney() {
             <img
               src={spotCar}
               alt=""
-              style={{ left: `${Math.max(3, Math.min(95, Math.round(progress * 100)))}%` }}
+              style={{ left: `${Math.max(2, Math.min(98, Math.round(progress * 100)))}%` }}
               className="absolute -top-7 -translate-x-1/2 h-7 w-7 object-contain transition-all duration-300 fg-car-bob"
             />
           </div>
