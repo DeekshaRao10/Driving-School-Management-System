@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Clock } from 'lucide-react';
+import heroStudent from '../../assets/hero-student.svg';
 
 const MILESTONES = [
   { step: '01', title: 'Enquiry', detail: 'Call, WhatsApp, or website form' },
@@ -48,23 +49,34 @@ export default function HomeJourney() {
     <section
       id="journey"
       ref={sectionRef}
-      className="py-24 md:py-32 scroll-mt-24 border-t border-[var(--color-line)]"
+      className="py-20 md:py-28 scroll-mt-24 bg-card/65 border-t border-ink/10"
     >
       <div className="max-w-6xl mx-auto px-6">
-        <div>
-          <p className="label">LICENCE JOURNEY</p>
-          <h2 className="headline text-4xl sm:text-5xl mt-3">From L-plate to licence.</h2>
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
+              LICENCE JOURNEY
+            </p>
+            <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-ink mt-2">
+              From L-plate to licence.
+            </h2>
+          </div>
+
+          <img
+            src={heroStudent}
+            alt="Learner with Pune L-plate car"
+            className="h-32 w-44 object-contain shrink-0 fg-sway"
+          />
         </div>
 
-        {/* Desktop horizontal timeline / Mobile vertical timeline */}
-        <div className="relative mt-14">
-          {/* Desktop track */}
+        {/* Horizontal editorial timeline (vertical on mobile) */}
+        <div className="relative mt-12">
           <div
             aria-hidden="true"
-            className="hidden lg:block absolute top-4 left-4 right-4 h-px bg-[var(--color-line)]"
+            className="hidden lg:block absolute top-4 left-4 right-4 h-0.5 bg-ink/12 rounded-full"
           >
             <div
-              className="h-full bg-crimson shadow-[0_0_12px_rgba(229,50,45,0.8)] transition-all duration-300"
+              className="h-full bg-primary rounded-full transition-all duration-300"
               style={{ width: `${Math.round(progress * 100)}%` }}
             />
           </div>
@@ -74,26 +86,26 @@ export default function HomeJourney() {
               const lit = idx < litCount;
               return (
                 <li key={m.step} className="flex lg:flex-col items-start gap-4 lg:gap-3">
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span
-                      className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border text-[11px] font-bold transition-all duration-300 ${
-                        lit
-                          ? 'bg-crimson border-crimson text-white shadow-[0_0_20px_rgba(229,50,45,0.65)]'
-                          : 'bg-coal border-[var(--color-line)] text-faint'
-                      }`}
-                    >
-                      {m.step}
-                    </span>
-                  </div>
+                  <span
+                    className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] font-extrabold transition-all duration-300 ${
+                      lit
+                        ? 'bg-primary border-primary text-white shadow-[0_6px_16px_-4px_rgba(165,42,42,0.45)]'
+                        : 'bg-card border-ink/20 text-ink/45'
+                    }`}
+                  >
+                    {m.step}
+                  </span>
                   <div>
                     <p
-                      className={`text-sm font-semibold transition-colors ${
-                        lit ? 'text-text' : 'text-subtle'
+                      className={`text-sm font-extrabold transition-colors ${
+                        lit ? 'text-ink' : 'text-ink/60'
                       }`}
                     >
                       {m.title}
                     </p>
-                    <p className="text-xs text-faint mt-1 leading-relaxed">{m.detail}</p>
+                    <p className="text-xs font-medium text-ink/55 mt-1 leading-relaxed">
+                      {m.detail}
+                    </p>
                   </div>
                 </li>
               );
@@ -101,14 +113,14 @@ export default function HomeJourney() {
           </ol>
         </div>
 
-        {/* LL validity & 30-day rule card */}
-        <div className="dark-card mt-12 border-l-2 border-l-crimson flex flex-col sm:flex-row sm:items-center gap-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-crimson/15 border border-crimson/35 text-crimson">
-            <Clock className="h-5 w-5" strokeWidth={1.5} />
+        {/* LL validity & 30-day rule editorial callout */}
+        <div className="mt-12 rounded-3xl border border-primary/25 border-l-4 border-l-primary bg-blush/45 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-card border border-primary/25 text-primary">
+            <Clock className="h-5 w-5" strokeWidth={1.75} />
           </span>
-          <p className="text-sm text-subtle leading-relaxed">
-            Your learner&apos;s licence is valid for <span className="text-text font-semibold">6 months</span>, and the driving test can be taken at least{' '}
-            <span className="text-text font-semibold">30 days</span> after you get it. We track
+          <p className="text-sm font-medium text-ink/80 leading-relaxed">
+            Your learner&apos;s licence is valid for <span className="text-ink font-extrabold">6 months</span>, and the driving test can be taken at least{' '}
+            <span className="text-ink font-extrabold">30 days</span> after you get it. We track
             these dates and remind you before anything runs out.
           </p>
         </div>

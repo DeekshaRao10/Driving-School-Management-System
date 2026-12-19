@@ -55,7 +55,7 @@ export default function Home() {
   };
 
   return (
-    <div className="bg-void text-subtle font-sans antialiased min-h-screen selection:bg-crimson/35 selection:text-white">
+    <div className="bg-paper text-ink font-sans antialiased min-h-screen">
       <PublicNavbar onOpenEnquiry={() => openModalForCourse('')} />
 
       <main id="main-content">
@@ -105,7 +105,6 @@ export default function Home() {
       <PublicFooter onOpenEnquiry={() => openModalForCourse('')} />
 
       <Modal
-        variant="dark"
         size="lg"
         open={enquiryModal.open}
         onClose={() => setEnquiryModal({ open: false, courseId: '' })}

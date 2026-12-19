@@ -6,6 +6,7 @@ import { Check, CheckCircle2, Info, ArrowUp } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { publicApi, getApiErrorMessage } from '../../services/api';
 import { publicEnquirySchema } from '../../services/validators';
+import spotEnquiry from '../../assets/spot-enquiry.svg';
 
 export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = false, onDone }) {
   const [submitting, setSubmitting] = useState(false);
@@ -52,7 +53,6 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
   const notesVal = useWatch({ control, name: 'notes' }) || '';
 
   const onSubmit = async (vals) => {
-    // Silent bot trap
     if (vals.company_website?.trim()) {
       setResultState({ type: 'success', name: vals.name, phone: vals.phone });
       return;
@@ -88,30 +88,31 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
   if (resultState?.type === 'success') {
     return (
       <div className="py-6 text-center space-y-5">
-        <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-success/15 border border-success/30 text-success">
-          <CheckCircle2 className="h-7 w-7" strokeWidth={1.5} />
+        <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-accent/15 border border-accent/30 text-accent">
+          <CheckCircle2 className="h-7 w-7" strokeWidth={1.75} />
         </span>
         <div className="space-y-2">
-          <h3 className="font-[family-name:var(--font-display-home)] text-2xl font-extrabold italic text-text">
+          <h3 className="font-display text-2xl font-extrabold text-ink">
             Thanks, {resultState.name}!
           </h3>
-          <p className="text-sm text-subtle max-w-sm mx-auto">
-            Our team will call you on <span className="text-text font-semibold">{resultState.phone}</span> soon.
+          <p className="text-sm font-medium text-ink/65 max-w-sm mx-auto">
+            Our team will call you on{' '}
+            <span className="font-mono font-bold text-ink">{resultState.phone}</span> soon.
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <Link to="/signup" className="btn-red py-2.5 px-5 text-xs">
+          <Link to="/signup" className="ed-btn-primary py-2.5 px-5 text-xs">
             Create an account
           </Link>
           {inModal ? (
-            <button type="button" onClick={onDone} className="btn-ghost py-2.5 px-5 text-xs">
+            <button type="button" onClick={onDone} className="ed-btn-secondary py-2.5 px-5 text-xs">
               Close
             </button>
           ) : (
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="btn-ghost py-2.5 px-5 text-xs"
+              className="ed-btn-secondary py-2.5 px-5 text-xs"
             >
               Back to top <ArrowUp className="h-3.5 w-3.5" />
             </button>
@@ -124,25 +125,26 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
   if (resultState?.type === 'duplicate') {
     return (
       <div className="py-6 text-center space-y-5">
-        <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-white/5 border border-white/15 text-text">
-          <Info className="h-7 w-7 text-crimson" strokeWidth={1.5} />
+        <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-blush border border-primary/30 text-primary">
+          <Info className="h-7 w-7" strokeWidth={1.75} />
         </span>
         <div className="space-y-2">
-          <h3 className="font-[family-name:var(--font-display-home)] text-2xl font-extrabold italic text-text">
+          <h3 className="font-display text-2xl font-extrabold text-ink">
             We already have your enquiry.
           </h3>
-          <p className="text-sm text-subtle max-w-sm mx-auto">
-            We&apos;ll call you soon on <span className="text-text font-semibold">{resultState.phone}</span>.
+          <p className="text-sm font-medium text-ink/65 max-w-sm mx-auto">
+            We&apos;ll call you soon on{' '}
+            <span className="font-mono font-bold text-ink">{resultState.phone}</span>.
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <Link to="/signup" className="btn-red py-2.5 px-5 text-xs">
+          <Link to="/signup" className="ed-btn-primary py-2.5 px-5 text-xs">
             Create an account
           </Link>
           <button
             type="button"
             onClick={() => setResultState(null)}
-            className="btn-ghost py-2.5 px-5 text-xs"
+            className="ed-btn-secondary py-2.5 px-5 text-xs"
           >
             Edit details
           </button>
@@ -165,21 +167,27 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label htmlFor={`enq-name-${inModal ? 'm' : 'p'}`} className="block text-xs font-medium text-subtle mb-1.5">
+          <label
+            htmlFor={`enq-name-${inModal ? 'm' : 'p'}`}
+            className="block text-xs font-bold text-ink/80 mb-1.5"
+          >
             Full name *
           </label>
           <input
             id={`enq-name-${inModal ? 'm' : 'p'}`}
             type="text"
             placeholder="Aarav Kulkarni"
-            className="dark-input"
+            className="nb-input"
             {...register('name')}
           />
-          {errors.name && <p className="mt-1.5 text-xs text-error">{errors.name.message}</p>}
+          {errors.name && <p className="mt-1.5 text-xs font-semibold text-danger">{errors.name.message}</p>}
         </div>
 
         <div>
-          <label htmlFor={`enq-phone-${inModal ? 'm' : 'p'}`} className="block text-xs font-medium text-subtle mb-1.5">
+          <label
+            htmlFor={`enq-phone-${inModal ? 'm' : 'p'}`}
+            className="block text-xs font-bold text-ink/80 mb-1.5"
+          >
             Phone *
           </label>
           <input
@@ -187,31 +195,38 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
             type="tel"
             inputMode="numeric"
             placeholder="9823012345"
-            className="dark-input"
+            className="nb-input font-mono"
             {...register('phone')}
           />
-          {errors.phone && <p className="mt-1.5 text-xs text-error">{errors.phone.message}</p>}
+          {errors.phone && (
+            <p className="mt-1.5 text-xs font-semibold text-danger">{errors.phone.message}</p>
+          )}
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label htmlFor={`enq-email-${inModal ? 'm' : 'p'}`} className="block text-xs font-medium text-subtle mb-1.5">
+          <label
+            htmlFor={`enq-email-${inModal ? 'm' : 'p'}`}
+            className="block text-xs font-bold text-ink/80 mb-1.5"
+          >
             Email (optional)
           </label>
           <input
             id={`enq-email-${inModal ? 'm' : 'p'}`}
             type="email"
             placeholder="you@example.com"
-            className="dark-input"
+            className="nb-input"
             {...register('email')}
           />
-          {errors.email && <p className="mt-1.5 text-xs text-error">{errors.email.message}</p>}
+          {errors.email && (
+            <p className="mt-1.5 text-xs font-semibold text-danger">{errors.email.message}</p>
+          )}
         </div>
 
         <div>
-          <span className="block text-xs font-medium text-subtle mb-1.5">I want to learn *</span>
-          <div className="grid grid-cols-2 gap-2 rounded-2xl bg-graphite border border-[var(--color-line)] p-1">
+          <span className="block text-xs font-bold text-ink/80 mb-1.5">I want to learn *</span>
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-paper border border-ink/15 p-1">
             {[
               { key: 'scooter', label: 'Scooter' },
               { key: 'car', label: 'Car' },
@@ -220,10 +235,10 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
                 key={opt.key}
                 type="button"
                 onClick={() => setValue('vehicle_interest', opt.key, { shouldValidate: true })}
-                className={`py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                className={`py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                   vehicleInterest === opt.key
-                    ? 'bg-crimson text-white shadow-[0_0_18px_rgba(229,50,45,0.45)]'
-                    : 'text-subtle hover:text-text'
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'text-ink/65 hover:text-ink'
                 }`}
               >
                 {opt.label}
@@ -231,19 +246,24 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
             ))}
           </div>
           {errors.vehicle_interest && (
-            <p className="mt-1.5 text-xs text-error">{errors.vehicle_interest.message}</p>
+            <p className="mt-1.5 text-xs font-semibold text-danger">
+              {errors.vehicle_interest.message}
+            </p>
           )}
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label htmlFor={`enq-course-${inModal ? 'm' : 'p'}`} className="block text-xs font-medium text-subtle mb-1.5">
+          <label
+            htmlFor={`enq-course-${inModal ? 'm' : 'p'}`}
+            className="block text-xs font-bold text-ink/80 mb-1.5"
+          >
             Course
           </label>
           <select
             id={`enq-course-${inModal ? 'm' : 'p'}`}
-            className="dark-input"
+            className="nb-input"
             {...register('course_id')}
           >
             <option value="">Not sure yet</option>
@@ -256,10 +276,10 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
         </div>
 
         <div>
-          <span className="block text-xs font-medium text-subtle mb-1.5">
+          <span className="block text-xs font-bold text-ink/80 mb-1.5">
             Have a learner&apos;s licence? *
           </span>
-          <div className="grid grid-cols-2 gap-2 rounded-2xl bg-graphite border border-[var(--color-line)] p-1">
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-paper border border-ink/15 p-1">
             {[
               { val: true, label: 'Yes' },
               { val: false, label: 'No' },
@@ -268,10 +288,10 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
                 key={String(opt.val)}
                 type="button"
                 onClick={() => setValue('has_learner_licence', opt.val, { shouldValidate: true })}
-                className={`py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                className={`py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                   hasLl === opt.val
-                    ? 'bg-crimson text-white shadow-[0_0_18px_rgba(229,50,45,0.45)]'
-                    : 'text-subtle hover:text-text'
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'text-ink/65 hover:text-ink'
                 }`}
               >
                 {opt.label}
@@ -283,8 +303,8 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <span className="block text-xs font-medium text-subtle mb-1.5">Preferred time</span>
-          <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-graphite border border-[var(--color-line)] p-1">
+          <span className="block text-xs font-bold text-ink/80 mb-1.5">Preferred time</span>
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-paper border border-ink/15 p-1">
             {[
               { key: 'morning', label: 'Morning' },
               { key: 'afternoon', label: 'Afternoon' },
@@ -294,10 +314,10 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
                 key={t.key}
                 type="button"
                 onClick={() => setValue('preferred_time', t.key)}
-                className={`py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
+                className={`py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                   preferredTime === t.key
-                    ? 'bg-white/15 text-text font-semibold'
-                    : 'text-subtle hover:text-text'
+                    ? 'bg-card border border-ink/15 text-ink shadow-xs'
+                    : 'text-ink/60 hover:text-ink'
                 }`}
               >
                 {t.label}
@@ -307,14 +327,17 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
         </div>
 
         <div>
-          <label htmlFor={`enq-pickup-${inModal ? 'm' : 'p'}`} className="block text-xs font-medium text-subtle mb-1.5">
+          <label
+            htmlFor={`enq-pickup-${inModal ? 'm' : 'p'}`}
+            className="block text-xs font-bold text-ink/80 mb-1.5"
+          >
             Pick-up area in Pune (optional)
           </label>
           <input
             id={`enq-pickup-${inModal ? 'm' : 'p'}`}
             type="text"
             placeholder="Kothrud, Baner, Aundh..."
-            className="dark-input"
+            className="nb-input"
             {...register('pickup_location')}
           />
         </div>
@@ -322,31 +345,38 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
 
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <label htmlFor={`enq-notes-${inModal ? 'm' : 'p'}`} className="text-xs font-medium text-subtle">
+          <label
+            htmlFor={`enq-notes-${inModal ? 'm' : 'p'}`}
+            className="text-xs font-bold text-ink/80"
+          >
             Message (optional)
           </label>
-          <span className="text-[11px] text-faint">{notesVal.length}/300</span>
+          <span className="font-mono text-[11px] font-bold text-ink/45">
+            {notesVal.length}/300
+          </span>
         </div>
         <textarea
           id={`enq-notes-${inModal ? 'm' : 'p'}`}
           rows={2}
           maxLength={300}
           placeholder="Tell us if you're nervous about traffic, slopes, or need a specific slot..."
-          className="dark-input resize-none"
+          className="nb-input resize-none"
           {...register('notes')}
         />
-        {errors.notes && <p className="mt-1.5 text-xs text-error">{errors.notes.message}</p>}
+        {errors.notes && (
+          <p className="mt-1.5 text-xs font-semibold text-danger">{errors.notes.message}</p>
+        )}
       </div>
 
       <div className="space-y-2.5 pt-1">
         <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
           <input
             type="checkbox"
-            className="h-4 w-4 rounded accent-[#E5322D] cursor-pointer"
+            className="h-4 w-4 rounded accent-[#A52A2A] cursor-pointer"
             checked={Boolean(wantsTrial)}
             onChange={(e) => setValue('wants_trial', e.target.checked)}
           />
-          <span className="text-xs font-medium text-text">
+          <span className="text-xs font-bold text-ink">
             I&apos;d like a trial lesson before enrolling
           </span>
         </label>
@@ -355,18 +385,20 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
           <label className="inline-flex items-start gap-2.5 cursor-pointer select-none">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 rounded accent-[#E5322D] cursor-pointer"
+              className="mt-0.5 h-4 w-4 rounded accent-[#A52A2A] cursor-pointer"
               {...register('consent')}
             />
-            <span className="text-xs text-subtle">
+            <span className="text-xs font-medium text-ink/70">
               I agree to be contacted by FirstGear about my enquiry. *
             </span>
           </label>
-          {errors.consent && <p className="mt-1 text-xs text-error">{errors.consent.message}</p>}
+          {errors.consent && (
+            <p className="mt-1 text-xs font-semibold text-danger">{errors.consent.message}</p>
+          )}
         </div>
       </div>
 
-      <button type="submit" disabled={submitting} className="btn-red w-full justify-center mt-2">
+      <button type="submit" disabled={submitting} className="ed-btn-primary w-full justify-center mt-2">
         {submitting ? 'Sending enquiry...' : 'Send enquiry'}
       </button>
     </form>
@@ -377,40 +409,43 @@ export default function PublicEnquiryForm({ courses = [] }) {
   return (
     <section
       id="enquire"
-      className="relative py-24 md:py-32 scroll-mt-24 border-t border-[var(--color-line)] overflow-hidden"
+      className="py-20 md:py-28 scroll-mt-24 bg-card/65 border-t border-ink/10"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 glow-soft" />
-      <div className="relative max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         <div className="lg:col-span-5 space-y-6">
+          <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-ink/15 bg-card p-2 shadow-xs fg-float">
+            <img src={spotEnquiry} alt="" className="h-full w-full object-contain" />
+          </div>
+
           <div>
-            <p className="label">ENQUIRE</p>
-            <h2 className="headline text-4xl sm:text-5xl mt-3">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">ENQUIRE</p>
+            <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-ink mt-2">
               Not sure which course? Ask us.
             </h2>
           </div>
 
-          <p className="text-sm sm:text-base text-subtle leading-relaxed">
+          <p className="text-sm sm:text-base font-medium text-ink/65 leading-relaxed">
             Send a quick enquiry without creating an account. Our Pune office helps you pick the
             right schedule, vehicle type, and RTO timeline.
           </p>
 
-          <ul className="space-y-3 pt-2 text-sm text-text">
+          <ul className="space-y-3 pt-1 text-sm font-semibold text-ink/80">
             {[
               "We'll call you back",
               'Free advice on the right course',
               'Trial lesson for nervous beginners',
             ].map((item) => (
               <li key={item} className="flex items-center gap-3">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-crimson/15 border border-crimson/40 text-crimson">
-                  <Check className="h-3.5 w-3.5" strokeWidth={2} />
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blush border border-primary/30 text-primary">
+                  <Check className="h-3.5 w-3.5" strokeWidth={2.2} />
                 </span>
-                <span className="text-subtle">{item}</span>
+                <span>{item}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="lg:col-span-7 dark-card p-6 sm:p-8">
+        <div className="lg:col-span-7 rounded-3xl border border-ink/15 bg-card p-6 sm:p-8 shadow-[0_16px_44px_-14px_rgba(28,25,23,0.12)]">
           <EnquiryFormBody courses={courses} />
         </div>
       </div>

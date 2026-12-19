@@ -44,45 +44,47 @@ export default function HomeFAQ() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section id="faq" className="py-24 md:py-32 scroll-mt-24 border-t border-[var(--color-line)]">
+    <section id="faq" className="py-20 md:py-28 scroll-mt-24 bg-paper border-t border-ink/10">
       <div className="max-w-4xl mx-auto px-6">
         <div>
-          <p className="label">FAQ</p>
-          <h2 className="headline text-4xl sm:text-5xl mt-3">Questions, answered.</h2>
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">FAQ</p>
+          <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-ink mt-2">
+            Questions, answered.
+          </h2>
         </div>
 
-        <div className="mt-12 divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
+        <div className="mt-10 divide-y divide-ink/12 border-y border-ink/12 bg-card rounded-3xl px-5 sm:px-8 shadow-[0_6px_24px_-8px_rgba(28,25,23,0.06)]">
           {FAQS.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
               <div
                 key={item.q}
                 className={`transition-colors ${
-                  isOpen ? 'border-l-2 border-l-crimson pl-4 sm:pl-5' : 'pl-0'
+                  isOpen ? 'border-l-4 border-l-primary pl-4 sm:pl-5' : 'pl-0'
                 }`}
               >
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenIndex(isOpen ? -1 : idx)}
-                  className="w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-crimson focus-visible:outline-offset-2"
+                  className="w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
                   <span
-                    className={`text-base sm:text-lg font-semibold transition-colors ${
-                      isOpen ? 'text-text' : 'text-subtle hover:text-text'
+                    className={`text-base sm:text-lg font-extrabold transition-colors ${
+                      isOpen ? 'text-primary' : 'text-ink hover:text-primary'
                     }`}
                   >
                     {item.q}
                   </span>
                   <Plus
                     className={`h-5 w-5 shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-45 text-crimson' : 'text-faint'
+                      isOpen ? 'rotate-45 text-primary' : 'text-ink/45'
                     }`}
-                    strokeWidth={1.5}
+                    strokeWidth={2}
                   />
                 </button>
                 {isOpen && (
-                  <p className="pb-5 text-sm sm:text-base text-subtle leading-relaxed max-w-2xl">
+                  <p className="pb-5 text-sm sm:text-base font-medium text-ink/70 leading-relaxed max-w-2xl">
                     {item.a}
                   </p>
                 )}

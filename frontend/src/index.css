@@ -78,6 +78,21 @@
   }
 }
 
+@keyframes fg-dash-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes fg-gentle-sway {
+  0%, 100% {
+    transform: rotate(-1deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(1deg) translateY(-4px);
+  }
+}
+
 @layer base {
   body {
     background-color: var(--color-paper);
@@ -173,10 +188,23 @@
     opacity: 1;
     transform: translateY(0);
   }
+  .fg-dash-flow {
+    stroke-dasharray: 8 6;
+    animation: fg-dash-flow 1.8s linear infinite;
+  }
+  .fg-sway {
+    animation: fg-gentle-sway 6s ease-in-out infinite;
+  }
+  .ed-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white border border-primary shadow-[0_10px_24px_-8px_rgba(165,42,42,0.45)] transition-all duration-200 cursor-pointer hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2;
+  }
+  .ed-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-card px-6 py-3 text-sm font-bold text-ink border border-ink/20 shadow-xs transition-all duration-200 cursor-pointer hover:-translate-y-0.5 hover:border-primary/45 hover:bg-blush/35 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fg-page, .fg-float, .fg-pop, .glow-pulse {
+  .fg-page, .fg-float, .fg-pop, .glow-pulse, .fg-dash-flow, .fg-sway {
     animation: none !important;
   }
   .home-tilt-card {
