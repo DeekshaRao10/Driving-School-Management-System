@@ -42,9 +42,9 @@ export default function HomeHero() {
           </div>
 
           <h1 className="font-display font-extrabold text-5xl sm:text-6xl xl:text-[4.25rem] leading-[0.98] text-ink">
-            Learn to drive.
+            Every great adventure
             <span className="block mt-2 text-primary relative w-fit">
-              Skip the whiteboard.
+              starts with a first drive
               <svg
                 aria-hidden="true"
                 viewBox="0 0 320 14"
