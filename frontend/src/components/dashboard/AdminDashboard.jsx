@@ -9,6 +9,10 @@ import useAuth from '../../hooks/useAuth';
 import useFetch from '../../hooks/useFetch';
 import useLookups from '../../hooks/useLookups';
 import heroAdmin from '../../assets/hero-admin.svg';
+import spotEnquiry from '../../assets/spot-enquiry.svg';
+import spotCalendar from '../../assets/spot-calendar.svg';
+import spotRupee from '../../assets/spot-rupee.svg';
+import spotCar from '../../assets/spot-car.svg';
 import StatCard from './StatCard';
 import AlertList from './AlertList';
 import Card from '../common/Card';
@@ -193,6 +197,7 @@ export default function AdminDashboard() {
           value={kpi?.active_learners ?? 0}
           hint={`${kpi?.open_enquiries ?? 0} open enquiries`}
           icon={Users}
+          art={spotEnquiry}
           onClick={() => navigate('/learners')}
         />
         <StatCard
@@ -200,6 +205,7 @@ export default function AdminDashboard() {
           value={kpi?.lessons_today ?? 0}
           hint="06:00 AM – 08:00 PM IST"
           icon={CalendarClock}
+          art={spotCalendar}
           onClick={() => navigate('/lessons')}
         />
         <StatCard
@@ -207,6 +213,7 @@ export default function AdminDashboard() {
           value={formatINR(kpi?.income_month ?? 0)}
           hint={`Today: ${formatINR(kpi?.income_today ?? 0)} · Dues: ${formatINR(kpi?.dues_outstanding ?? 0)}`}
           icon={IndianRupee}
+          art={spotRupee}
           color="bg-ink text-white"
           onClick={() => navigate('/payments')}
         />
@@ -215,6 +222,7 @@ export default function AdminDashboard() {
           value={`${Math.max(0, 18 - (kpi?.vehicles_off_road ?? 0))} / 18`}
           hint={kpi?.vehicles_off_road ? `${kpi.vehicles_off_road} off-road (tap to inspect)` : 'All vehicles available'}
           icon={Car}
+          art={spotCar}
           color={kpi?.vehicles_off_road > 0 ? 'bg-blush' : 'bg-card'}
           onClick={() => navigate('/vehicles')}
         />

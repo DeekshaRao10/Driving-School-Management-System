@@ -33,6 +33,7 @@ import { ROLES, ENQUIRY_STATUSES, LICENCE_STAGES } from '../services/constants';
 import { formatDate, formatTime, formatINR, todayISO } from '../services/format';
 import { getLessonCountdown, getLlStatus, isTestReady } from '../services/rules';
 import heroLearners from '../assets/hero-learners.svg';
+import spotLicence from '../assets/spot-licence.svg';
 import PageHeader from '../components/common/PageHeader';
 import Tabs from '../components/common/Tabs';
 import SearchBar from '../components/common/SearchBar';
@@ -314,15 +315,20 @@ export default function Learners() {
 
     return (
       <div className="space-y-6">
-        <div className={`nb-card ${ready ? 'bg-accent' : 'bg-primary/40'} flex flex-wrap items-center justify-between gap-4`}>
-          <div>
-            <p className="text-xs font-extrabold uppercase">RTO Test Readiness Rule</p>
-            <h3 className="font-display text-xl font-extrabold mt-0.5">
-              {ready ? 'READY FOR RTO TEST!' : 'Keep Practicing — Need 3 Recent Tests ≥ 80%'}
-            </h3>
-            <p className="text-xs font-bold text-ink/75 mt-1">
-              {attempts.length} attempt(s) completed so far.
-            </p>
+        <div className={`nb-card ${ready ? 'bg-blush/50' : 'bg-white'} flex flex-wrap items-center justify-between gap-4`}>
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-ink/10 bg-paper p-1.5">
+              <img src={spotLicence} alt="" className="h-full w-full object-contain" />
+            </div>
+            <div>
+              <p className="text-xs font-extrabold uppercase text-primary">RTO Test Readiness Rule</p>
+              <h3 className="font-display text-xl font-extrabold mt-0.5">
+                {ready ? 'READY FOR RTO TEST!' : 'Keep Practicing — Need 3 Recent Tests ≥ 80%'}
+              </h3>
+              <p className="text-xs font-semibold text-ink/65 mt-1">
+                {attempts.length} attempt(s) completed so far.
+              </p>
+            </div>
           </div>
           <Badge color={ready ? 'accent' : 'warn'}>{ready ? 'READY' : 'IN PROGRESS'}</Badge>
         </div>
@@ -440,15 +446,20 @@ export default function Learners() {
         </div>
 
         <div className="nb-card bg-white flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-2xl font-extrabold">{learner.name}</h1>
-              <Badge status={learner.status} />
-              <Badge status={learner.licence?.stage || 'enrolled'} />
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-ink/12 bg-paper p-1.5">
+              <img src={spotLicence} alt="" className="h-full w-full object-contain" />
             </div>
-            <p className="font-mono text-xs font-bold text-ink/75 mt-1">
-              {learner.phone} · {learner.email} · {course?.name || 'Course'}
-            </p>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-display text-2xl font-extrabold">{learner.name}</h1>
+                <Badge status={learner.status} />
+                <Badge status={learner.licence?.stage || 'enrolled'} />
+              </div>
+              <p className="font-mono text-xs font-bold text-ink/70 mt-1">
+                {learner.phone} · {learner.email} · {course?.name || 'Course'}
+              </p>
+            </div>
           </div>
           <div className="w-full sm:w-64">
             <ProgressBar value={countdown.used} max={countdown.total || 1} label="Lessons Used" />

@@ -1,5 +1,6 @@
 import { AlertTriangle, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import spotCar from '../../assets/spot-car.svg';
 import Card from '../common/Card';
 import Badge from '../common/Badge';
 import Button from '../common/Button';
@@ -14,7 +15,10 @@ export default function AlertList({ alerts = [], title = 'Today Needs Attention'
       accent
     >
       {alerts.length === 0 ? (
-        <p className="text-sm font-semibold text-ink/55 py-4">No urgent issues right now.</p>
+        <div className="flex flex-col items-center py-6 text-center">
+          <img src={spotCar} alt="All clear" className="h-16 w-16 object-contain mb-2 fg-float" />
+          <p className="text-sm font-semibold text-ink/60">All clear on the road today — no urgent issues.</p>
+        </div>
       ) : (
         <div className="space-y-3">
           {alerts.map((al) => (

@@ -14,6 +14,9 @@ import {
 import { formatDate, formatTime, formatINR } from '../../services/format';
 import { getLessonCountdown, isLateCancel, isTestReady } from '../../services/rules';
 import heroStudent from '../../assets/hero-student.svg';
+import spotCalendar from '../../assets/spot-calendar.svg';
+import spotLicence from '../../assets/spot-licence.svg';
+import spotRupee from '../../assets/spot-rupee.svg';
 import Card from '../common/Card';
 import Button from '../common/Button';
 import Badge from '../common/Badge';
@@ -129,6 +132,7 @@ export default function StudentDashboard() {
           value={nextLesson ? formatTime(nextLesson.start_time) : 'None'}
           hint={nextLesson ? formatDate(nextLesson.lesson_date) : 'Book a slot anytime'}
           icon={CalendarClock}
+          art={spotCalendar}
           color="bg-ink text-white"
         />
         <StatCard
@@ -136,6 +140,7 @@ export default function StudentDashboard() {
           value={ready ? 'READY' : `${attempts.length} taken`}
           hint={ready ? 'Last 3 tests ≥ 80%' : 'Need 3 tests ≥ 80%'}
           icon={ClipboardCheck}
+          art={spotLicence}
           onClick={() => navigate('/learners/me?tab=tests')}
         />
         <StatCard
@@ -143,6 +148,7 @@ export default function StudentDashboard() {
           value={formatINR(balanceDue)}
           hint={balanceDue > 0 ? 'Due before RTO test' : 'All bills paid'}
           icon={IndianRupee}
+          art={spotRupee}
           color={balanceDue > 0 ? 'bg-blush/60' : 'bg-card'}
           onClick={() => navigate('/payments')}
         />

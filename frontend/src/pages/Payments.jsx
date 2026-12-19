@@ -10,6 +10,7 @@ import { can } from '../services/roles';
 import { ROLES, PAYMENT_METHODS, PAYMENT_TYPES } from '../services/constants';
 import { formatINR, formatDate, titleCase } from '../services/format';
 import heroPayments from '../assets/hero-payments.svg';
+import spotRupee from '../assets/spot-rupee.svg';
 import PageHeader from '../components/common/PageHeader';
 import Tabs from '../components/common/Tabs';
 import Table from '../components/common/Table';
@@ -104,13 +105,18 @@ export default function Payments() {
 
       {isStudent && invoices.length > 0 && (
         <div className="nb-card bg-white flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-extrabold uppercase">Payment Plan (50% Joining / 50% Before RTO Test)</p>
-            <p className="text-sm font-bold mt-1">
-              Total: <span className="font-mono">{formatINR(totalBilled)}</span> · Paid:{' '}
-              <span className="font-mono">{formatINR(totalPaid)}</span> · Due:{' '}
-              <span className="font-mono text-danger">{formatINR(totalBalance)}</span>
-            </p>
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-ink/10 bg-paper p-1.5">
+              <img src={spotRupee} alt="" className="h-full w-full object-contain" />
+            </div>
+            <div>
+              <p className="text-xs font-extrabold uppercase">Payment Plan (50% Joining / 50% Before RTO Test)</p>
+              <p className="text-sm font-bold mt-1">
+                Total: <span className="font-mono">{formatINR(totalBilled)}</span> · Paid:{' '}
+                <span className="font-mono">{formatINR(totalPaid)}</span> · Due:{' '}
+                <span className="font-mono text-danger">{formatINR(totalBalance)}</span>
+              </p>
+            </div>
           </div>
           <div className="flex gap-2">
             <Badge color={totalPaid >= totalBilled / 2 ? 'accent' : 'warn'}>

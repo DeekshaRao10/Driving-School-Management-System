@@ -1,4 +1,4 @@
-export default function StatCard({ label, value, hint, icon: Icon, color = 'bg-card', onClick }) {
+export default function StatCard({ label, value, hint, icon: Icon, art, color = 'bg-card', onClick }) {
   const isDark = color.includes('text-white');
 
   return (
@@ -12,17 +12,27 @@ export default function StatCard({ label, value, hint, icon: Icon, color = 'bg-c
         <p className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? 'text-white/75' : 'text-ink/55'}`}>
           {label}
         </p>
-        {Icon && (
+        {art ? (
           <div
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-              isDark ? 'bg-white/15 text-white' : 'bg-blush text-primary'
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border p-1 ${
+              isDark ? 'bg-paper border-white/20' : 'bg-paper border-ink/10'
             }`}
           >
-            <Icon className="h-4 w-4" />
+            <img src={art} alt="" className="h-full w-full object-contain" />
           </div>
+        ) : (
+          Icon && (
+            <div
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                isDark ? 'bg-white/15 text-white' : 'bg-blush text-primary'
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+            </div>
+          )
         )}
       </div>
-      <p className={`mt-3 font-mono text-2xl sm:text-3xl font-extrabold leading-none ${isDark ? 'text-white' : 'text-ink'}`}>
+      <p className={`mt-2.5 font-mono text-2xl sm:text-3xl font-extrabold leading-none ${isDark ? 'text-white' : 'text-ink'}`}>
         {value}
       </p>
       {hint && <p className={`mt-2 text-xs font-medium ${isDark ? 'text-white/70' : 'text-ink/55'}`}>{hint}</p>}

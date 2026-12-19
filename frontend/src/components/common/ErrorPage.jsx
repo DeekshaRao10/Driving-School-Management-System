@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import { ShieldAlert, Compass } from 'lucide-react';
+import spotEmpty from '../../assets/spot-empty.svg';
+import heroStudent from '../../assets/hero-student.svg';
 import Button from './Button';
 
 export default function ErrorPage({ code = 404, title, message }) {
@@ -7,16 +8,14 @@ export default function ErrorPage({ code = 404, title, message }) {
   const is403 = code === 403;
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center p-6">
+    <div className="min-h-[70vh] flex items-center justify-center p-6 fg-page">
       <div className="nb-card max-w-md w-full text-center space-y-4 p-8">
-        <div
-          className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl ${
-            is403 ? 'bg-danger/10 text-danger' : 'bg-primary/10 text-primary'
-          }`}
-        >
-          {is403 ? <ShieldAlert className="h-8 w-8" /> : <Compass className="h-8 w-8" />}
-        </div>
-        <p className="font-mono text-4xl font-extrabold text-ink">{code}</p>
+        <img
+          src={is403 ? spotEmpty : heroStudent}
+          alt={is403 ? 'Access restricted' : 'Road not found'}
+          className="mx-auto h-28 w-36 object-contain fg-float"
+        />
+        <p className="font-mono text-4xl font-extrabold text-primary">{code}</p>
         <h1 className="font-display text-2xl font-extrabold">
           {title || (is403 ? 'Access Denied' : 'Page Not Found')}
         </h1>

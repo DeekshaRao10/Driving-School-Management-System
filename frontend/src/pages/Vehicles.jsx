@@ -13,6 +13,8 @@ import { VEHICLE_DOC_TYPES } from '../services/constants';
 import { formatDate, formatINR, toPaise, todayISO } from '../services/format';
 import { getExpiryAlertLevel } from '../services/rules';
 import heroVehicles from '../assets/hero-vehicles.svg';
+import spotCar from '../assets/spot-car.svg';
+import spotScooter from '../assets/spot-scooter.svg';
 import PageHeader from '../components/common/PageHeader';
 import Tabs from '../components/common/Tabs';
 import Card from '../components/common/Card';
@@ -186,12 +188,21 @@ export default function Vehicles() {
         </div>
 
         <div className="nb-card flex flex-wrap items-center justify-between gap-4 bg-white">
-          <div className="space-y-1">
-            <NumberPlate number={v.vehicle_number} />
-            <h1 className="font-display text-2xl font-extrabold mt-2">{v.model}</h1>
-            <p className="text-xs font-bold uppercase text-ink/75">
-              {v.vehicle_type} · {v.fuel_type} · {Number(v.odometer_km || 0).toLocaleString('en-IN')} km
-            </p>
+          <div className="flex items-center gap-4">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-ink/12 bg-paper p-2">
+              <img
+                src={v.vehicle_type === 'scooter' ? spotScooter : spotCar}
+                alt={v.vehicle_type}
+                className="h-full w-full object-contain"
+              />
+            </div>
+            <div className="space-y-1">
+              <NumberPlate number={v.vehicle_number} />
+              <h1 className="font-display text-2xl font-extrabold mt-2">{v.model}</h1>
+              <p className="text-xs font-bold uppercase text-ink/75">
+                {v.vehicle_type} · {v.fuel_type} · {Number(v.odometer_km || 0).toLocaleString('en-IN')} km
+              </p>
+            </div>
           </div>
           <Badge status={v.status} />
         </div>
@@ -378,10 +389,19 @@ export default function Vehicles() {
                   <div
                     key={v.id}
                     onClick={() => navigate(`/vehicles/${v.id}`)}
-                    className="nb-card cursor-pointer hover:bg-primary/10 transition-colors space-y-3"
+                    className="nb-card cursor-pointer hover:border-primary/40 hover:-translate-y-0.5 transition-all space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <NumberPlate number={v.vehicle_number} />
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-ink/10 bg-paper p-1">
+                          <img
+                            src={v.vehicle_type === 'scooter' ? spotScooter : spotCar}
+                            alt={v.vehicle_type}
+                            className="h-full w-full object-contain"
+                          />
+                        </div>
+                        <NumberPlate number={v.vehicle_number} />
+                      </div>
                       <Badge status={v.status} />
                     </div>
                     <div>

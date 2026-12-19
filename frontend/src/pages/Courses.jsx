@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Car, Bike, Check, Edit3, ArrowRight } from 'lucide-react';
+import { Check, Edit3, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 import useFetch from '../hooks/useFetch';
@@ -10,6 +10,9 @@ import { ROLES } from '../services/constants';
 import { formatINR, toPaise, toRupees } from '../services/format';
 import heroStudent from '../assets/hero-student.svg';
 import heroInstructor from '../assets/hero-instructor.svg';
+import spotCar from '../assets/spot-car.svg';
+import spotScooter from '../assets/spot-scooter.svg';
+import spotLicence from '../assets/spot-licence.svg';
 import PageHeader from '../components/common/PageHeader';
 import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
@@ -83,7 +86,12 @@ export default function Courses() {
           ];
           const bg = headerAccents[idx % headerAccents.length];
           const isDarkHeader = bg.includes('text-white');
-          const Icon = course.vehicle_type === 'scooter' ? Bike : Car;
+          const courseSpot =
+            course.vehicle_type === 'scooter'
+              ? spotScooter
+              : course.name.toLowerCase().includes('licence')
+              ? spotLicence
+              : spotCar;
           const isEnrolled = isStudent && Number(enrolledCourseId) === Number(course.id);
           const isSuggestedNext =
             isStudent && !isEnrolled && (course.id === 4 || (enrolledCourseId === 1 && course.id === 3));
@@ -103,8 +111,8 @@ export default function Courses() {
                 <div className={`${bg} border-b border-ink/10 p-6 flex items-center justify-between gap-4`}>
                   <div>
                     <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink shadow-xs">
-                        <Icon className="h-5 w-5" />
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-paper border border-ink/12 p-1.5 shadow-xs">
+                        <img src={courseSpot} alt="" className="h-full w-full object-contain" />
                       </div>
                       <div>
                         <h3 className="font-display text-xl font-extrabold">{course.name}</h3>

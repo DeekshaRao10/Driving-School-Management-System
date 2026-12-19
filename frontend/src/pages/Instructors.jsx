@@ -11,6 +11,7 @@ import { can } from '../services/roles';
 import { ROLES } from '../services/constants';
 import { formatINR, formatDate, formatTime, todayISO, toPaise } from '../services/format';
 import heroInstructors from '../assets/hero-instructors.svg';
+import spotEnquiry from '../assets/spot-enquiry.svg';
 import PageHeader from '../components/common/PageHeader';
 import Tabs from '../components/common/Tabs';
 import Card from '../components/common/Card';
@@ -24,6 +25,7 @@ import Select from '../components/common/Select';
 import Textarea from '../components/common/Textarea';
 import ReassignLessons from '../components/common/ReassignLessons';
 import Skeleton from '../components/common/Skeleton';
+import EmptyState from '../components/common/EmptyState';
 
 export default function Instructors() {
   const { id } = useParams();
@@ -298,12 +300,17 @@ export default function Instructors() {
               <div
                 key={inst.id}
                 onClick={() => navigate(`/instructors/${inst.id}`)}
-                className="nb-card cursor-pointer hover:bg-primary/10 transition-colors space-y-3"
+                className="nb-card cursor-pointer hover:border-primary/40 hover:-translate-y-0.5 transition-all space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="font-display text-lg font-extrabold">{inst.name}</h3>
-                    <p className="font-mono text-xs text-ink/70">{inst.phone}</p>
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-ink/10 bg-paper p-1">
+                      <img src={spotEnquiry} alt="" className="h-full w-full object-contain" />
+                    </div>
+                    <div>
+                      <h3 className="font-display text-lg font-extrabold">{inst.name}</h3>
+                      <p className="font-mono text-xs text-ink/70">{inst.phone}</p>
+                    </div>
                   </div>
                   <Badge color={inst.on_leave_today ? 'warn' : inst.status === 'available' ? 'accent' : 'muted'}>
                     {inst.on_leave_today ? 'On Leave' : inst.status}
@@ -326,11 +333,10 @@ export default function Instructors() {
 
       {activeTab === 'approvals' && isAdmin && (
         pendingInstructors.length === 0 ? (
-          <Card>
-            <p className="text-sm font-bold text-ink/60 py-6 text-center">
-              No pending instructor applications right now.
-            </p>
-          </Card>
+          <EmptyState
+            title="No pending instructor applications"
+            description="All submitted instructor profiles have been reviewed."
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {pendingInstructors.map((inst) => (

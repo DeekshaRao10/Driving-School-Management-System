@@ -8,6 +8,9 @@ import useMutation from '../../hooks/useMutation';
 import { lessonsApi, payrollApi, progressApi, vehiclesApi, licencesApi } from '../../services/api';
 import { formatTime, formatINR, todayISO, formatDate } from '../../services/format';
 import heroInstructor from '../../assets/hero-instructor.svg';
+import spotCalendar from '../../assets/spot-calendar.svg';
+import spotCar from '../../assets/spot-car.svg';
+import spotRupee from '../../assets/spot-rupee.svg';
 import Card from '../common/Card';
 import Button from '../common/Button';
 import Badge from '../common/Badge';
@@ -104,18 +107,20 @@ export default function InstructorDashboard() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard label="Lessons Today" value={todayLessons.length} icon={Clock} color="bg-ink text-white" />
+        <StatCard label="Lessons Today" value={todayLessons.length} icon={Clock} art={spotCalendar} color="bg-ink text-white" />
         <StatCard
           label="Hours This Month"
           value={`${monthPay?.hours_taught ?? 0} hrs`}
           hint={`${monthPay?.lessons_count ?? 0} completed lessons`}
           icon={CheckCircle2}
+          art={spotCar}
         />
         <StatCard
           label="Estimated Pay"
           value={formatINR(monthPay?.amount ?? 0)}
           hint={monthPay?.status === 'paid' ? 'Paid' : 'Pending month-end'}
           icon={Wallet}
+          art={spotRupee}
           color="bg-blush/60"
         />
       </div>

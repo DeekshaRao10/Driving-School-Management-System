@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <g stroke="#1C1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="12" y="10" width="32" height="42" rx="4" fill="#FCFBF7"/>
+    <line x1="18" y1="20" x2="36" y2="20" stroke="#A52A2A" stroke-dasharray="3 2"/>
+    <line x1="18" y1="28" x2="34" y2="28"/>
+    <line x1="18" y1="36" x2="30" y2="36"/>
+    <circle cx="42" cy="41" r="12" fill="#FCFBF7"/>
+    <circle cx="42" cy="41" r="9" stroke="#A52A2A" stroke-dasharray="2.5 2"/>
+    <text x="42" y="45" text-anchor="middle" fill="#A52A2A" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" stroke="none">₹</text>
+  </g>
+</svg>
