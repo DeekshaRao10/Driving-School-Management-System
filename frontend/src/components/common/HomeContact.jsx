@@ -9,10 +9,29 @@ export default function HomeContact({ lessonHours }) {
   };
 
   return (
-    <section id="contact" className="py-20 md:py-28 scroll-mt-24 bg-paper border-t border-ink/10">
-      <div className="max-w-6xl mx-auto px-6 space-y-6">
+    <section
+      id="contact"
+      className="relative overflow-hidden py-20 md:py-28 scroll-mt-24 bg-paper border-t border-ink/10"
+    >
+      {/* Large editorial FIRSTGEAR watermark background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden fg-sway"
+      >
+        <p
+          className="font-display font-extrabold tracking-tighter text-[18vw] leading-none whitespace-nowrap"
+          style={{
+            WebkitTextStroke: '2px rgba(165, 42, 42, 0.34)',
+            color: 'rgba(165, 42, 42, 0.10)',
+          }}
+        >
+          FIRSTGEAR
+        </p>
+      </div>
+
+      <div className="relative z-10 max-w-6xl mx-auto px-6 space-y-6">
         {/* Framed Editorial Closing CTA Banner */}
-        <div className="rounded-3xl border border-ink/15 bg-blush/45 p-8 sm:p-12 shadow-[0_14px_40px_-14px_rgba(28,25,23,0.1)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="rounded-3xl border border-ink/15 bg-blush/55 backdrop-blur-xs p-8 sm:p-12 shadow-[0_14px_40px_-14px_rgba(28,25,23,0.1)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-4">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
               GET STARTED
@@ -45,7 +64,7 @@ export default function HomeContact({ lessonHours }) {
 
         {/* Office & Timings Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="rounded-3xl border border-ink/15 bg-card p-6 sm:p-7 shadow-[0_6px_24px_-8px_rgba(28,25,23,0.08)] flex flex-col justify-between gap-6">
+          <div className="rounded-3xl border border-ink/15 bg-card/90 backdrop-blur-xs p-6 sm:p-7 shadow-[0_6px_24px_-8px_rgba(28,25,23,0.08)] flex flex-col justify-between gap-6">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
                 CALL / VISIT
@@ -86,7 +105,7 @@ export default function HomeContact({ lessonHours }) {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-ink/15 bg-card p-6 sm:p-7 shadow-[0_6px_24px_-8px_rgba(28,25,23,0.08)] flex flex-col justify-between gap-6">
+          <div className="rounded-3xl border border-ink/15 bg-card/90 backdrop-blur-xs p-6 sm:p-7 shadow-[0_6px_24px_-8px_rgba(28,25,23,0.08)] flex flex-col justify-between gap-6">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
                 TIMINGS

@@ -6,7 +6,7 @@ export default function PublicFooter({ onOpenEnquiry }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-card border-t border-ink/12 pt-16 pb-8 overflow-hidden">
+    <footer className="bg-card border-t border-ink/12 pt-16 pb-10 overflow-hidden">
       <div className="max-w-6xl mx-auto px-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-14 border-b border-ink/12">
           <div className="md:col-span-5 space-y-4">
@@ -97,22 +97,6 @@ export default function PublicFooter({ onOpenEnquiry }) {
           <p>© {year} FirstGear Driving School, Pune.</p>
           <p>Operating hours: {SCHOOL_INFO.timings}</p>
         </div>
-      </div>
-
-      {/* Editorial newsprint FIRSTGEAR masthead wordmark */}
-      <div
-        aria-hidden="true"
-        className="mt-10 select-none pointer-events-none text-center overflow-hidden fg-sway"
-      >
-        <p
-          className="font-display font-extrabold tracking-tighter text-[15vw] leading-[0.82]"
-          style={{
-            WebkitTextStroke: '2px rgba(165, 42, 42, 0.42)',
-            color: 'rgba(165, 42, 42, 0.12)',
-          }}
-        >
-          FIRSTGEAR
-        </p>
       </div>
     </footer>
   );
