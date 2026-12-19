@@ -101,7 +101,7 @@ export default function Payments() {
       />
 
       {isStudent && invoices.length > 0 && (
-        <div className="nb-card bg-accent/20 flex flex-wrap items-center justify-between gap-4">
+        <div className="nb-card bg-white flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-extrabold uppercase">Payment Plan (50% Joining / 50% Before RTO Test)</p>
             <p className="text-sm font-bold mt-1">

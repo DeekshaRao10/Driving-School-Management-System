@@ -13,6 +13,7 @@ import {
 } from '../../services/api';
 import { formatDate, formatTime, formatINR } from '../../services/format';
 import { getLessonCountdown, isLateCancel, isTestReady } from '../../services/rules';
+import heroStudent from '../../assets/hero-student.svg';
 import Card from '../common/Card';
 import Button from '../common/Button';
 import Badge from '../common/Badge';
@@ -86,16 +87,23 @@ export default function StudentDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Editorial Greeting Card */}
-      <div className="rounded-3xl border border-ink/10 bg-white p-6 shadow-[0_12px_36px_-10px_rgba(24,24,27,0.08)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-primary">My Driving Journey</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold mt-1">
-            Hello {firstName}
-          </h1>
-          <p className="text-sm font-medium text-ink/60 mt-1">
-            What are you up to today? {course?.name || 'Enrolled'} · Lesson {countdown.used} of {countdown.total} completed
-          </p>
+      {/* Editorial Greeting Card with Illustration */}
+      <div className="rounded-3xl border border-ink/10 bg-white p-6 shadow-[0_12px_36px_-10px_rgba(24,24,27,0.08)] flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+          <img
+            src={heroStudent}
+            alt="Learner driving car illustration"
+            className="h-28 w-36 object-contain shrink-0"
+          />
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-primary">My Driving Journey</p>
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold mt-1">
+              Hello {firstName}
+            </h1>
+            <p className="text-sm font-medium text-ink/60 mt-1">
+              What are you up to today? {course?.name || 'Enrolled'} · Lesson {countdown.used} of {countdown.total} completed
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-3">

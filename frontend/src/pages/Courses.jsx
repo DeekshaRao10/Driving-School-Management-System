@@ -8,6 +8,8 @@ import { coursesApi, learnersApi } from '../services/api';
 import { can } from '../services/roles';
 import { ROLES } from '../services/constants';
 import { formatINR, toPaise, toRupees } from '../services/format';
+import heroStudent from '../assets/hero-student.svg';
+import heroInstructor from '../assets/hero-instructor.svg';
 import PageHeader from '../components/common/PageHeader';
 import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
@@ -97,19 +99,26 @@ export default function Courses() {
               )}
 
               <div>
-                <div className={`${bg} border-b border-ink/10 p-6`}>
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink shadow-xs">
-                      <Icon className="h-5 w-5" />
+                <div className={`${bg} border-b border-ink/10 p-6 flex items-center justify-between gap-4`}>
+                  <div>
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink shadow-xs">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h3 className="font-display text-xl font-extrabold">{course.name}</h3>
+                        <p className={`text-xs font-semibold uppercase ${isDarkHeader ? 'text-white/75' : 'text-ink/60'}`}>
+                          {course.total_lessons} lessons × {course.lesson_duration} min
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="font-display text-xl font-extrabold">{course.name}</h3>
-                      <p className={`text-xs font-semibold uppercase ${isDarkHeader ? 'text-white/75' : 'text-ink/60'}`}>
-                        {course.total_lessons} lessons × {course.lesson_duration} min
-                      </p>
-                    </div>
+                    <p className="font-mono text-3xl font-extrabold mt-4">{formatINR(course.fee)}</p>
                   </div>
-                  <p className="font-mono text-3xl font-extrabold mt-4">{formatINR(course.fee)}</p>
+                  <img
+                    src={course.vehicle_type === 'scooter' ? heroInstructor : heroStudent}
+                    alt={course.name}
+                    className="hidden sm:block h-20 w-24 object-contain shrink-0"
+                  />
                 </div>
 
                 <div className="p-6 space-y-3">

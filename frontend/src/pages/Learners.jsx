@@ -438,7 +438,7 @@ export default function Learners() {
           </div>
         </div>
 
-        <div className="nb-card bg-primary/25 flex flex-wrap items-center justify-between gap-4">
+        <div className="nb-card bg-white flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="font-display text-2xl font-extrabold">{learner.name}</h1>

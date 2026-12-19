@@ -7,6 +7,7 @@ import useLookups from '../../hooks/useLookups';
 import useMutation from '../../hooks/useMutation';
 import { lessonsApi, payrollApi, progressApi, vehiclesApi, licencesApi } from '../../services/api';
 import { formatTime, formatINR, todayISO, formatDate } from '../../services/format';
+import heroInstructor from '../../assets/hero-instructor.svg';
 import Card from '../common/Card';
 import Button from '../common/Button';
 import Badge from '../common/Badge';
@@ -78,15 +79,22 @@ export default function InstructorDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border border-ink/10 bg-white p-6 shadow-[0_12px_36px_-10px_rgba(24,24,27,0.08)] flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-lilac">Instructor Day View</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold mt-1">
-            Hello {firstName}
-          </h1>
-          <p className="text-sm font-medium text-ink/60 mt-1">
-            {todayLessons.length} lesson(s) scheduled today ({formatDate(today)})
-          </p>
+      <div className="rounded-3xl border border-ink/10 bg-white p-6 shadow-[0_12px_36px_-10px_rgba(24,24,27,0.08)] flex flex-wrap items-center justify-between gap-5">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+          <img
+            src={heroInstructor}
+            alt="Instructor steering wheel illustration"
+            className="h-28 w-36 object-contain shrink-0"
+          />
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-primary">Instructor Day View</p>
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold mt-1">
+              Hello {firstName}
+            </h1>
+            <p className="text-sm font-medium text-ink/60 mt-1">
+              {todayLessons.length} lesson(s) scheduled today ({formatDate(today)})
+            </p>
+          </div>
         </div>
         <Button variant="primary" size="lg" onClick={() => setBreakdownOpen(true)}>
           <AlertTriangle className="h-5 w-5" />

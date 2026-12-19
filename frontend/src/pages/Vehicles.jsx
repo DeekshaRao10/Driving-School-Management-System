@@ -184,7 +184,7 @@ export default function Vehicles() {
           </div>
         </div>
 
-        <div className="nb-card flex flex-wrap items-center justify-between gap-4 bg-primary/30">
+        <div className="nb-card flex flex-wrap items-center justify-between gap-4 bg-white">
           <div className="space-y-1">
             <NumberPlate number={v.vehicle_number} />
             <h1 className="font-display text-2xl font-extrabold mt-2">{v.model}</h1>

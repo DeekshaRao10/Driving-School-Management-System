@@ -1,16 +1,17 @@
-import { Inbox } from 'lucide-react';
+import spotEmpty from '../../assets/spot-empty.svg';
 
 export default function EmptyState({
-  icon: Icon = Inbox,
   title = 'Nothing here yet',
   description = 'No records match your current view.',
   action,
 }) {
   return (
     <div className="nb-card flex flex-col items-center justify-center text-center py-12 px-6">
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-        <Icon className="h-7 w-7" />
-      </div>
+      <img
+        src={spotEmpty}
+        alt="No records illustration"
+        className="mb-3 h-28 w-32 object-contain"
+      />
       <h3 className="font-display text-lg font-extrabold">{title}</h3>
       <p className="mt-1 max-w-md text-sm text-ink/60">{description}</p>
       {action && <div className="mt-5">{action}</div>}

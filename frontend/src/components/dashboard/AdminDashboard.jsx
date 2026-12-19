@@ -8,6 +8,7 @@ import { getLlStatus, getExpiryAlertLevel } from '../../services/rules';
 import useAuth from '../../hooks/useAuth';
 import useFetch from '../../hooks/useFetch';
 import useLookups from '../../hooks/useLookups';
+import heroAdmin from '../../assets/hero-admin.svg';
 import StatCard from './StatCard';
 import AlertList from './AlertList';
 import Card from '../common/Card';
@@ -160,16 +161,23 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Editorial Greeting + Illustrated Quick Tiles */}
-      <div className="rounded-3xl border border-ink/10 bg-white p-6 sm:p-7 shadow-[0_12px_36px_-10px_rgba(24,24,27,0.08)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-primary">FirstGear Pune · Control Tower</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold mt-1">
-            Hello {firstName}
-          </h1>
-          <p className="text-sm font-medium text-ink/60 mt-1">
-            What are you managing today? 12 dual-control cars · 6 scooters · 10 instructors
-          </p>
+      {/* Editorial Greeting + Illustrated Art + Quick Tiles */}
+      <div className="rounded-3xl border border-ink/10 bg-white p-6 sm:p-7 shadow-[0_12px_36px_-10px_rgba(24,24,27,0.08)] flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+          <img
+            src={heroAdmin}
+            alt="FirstGear operations illustration"
+            className="h-28 w-36 object-contain shrink-0"
+          />
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-primary">FirstGear Pune · Control Tower</p>
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold mt-1">
+              Hello {firstName}
+            </h1>
+            <p className="text-sm font-medium text-ink/60 mt-1">
+              What are you managing today? 12 dual-control cars · 6 scooters · 10 instructors
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-3">
