@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
@@ -11,6 +11,7 @@ import CompleteProfile from './components/common/CompleteProfile';
 import PendingApproval from './components/layout/PendingApproval';
 import SharedProgress from './components/dashboard/SharedProgress';
 import ErrorPage from './components/common/ErrorPage';
+import Home from './pages/Home';
 import SignIn from './pages/SignIn';
 import SignUp from './pages/SignUp';
 import Dashboard from './pages/Dashboard';
@@ -40,6 +41,7 @@ export default function App() {
             }}
           />
           <Routes>
+            <Route path="/" element={<Home />} />
             <Route path="/signin" element={<SignIn />} />
             <Route path="/signup" element={<SignUp />} />
             <Route path="/p/:token" element={<SharedProgress />} />
@@ -70,7 +72,6 @@ export default function App() {
                 </ProtectedRoute>
               }
             >
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/learners" element={<Learners />} />
               <Route path="/learners/:id" element={<Learners />} />

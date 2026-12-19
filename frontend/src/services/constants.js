@@ -148,3 +148,14 @@ export const DEFAULT_SETTINGS = {
     evening: { start: '13:00', end: '20:00' },
   },
 };
+
+export const SCHOOL_INFO = {
+  name: 'FirstGear Driving School',
+  city: 'Pune',
+  phoneDisplay: '+91 XXXXX XXXXX',
+  phoneHref: '+919822011223',
+  whatsappNumber: '919822011223',
+  email: 'hello@firstgearpune.example',
+  address: 'FC Road, Shivajinagar, Pune 411004 (Placeholder)',
+  timings: '6:00 AM – 8:00 PM · All 7 days',
+};

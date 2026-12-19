@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
@@ -15,7 +15,18 @@ import Button from '../components/common/Button';
 export default function SignUp() {
   const { user, isAuthenticated, register: registerUser } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [submitting, setSubmitting] = useState(false);
+
+  const queryRole = searchParams.get('role');
+  const queryCourseId = searchParams.get('course_id');
+  const initialRole = queryRole === 'instructor' ? 'instructor' : 'student';
+
+  useEffect(() => {
+    if (queryCourseId) {
+      sessionStorage.setItem('fg_preferred_course_id', queryCourseId);
+    }
+  }, [queryCourseId]);
 
   const {
     register,
@@ -27,7 +38,7 @@ export default function SignUp() {
   } = useForm({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
-      role: 'student',
+      role: initialRole,
       full_name: '',
       email: '',
       phone: '',

@@ -93,3 +93,34 @@ export const breakdownSchema = z.object({
   vehicle_id: z.coerce.number().int().positive('Select a vehicle'),
   description: z.string().trim().min(5, 'Describe the breakdown issue'),
 });
+
+export const publicEnquirySchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Enter your full name (min 2 characters)')
+    .max(60, 'Name must be 60 characters or fewer'),
+  phone: z
+    .string()
+    .trim()
+    .regex(INDIAN_MOBILE_REGEX, 'Enter a valid 10-digit Indian mobile number'),
+  email: z
+    .string()
+    .trim()
+    .email('Enter a valid email address')
+    .or(z.literal(''))
+    .optional(),
+  vehicle_interest: z.enum(['scooter', 'car'], {
+    error: 'Choose scooter or car',
+  }),
+  course_id: z.union([z.coerce.number(), z.literal('')]).optional(),
+  has_learner_licence: z.boolean(),
+  wants_trial: z.boolean().optional(),
+  preferred_time: z.enum(['morning', 'afternoon', 'evening']).optional(),
+  pickup_location: z.string().trim().max(120).optional(),
+  notes: z.string().trim().max(300, 'Keep message under 300 characters').optional(),
+  consent: z.literal(true, {
+    error: 'Please agree so our Pune team can contact you',
+  }),
+  company_website: z.string().optional(),
+});

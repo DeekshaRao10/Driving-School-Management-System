@@ -15,11 +15,17 @@ import { payrollMock } from '../mocks/payrollMock';
 import { reportsMock } from '../mocks/reportsMock';
 import { notificationsMock } from '../mocks/notificationsMock';
 import { settingsMock } from '../mocks/settingsMock';
+import { publicMock } from '../mocks/publicMock';
 
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
 export const TOKEN_STORAGE_KEY = 'fg_access_token';
 
 export const http = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1',
+  headers: { 'Content-Type': 'application/json' },
+});
+
+const publicHttp = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1',
   headers: { 'Content-Type': 'application/json' },
 });
@@ -336,4 +342,14 @@ export const settingsApi = {
   createUser: (payload) =>
     USE_MOCKS ? settingsMock.createUser(payload) : dataOf(http.post('/users', payload)),
   resetDemo: () => settingsMock.resetDemo(),
+};
+
+export const publicApi = {
+  getInfo: () => (USE_MOCKS ? publicMock.getInfo() : dataOf(publicHttp.get('/public/info'))),
+  getCourses: () =>
+    USE_MOCKS ? publicMock.getCourses() : dataOf(publicHttp.get('/public/courses')),
+  createEnquiry: (payload) =>
+    USE_MOCKS
+      ? publicMock.createEnquiry(payload)
+      : dataOf(publicHttp.post('/public/enquiries', payload)),
 };

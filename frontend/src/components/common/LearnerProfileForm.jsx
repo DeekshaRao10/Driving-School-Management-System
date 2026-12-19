@@ -20,7 +20,10 @@ export default function LearnerProfileForm({ onSubmit, loading }) {
     formState: { errors },
   } = useForm({
     resolver: zodResolver(learnerProfileSchema),
-    defaultValues: { address: '', course_id: '' },
+    defaultValues: {
+      address: '',
+      course_id: sessionStorage.getItem('fg_preferred_course_id') || '',
+    },
   });
 
   const selectedCourseId = Number(watch('course_id'));
