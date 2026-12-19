@@ -2,7 +2,7 @@ export default function ProgressBar({
   value = 0,
   max = 100,
   label,
-  color = 'bg-coral',
+  color = 'bg-primary',
   showCount = true,
   className = '',
 }) {

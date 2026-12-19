@@ -58,7 +58,7 @@ export const BADGE_CLASSES = {
   warn: 'bg-warn/20 text-ink border-warn/35',
   danger: 'bg-danger/15 text-danger border-danger/25',
   lilac: 'bg-lilac/15 text-lilac border-lilac/25',
-  primary: 'bg-ink text-white border-ink',
+  primary: 'bg-primary text-white border-primary',
   muted: 'bg-muted text-ink/75 border-ink/10',
 };
 

@@ -16,10 +16,10 @@ export default function Stepper({ steps = [], currentStep = 0, onStepClick }) {
                 onClick={() => onStepClick?.(idx)}
                 className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all ${
                   isCurrent
-                    ? 'bg-ink border-ink text-white shadow-[0_6px_14px_-4px_rgba(24,24,27,0.22)]'
+                    ? 'bg-primary border-primary text-white shadow-[0_6px_14px_-4px_rgba(165,42,42,0.28)]'
                     : isDone
                     ? 'bg-accent/15 border-accent/30 text-accent'
-                    : 'bg-white border-ink/12 text-ink/55'
+                    : 'bg-card border-ink/15 text-ink/55'
                 } ${onStepClick && idx <= currentStep ? 'cursor-pointer' : 'cursor-default'}`}
               >
                 <span

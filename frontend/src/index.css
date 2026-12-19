@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #18181B;     /* crisp charcoal ink */
-  --color-paper: #FAF8F6;   /* warm gallery cream */
-  --color-card: #FFFFFF;
-  --color-primary: #18181B; /* calm charcoal primary actions & active nav */
-  --color-coral: #E5483A;   /* matching editorial coral-red accent */
-  --color-accent: #18A979;  /* emerald success */
-  --color-info: #3B82F6;    /* cobalt info */
-  --color-warn: #F59E0B;    /* warm amber */
-  --color-danger: #DC2626;  /* alert red */
-  --color-lilac: #8B5CF6;   /* soft violet */
-  --color-muted: #F2EFEA;   /* warm stone */
-  --color-peach: #F3C6A5;   /* warm editorial peach/tan */
-  --color-blush: #FDECE8;   /* soft blush-cream tint */
+  --color-ink: #1C1917;     /* fine editorial black ink */
+  --color-paper: #F6F1E7;   /* warm newsprint cream */
+  --color-card: #FCFBF7;    /* bright crisp parchment */
+  --color-primary: #A52A2A; /* signature auburn / terracotta #A52A2A */
+  --color-coral: #A52A2A;   /* unified editorial #A52A2A accent */
+  --color-accent: #2E7D5B;  /* muted editorial sage-green */
+  --color-info: #3D5A80;    /* muted editorial slate-blue */
+  --color-warn: #B97718;    /* warm ochre */
+  --color-danger: #A52A2A;  /* auburn alert */
+  --color-lilac: #6D597A;   /* muted plum */
+  --color-muted: #ECE5D8;   /* warm parchment stone */
+  --color-peach: #EBD8C3;   /* soft warm tan */
+  --color-blush: #F4E6E4;   /* subtle #A52A2A wash */
 
   --font-display: "Plus Jakarta Sans", sans-serif;
   --font-sans: "Inter", sans-serif;
@@ -54,6 +54,8 @@
 @layer base {
   body {
     background-color: var(--color-paper);
+    background-image: radial-gradient(rgba(28, 25, 23, 0.04) 1px, transparent 0);
+    background-size: 20px 20px;
     color: var(--color-ink);
     font-family: var(--font-sans);
   }
@@ -66,16 +68,16 @@
 
 @layer components {
   .nb-card {
-    @apply bg-card border border-ink/10 rounded-2xl shadow-[0_4px_20px_-6px_rgba(24,24,27,0.07)] p-5 sm:p-6 transition-all duration-200;
+    @apply bg-card border border-ink/15 rounded-2xl shadow-[0_4px_20px_-6px_rgba(28,25,23,0.08)] p-5 sm:p-6 transition-all duration-200;
   }
   .nb-btn {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-full border border-ink/15 shadow-xs transition-all duration-200 cursor-pointer hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-full border border-ink/20 shadow-xs transition-all duration-200 cursor-pointer hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
   }
   .nb-input {
-    @apply w-full bg-white border border-ink/15 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-ink focus:ring-2 focus:ring-ink/10 transition-all;
+    @apply w-full bg-white border border-ink/20 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all;
   }
   .nb-badge {
-    @apply inline-flex items-center px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full border border-ink/10;
+    @apply inline-flex items-center px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-full border border-ink/15;
   }
   .fg-page {
     animation: fg-fade-up 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -96,6 +98,6 @@
 
 @media print {
   aside, header, .no-print { display: none !important; }
-  body { background: #ffffff !important; }
+  body { background: #ffffff !important; background-image: none !important; }
   .nb-card { box-shadow: none !important; border-color: #d4d4d8 !important; }
 }

@@ -9,7 +9,7 @@ export default function AuthLayout({
   return (
     <div className="min-h-screen bg-paper flex flex-col lg:flex-row">
       {/* Left editorial illustrative showcase */}
-      <div className="lg:w-1/2 bg-white border-b lg:border-b-0 lg:border-r border-ink/10 p-6 sm:p-10 xl:p-14 flex flex-col justify-between">
+      <div className="lg:w-1/2 bg-paper border-b lg:border-b-0 lg:border-r border-ink/15 p-6 sm:p-10 xl:p-14 flex flex-col justify-between">
         <div className="flex items-center gap-3">
           <img src={logoSvg} alt="FirstGear logo" className="h-11 w-11" />
           <div>
@@ -44,7 +44,7 @@ export default function AuthLayout({
 
       {/* Right soft elevated form card */}
       <div className="flex-1 flex items-center justify-center p-5 sm:p-10 bg-paper">
-        <div className="w-full max-w-lg rounded-3xl border border-ink/10 bg-card p-6 sm:p-9 shadow-[0_16px_48px_-12px_rgba(24,24,27,0.1)] fg-pop">
+        <div className="w-full max-w-lg rounded-3xl border border-ink/15 bg-card p-6 sm:p-9 shadow-[0_16px_48px_-12px_rgba(28,25,23,0.1)] fg-pop">
           {title && (
             <div className="mb-6">
               <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-ink">{title}</h2>

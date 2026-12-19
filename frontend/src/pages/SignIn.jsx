@@ -110,7 +110,7 @@ export default function SignIn() {
         <Button
           type="submit"
           variant="primary"
-          className="w-full !bg-[#E52521] !border-[#E52521] !shadow-[0_6px_16px_-4px_rgba(229,37,33,0.4)]"
+          className="w-full"
           loading={submitting}
         >
           Sign In

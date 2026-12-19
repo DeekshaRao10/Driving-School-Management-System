@@ -1,12 +1,12 @@
 const VARIANTS = {
-  primary: 'bg-ink text-white border-ink shadow-[0_6px_16px_-4px_rgba(24,24,27,0.25)]',
-  coral: 'bg-coral text-white border-coral shadow-[0_6px_16px_-4px_rgba(229,72,58,0.32)]',
-  accent: 'bg-accent text-white border-accent shadow-[0_6px_16px_-4px_rgba(24,169,121,0.28)]',
+  primary: 'bg-primary text-white border-primary shadow-[0_6px_16px_-4px_rgba(165,42,42,0.3)]',
+  coral: 'bg-primary text-white border-primary shadow-[0_6px_16px_-4px_rgba(165,42,42,0.3)]',
+  accent: 'bg-accent text-white border-accent shadow-[0_6px_16px_-4px_rgba(46,125,91,0.28)]',
   info: 'bg-info text-white border-info',
-  warn: 'bg-warn text-ink border-warn',
+  warn: 'bg-warn text-white border-warn',
   danger: 'bg-danger text-white border-danger',
   lilac: 'bg-lilac text-white border-lilac',
-  secondary: 'bg-white text-ink border-ink/15 hover:bg-paper',
+  secondary: 'bg-card text-ink border-ink/20 hover:bg-muted/60',
   ghost: 'bg-transparent border-transparent shadow-none hover:bg-muted/70 hover:translate-y-0',
 };
 

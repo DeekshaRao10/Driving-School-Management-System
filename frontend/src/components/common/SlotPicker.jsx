@@ -124,7 +124,7 @@ export default function SlotPicker({
                 onClick={() => pickSlot(slot)}
                 className={`rounded-2xl border p-3 text-center transition-all cursor-pointer min-h-[60px] ${
                   active
-                    ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(15,118,110,0.35)]'
+                    ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(165,42,42,0.35)]'
                     : 'bg-paper border-ink/10 hover:bg-muted/60'
                 }`}
               >

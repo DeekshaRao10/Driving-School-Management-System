@@ -88,8 +88,8 @@ export default function SignUp() {
               onClick={() => setValue('role', 'student', { shouldValidate: true })}
               className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
                 selectedRole === 'student'
-                  ? 'bg-[#E52521] border-[#E52521] text-white shadow-[0_8px_20px_-6px_rgba(229,37,33,0.4)]'
-                  : 'bg-paper border-ink/12 hover:bg-muted/60'
+                  ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(165,42,42,0.35)]'
+                  : 'bg-paper border-ink/15 hover:bg-muted/60'
               }`}
             >
               <GraduationCap className="h-5 w-5 shrink-0" />
@@ -106,8 +106,8 @@ export default function SignUp() {
               onClick={() => setValue('role', 'instructor', { shouldValidate: true })}
               className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
                 selectedRole === 'instructor'
-                  ? 'bg-[#E52521] border-[#E52521] text-white shadow-[0_8px_20px_-6px_rgba(229,37,33,0.4)]'
-                  : 'bg-paper border-ink/12 hover:bg-muted/60'
+                  ? 'bg-primary border-primary text-white shadow-[0_8px_20px_-6px_rgba(165,42,42,0.35)]'
+                  : 'bg-paper border-ink/15 hover:bg-muted/60'
               }`}
             >
               <Car className="h-5 w-5 shrink-0" />
@@ -172,7 +172,7 @@ export default function SignUp() {
         <Button
           type="submit"
           variant="primary"
-          className="w-full !bg-[#E52521] !border-[#E52521] !shadow-[0_6px_16px_-4px_rgba(229,37,33,0.4)]"
+          className="w-full"
           loading={submitting}
         >
           Create Account

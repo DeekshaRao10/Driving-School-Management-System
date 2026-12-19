@@ -1,23 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" fill="none">
-  <circle cx="135" cy="105" r="88" fill="#FDECE8"/>
-  <clipPath id="studClip"><circle cx="135" cy="105" r="88"/></clipPath>
-  <g clip-path="url(#studClip)" stroke="#F5CFC7" stroke-width="2">
-    <rect x="55" y="45" width="70" height="110" fill="#F9DDD7" opacity="0.5"/>
-    <rect x="155" y="38" width="60" height="117" fill="#F9DDD7" opacity="0.4"/>
-    <line x1="40" y1="154" x2="230" y2="154"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" fill="none">
+  <g stroke="#1C1917" stroke-width="1.6" stroke-linecap="round" opacity="0.55">
+    <line x1="24" y1="52" x2="52" y2="28"/>
+    <line x1="184" y1="48" x2="214" y2="24"/>
   </g>
-  <g stroke="#18181B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M72 146 C74 128 86 118 104 116 L128 84 C136 74 150 70 172 70 H196 C212 70 222 80 228 104 L240 118 C246 126 246 140 242 150 H78 C72 150 70 148 72 146 Z" fill="#F3C6A5"/>
-    <path d="M74 134 H242 C244 144 238 150 230 150 H80 C74 150 72 142 74 134 Z" fill="#E5483A"/>
-    <path d="M114 112 L134 80 H164 V112 Z" fill="#FFFFFF"/>
-    <path d="M172 80 H194 C206 80 214 88 220 112 H172 Z" fill="#FFFFFF"/>
-    <circle cx="148" cy="96" r="8" fill="#18181B"/>
-    <rect x="148" y="50" width="32" height="18" rx="4" fill="#FFFFFF"/>
-    <path d="M160 54 V63 H169" stroke="#E5483A" stroke-width="2.8"/>
-    <circle cx="114" cy="152" r="18" fill="#18181B"/>
-    <circle cx="114" cy="152" r="8" fill="#FFFFFF"/>
-    <circle cx="204" cy="152" r="18" fill="#18181B"/>
-    <circle cx="204" cy="152" r="8" fill="#FFFFFF"/>
-    <path d="M90 66 L94 74 L102 75 L96 81 L97 89 L90 85 L83 89 L84 81 L78 75 L86 74 Z" fill="#FFFFFF"/>
+  <g stroke="#1C1917" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Fine-line editorial car -->
+    <path d="M44 124 C46 108 58 100 76 98 L98 68 C106 60 118 58 138 58 H160 C174 58 184 68 190 92 L202 104 C208 112 208 122 204 130 H48 C44 130 43 128 44 124 Z" fill="#FCFBF7"/>
+    <path d="M46 114 H204 V124 H48 Z" fill="#A52A2A"/>
+    <path d="M84 94 L102 66 H130 V94 Z" fill="#F6F1E7"/>
+    <path d="M136 66 H158 C168 66 176 74 182 94 H136 Z" fill="#F6F1E7"/>
+    <circle cx="116" cy="80" r="6" fill="#1C1917"/>
+    <!-- L-Plate -->
+    <rect x="114" y="40" width="28" height="16" rx="3" fill="#FCFBF7"/>
+    <path d="M124 44 V52 H133" stroke="#A52A2A" stroke-width="2.4"/>
+    <!-- Wheels -->
+    <circle cx="84" cy="132" r="16" fill="#1C1917"/>
+    <circle cx="84" cy="132" r="7" fill="#FCFBF7"/>
+    <circle cx="170" cy="132" r="16" fill="#1C1917"/>
+    <circle cx="170" cy="132" r="7" fill="#FCFBF7"/>
+    <path d="M36 146 H204" stroke="#A52A2A" stroke-dasharray="5 4"/>
   </g>
 </svg>
