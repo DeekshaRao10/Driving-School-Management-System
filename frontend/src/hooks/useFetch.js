@@ -39,5 +39,14 @@ export default function useFetch(fetcher, deps = [], { enabled = true, initialDa
     };
   }, [enabled, depsKey, reloadTick]);
 
+  useEffect(() => {
+    if (!enabled || import.meta.env.VITE_USE_MOCKS !== 'true') return undefined;
+    const onStorage = (e) => {
+      if (e.key === 'firstgear_mock_db_v2') refetch();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [enabled, refetch]);
+
   return { data, loading, error, refetch, setData };
 }

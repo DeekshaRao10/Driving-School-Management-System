@@ -26,6 +26,18 @@ function generateAutoAlerts(db, userId) {
   };
 
   if (user.role === 'admin') {
+    // Pending instructor approval alerts
+    db.instructors
+      .filter((inst) => inst.approval_status === 'pending')
+      .forEach((inst) => {
+        pushOnce(`pending-inst-${inst.id}`, {
+          type: 'alert',
+          title: 'New instructor awaiting approval',
+          message: `${inst.name} submitted their professional profile (${inst.experience_years ?? 0} yrs exp).`,
+          link: '/instructors?tab=approvals',
+        });
+      });
+
     // LL expiry alerts <= 30 days
     db.licences.forEach((lic) => {
       const st = getLlStatus(lic, today);
@@ -89,7 +101,14 @@ export const notificationsMock = {
     if (userId) generateAutoAlerts(db, userId);
     const items = db.notifications
       .filter((n) => !userId || Number(n.user_id) === Number(userId))
-      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      .sort((a, b) => {
+        const readDiff = Number(Boolean(a.read)) - Number(Boolean(b.read));
+        if (readDiff !== 0) return readDiff;
+        const aPending = String(a.auto_key || '').startsWith('pending-inst-') ? 0 : 1;
+        const bPending = String(b.auto_key || '').startsWith('pending-inst-') ? 0 : 1;
+        if (aPending !== bPending) return aPending - bPending;
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      });
     const unread = items.filter((n) => !n.read).length;
     return { items, total: items.length, unread };
   },

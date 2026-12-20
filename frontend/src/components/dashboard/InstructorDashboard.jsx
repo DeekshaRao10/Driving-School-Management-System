@@ -51,6 +51,7 @@ export default function InstructorDashboard() {
       onSuccess: () => {
         setFeedbackLesson(null);
         lessonsRes.refetch();
+        payRes.refetch();
       },
     }
   );

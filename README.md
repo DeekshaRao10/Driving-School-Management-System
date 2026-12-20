@@ -119,8 +119,7 @@ Driving-School-Management-System/
 │   ├── requirements.txt
 │   └── Dockerfile
 ├── docs/
-│   ├── API_CONTRACT.md
-│   └── DEVELOPMENT_AGREEMENT.md
+│   └── API_CONTRACT.md
 └── README.md
 ```
 
@@ -200,7 +199,6 @@ Use these pre-seeded credentials on `/signin` when `VITE_USE_MOCKS=true`:
 ## Documentation & API Contract
 
 - [API Contract](docs/API_CONTRACT.md) — Endpoint specifications, request/response payloads, and error formats.
-- [Development Agreement](docs/DEVELOPMENT_AGREEMENT.md) — Naming conventions (`snake_case` JSON, plural routes, pagination, error handling).
 - **Frontend quality checks** (`frontend/`):
   ```powershell
   npm run lint

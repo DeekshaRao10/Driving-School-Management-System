@@ -18,7 +18,7 @@ export default function NotificationBell() {
     return () => document.removeEventListener('mousedown', onDocClick);
   }, []);
 
-  const recent = notifications.slice(0, 6);
+  const recent = notifications.slice(0, 10);
 
   return (
     <div ref={wrapRef} className="relative">

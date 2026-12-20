@@ -39,6 +39,26 @@ function getUserFromToken(db) {
   return user;
 }
 
+function notifyAdminsInstructorPending(db, user, experienceYears, instId) {
+  const autoKey = `pending-inst-${instId}`;
+  db.notifications = db.notifications.filter((n) => n.auto_key !== autoKey);
+  db.users
+    .filter((u) => u.role === 'admin')
+    .forEach((admin) => {
+      db.notifications.unshift({
+        id: nextId(db.notifications),
+        user_id: admin.id,
+        auto_key: autoKey,
+        type: 'alert',
+        title: 'New instructor awaiting approval',
+        message: `${user.full_name} submitted their professional profile (${experienceYears} yrs exp).`,
+        link: '/instructors?tab=approvals',
+        read: false,
+        created_at: new Date().toISOString(),
+      });
+    });
+}
+
 export const authMock = {
   async register(payload) {
     await mockDelay();
@@ -226,6 +246,7 @@ export const authMock = {
         approval_status: 'pending',
         rejection_reason: null,
       });
+      notifyAdminsInstructorPending(db, user, payload.experience_years, existing.id);
       saveDb(db);
       return existing;
     }
@@ -251,21 +272,7 @@ export const authMock = {
     };
     db.instructors.push(newInst);
 
-    // Notify admin(s)
-    db.users
-      .filter((u) => u.role === 'admin')
-      .forEach((admin) => {
-        db.notifications.unshift({
-          id: nextId(db.notifications),
-          user_id: admin.id,
-          type: 'alert',
-          title: 'New instructor awaiting approval',
-          message: `${user.full_name} submitted their professional profile (${payload.experience_years} yrs exp).`,
-          link: '/instructors?tab=approvals',
-          read: false,
-          created_at: new Date().toISOString(),
-        });
-      });
+    notifyAdminsInstructorPending(db, user, payload.experience_years, newInst.id);
 
     saveDb(db);
     return newInst;

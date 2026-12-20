@@ -71,6 +71,9 @@ export const instructorsMock = {
     inst.approval_status = 'approved';
     inst.rejection_reason = null;
     inst.approved_at = new Date().toISOString();
+    db.notifications.forEach((n) => {
+      if (n.auto_key === `pending-inst-${inst.id}`) n.read = true;
+    });
     if (inst.user_id) {
       db.notifications.unshift({
         id: nextId(db.notifications),
@@ -95,6 +98,9 @@ export const instructorsMock = {
     if (!inst) throwApiError(404, 'Instructor not found');
     inst.approval_status = 'rejected';
     inst.rejection_reason = reason.trim();
+    db.notifications.forEach((n) => {
+      if (n.auto_key === `pending-inst-${inst.id}`) n.read = true;
+    });
     if (inst.user_id) {
       db.notifications.unshift({
         id: nextId(db.notifications),

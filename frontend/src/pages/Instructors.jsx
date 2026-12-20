@@ -7,6 +7,7 @@ import useLookups from '../hooks/useLookups';
 import useMutation from '../hooks/useMutation';
 import useTabParam from '../hooks/useTabParam';
 import { instructorsApi, lessonsApi, payrollApi } from '../services/api';
+import { useNotifications } from '../context/NotificationContext';
 import { can } from '../services/roles';
 import { ROLES } from '../services/constants';
 import { formatINR, formatDate, formatTime, todayISO, toPaise } from '../services/format';
@@ -31,6 +32,7 @@ export default function Instructors() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { refresh: refreshNotifications } = useNotifications();
   const isAdmin = user?.role === ROLES.ADMIN;
   const isInstructor = user?.role === ROLES.INSTRUCTOR;
   const today = todayISO();
@@ -73,7 +75,10 @@ export default function Instructors() {
 
   const approveMut = useMutation((instId) => instructorsApi.approve(instId), {
     successMessage: 'Instructor approved and now bookable!',
-    onSuccess: () => instListRes.refetch(),
+    onSuccess: () => {
+      instListRes.refetch();
+      refreshNotifications();
+    },
   });
 
   const rejectMut = useMutation(({ instId, reason }) => instructorsApi.reject(instId, reason), {
@@ -82,6 +87,7 @@ export default function Instructors() {
       setRejectTarget(null);
       setRejectReason('');
       instListRes.refetch();
+      refreshNotifications();
     },
   });
 

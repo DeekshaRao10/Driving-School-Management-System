@@ -50,6 +50,20 @@ export function NotificationProvider({ children }) {
     };
   }, [isAuthenticated, userId]);
 
+  useEffect(() => {
+    if (!isAuthenticated || !userId) return undefined;
+    const onStorage = (e) => {
+      if (e.key === 'firstgear_mock_db_v2') refresh();
+    };
+    const onFocus = () => refresh();
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [isAuthenticated, userId, refresh]);
+
   const markRead = useCallback(async (id) => {
     await notificationsApi.markRead(id);
     setNotifications((prev) =>
