@@ -894,52 +894,116 @@ export default function Learners() {
                 label: st.label,
                 items: enquiriesList.filter((e) => e.status === st.key),
               }))}
-              renderCard={(enq) => (
-                <div key={enq.id} className="rounded-2xl border border-ink/10 bg-white p-3.5 shadow-sm space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-bold text-sm leading-tight">{enq.name}</p>
-                    <Badge status={enq.status}>{enq.status}</Badge>
-                  </div>
-                  <p className="font-mono text-xs text-ink/75">{enq.phone}</p>
-                  {enq.email && <p className="text-xs text-ink/60 truncate">{enq.email}</p>}
-                  <p className="text-xs font-medium text-ink/75">
-                    {enq.course_interest || courseById[Number(enq.course_id)]?.name || 'General enquiry'}
-                  </p>
-                  {(enq.message || enq.notes) && (
-                    <p className="text-[11px] text-ink/60 line-clamp-2">{enq.message || enq.notes}</p>
-                  )}
-                  {isAdmin && !['converted', 'closed'].includes(enq.status) && (
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {enq.status === 'new' && (
-                        <Button size="sm" variant="secondary" onClick={() => enqStatusMut.mutate({ id: enq.id, status: 'contacted' })}>
-                          Contacted
-                        </Button>
-                      )}
-                      {enq.status !== 'follow_up' && (
-                        <Button size="sm" variant="secondary" onClick={() => enqStatusMut.mutate({ id: enq.id, status: 'follow_up' })}>
-                          Follow-up
-                        </Button>
-                      )}
-                      <Button
-                        size="sm"
-                        variant="accent"
-                        onClick={() => {
-                          setConvertEnq(enq);
-                          setConvertForm({
-                            course_id: enq.course_id || courses[1]?.id || courses[0]?.id || '',
-                            initial_password: '',
-                          });
-                        }}
+              renderCard={(enq) => {
+                const statusLabel = ENQUIRY_STATUSES.find((s) => s.key === enq.status)?.label || enq.status;
+                const courseName =
+                  enq.course_interest || courseById[Number(enq.course_id)]?.name || 'General enquiry';
+                const notesText = enq.message || enq.notes;
+                const isTerminal = ['converted', 'closed'].includes(enq.status);
+
+                return (
+                  <div
+                    key={enq.id}
+                    className="w-full h-[244px] rounded-2xl border border-ink/10 bg-white p-3.5 shadow-sm flex flex-col justify-between overflow-hidden"
+                  >
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-bold text-sm leading-tight text-ink truncate" title={enq.name}>
+                          {enq.name}
+                        </p>
+                        <Badge status={enq.status} className="shrink-0">
+                          {statusLabel}
+                        </Badge>
+                      </div>
+
+                      <p className="font-mono text-xs text-ink/80 truncate">{enq.phone}</p>
+
+                      <p
+                        className={`text-xs truncate min-h-[1rem] ${
+                          enq.email ? 'text-ink/60' : 'text-ink/35 italic'
+                        }`}
+                        title={enq.email || ''}
                       >
-                        Convert
-                      </Button>
-                      <Button size="sm" variant="danger" onClick={() => enqStatusMut.mutate({ id: enq.id, status: 'closed' })}>
-                        Close
-                      </Button>
+                        {enq.email || 'No email'}
+                      </p>
+
+                      <p className="text-xs font-semibold text-ink/80 truncate" title={courseName}>
+                        {courseName}
+                      </p>
+
+                      <p
+                        className={`text-[11px] leading-snug line-clamp-2 min-h-[2rem] ${
+                          notesText ? 'text-ink/60' : 'text-ink/35 italic'
+                        }`}
+                        title={notesText || ''}
+                      >
+                        {notesText || 'No additional notes.'}
+                      </p>
                     </div>
-                  )}
-                </div>
-              )}
+
+                    <div className="pt-2.5 mt-auto border-t border-ink/8">
+                      {isAdmin && !isTerminal ? (
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {enq.status === 'new' && (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              className="w-full !min-h-[30px] !py-1 !px-2 text-[11px]"
+                              onClick={() => enqStatusMut.mutate({ id: enq.id, status: 'contacted' })}
+                            >
+                              Contacted
+                            </Button>
+                          )}
+                          {enq.status !== 'follow_up' && (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              className={`w-full !min-h-[30px] !py-1 !px-2 text-[11px] ${
+                                enq.status === 'contacted' ? 'col-span-2' : ''
+                              }`}
+                              onClick={() => enqStatusMut.mutate({ id: enq.id, status: 'follow_up' })}
+                            >
+                              Follow-up
+                            </Button>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="accent"
+                            className="w-full !min-h-[30px] !py-1 !px-2 text-[11px]"
+                            onClick={() => {
+                              setConvertEnq(enq);
+                              setConvertForm({
+                                course_id: enq.course_id || courses[1]?.id || courses[0]?.id || '',
+                                initial_password: '',
+                              });
+                            }}
+                          >
+                            Convert
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="danger"
+                            className="w-full !min-h-[30px] !py-1 !px-2 text-[11px]"
+                            onClick={() => enqStatusMut.mutate({ id: enq.id, status: 'closed' })}
+                          >
+                            Close
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="flex h-[30px] items-center justify-between text-xs font-semibold">
+                          <span className={enq.status === 'converted' ? 'text-accent' : 'text-ink/45'}>
+                            {enq.status === 'converted'
+                              ? 'Converted to learner'
+                              : enq.status === 'closed'
+                              ? 'Enquiry closed'
+                              : 'Awaiting admin action'}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              }}
             />
           ) : (
             <Table
@@ -1012,14 +1076,21 @@ export default function Learners() {
                 <div
                   key={lic.learner_id}
                   onClick={() => navigate(`/learners/${lic.learner_id}?tab=licence`)}
-                  className="rounded-2xl border border-ink/10 bg-white p-3.5 shadow-sm cursor-pointer hover:border-primary/40 space-y-1.5"
+                  className="w-full h-[104px] rounded-2xl border border-ink/10 bg-white p-3.5 shadow-sm cursor-pointer hover:border-primary/40 flex flex-col justify-between overflow-hidden"
                 >
-                  <p className="font-bold text-sm">{lic.learner_name}</p>
-                  <p className="font-mono text-xs text-ink/70">{lic.ll_number || lic.phone}</p>
-                  {st.alertLevel === 'expired' && <Badge color="danger">LL EXPIRED</Badge>}
-                  {['critical', 'warn', 'due_soon'].includes(st.alertLevel) && (
-                    <Badge color="warn">LL {st.daysToExpiry}d left</Badge>
-                  )}
+                  <div className="space-y-1 min-w-0">
+                    <p className="font-bold text-sm truncate" title={lic.learner_name}>{lic.learner_name}</p>
+                    <p className="font-mono text-xs text-ink/70 truncate">{lic.ll_number || lic.phone}</p>
+                  </div>
+                  <div className="min-h-[22px] flex items-center">
+                    {st.alertLevel === 'expired' ? (
+                      <Badge color="danger">LL EXPIRED</Badge>
+                    ) : ['critical', 'warn', 'due_soon'].includes(st.alertLevel) ? (
+                      <Badge color="warn">LL {st.daysToExpiry}d left</Badge>
+                    ) : (
+                      <span className="text-[11px] font-medium text-ink/45">Click for details →</span>
+                    )}
+                  </div>
                 </div>
               );
             }}

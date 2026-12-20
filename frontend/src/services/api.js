@@ -34,15 +34,31 @@ const publicHttp = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+function extractFilenameFromDisposition(headerValue, fallback) {
+  if (!headerValue) return fallback;
+  const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(headerValue);
+  return match?.[1]?.trim() || fallback;
+}
+
+function ensurePdfBlob(data) {
+  if (data instanceof Blob) {
+    return data.type === 'application/pdf'
+      ? data
+      : new Blob([data], { type: 'application/pdf' });
+  }
+  return new Blob([data], { type: 'application/pdf' });
+}
+
 function triggerBlobDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
+  a.style.display = 'none';
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 http.interceptors.request.use((config) => {
@@ -362,17 +378,43 @@ export const paymentsApi = {
     USE_MOCKS
       ? paymentsMock.verifyRazorpayPayment(payload)
       : dataOf(http.post('/payments/razorpay/verify', payload)),
-  downloadReceiptPdf: async (paymentId, { isStudent = false } = {}) => {
+  downloadReceiptPdf: async (paymentId, { isStudent = false, autoDownload = true } = {}) => {
+    const fallbackName = `FirstGear-Receipt-${paymentId}.pdf`;
     if (USE_MOCKS) {
-      const blob = await paymentsMock.downloadReceiptPdf(paymentId);
-      triggerBlobDownload(blob, `FirstGear-Receipt-${paymentId}.pdf`);
-      return;
+      const blob = ensurePdfBlob(await paymentsMock.downloadReceiptPdf(paymentId));
+      if (autoDownload) triggerBlobDownload(blob, fallbackName);
+      return { blob, filename: fallbackName };
     }
     const path = isStudent
       ? `/payments/student/${paymentId}/receipt.pdf`
       : `/payments/${paymentId}/receipt.pdf`;
-    const res = await http.get(path, { responseType: 'blob' });
-    triggerBlobDownload(res.data, `FirstGear-Receipt-${paymentId}.pdf`);
+    try {
+      const res = await http.get(path, { responseType: 'blob' });
+      const filename = extractFilenameFromDisposition(
+        res.headers?.['content-disposition'],
+        fallbackName
+      );
+      const blob = ensurePdfBlob(res.data);
+      if (autoDownload) triggerBlobDownload(blob, filename);
+      return { blob, filename };
+    } catch (err) {
+      let detailMsg = '';
+      if (err?.response?.data instanceof Blob) {
+        try {
+          const text = await err.response.data.text();
+          const parsed = JSON.parse(text);
+          if (typeof parsed?.detail === 'string') {
+            detailMsg = parsed.detail;
+          }
+        } catch {
+          // ignore non-JSON error blob
+        }
+      }
+      if (detailMsg) {
+        throw new Error(detailMsg, { cause: err });
+      }
+      throw err;
+    }
   },
   listInvoices: (params) =>
     USE_MOCKS ? paymentsMock.listInvoices(params) : dataOf(http.get('/invoices', { params })),

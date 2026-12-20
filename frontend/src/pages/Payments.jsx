@@ -1,10 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   IndianRupee,
   FileText,
   AlertCircle,
   Plus,
   Download,
+  ExternalLink,
   CreditCard,
   RefreshCw,
 } from 'lucide-react';
@@ -68,6 +69,7 @@ export default function Payments() {
   const [payLearnerId, setPayLearnerId] = useState(null);
   const [viewInvoice, setViewInvoice] = useState(null);
   const [downloadingId, setDownloadingId] = useState(null);
+  const [pdfPreview, setPdfPreview] = useState(null);
 
   // Student Razorpay checkout state
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -105,10 +107,25 @@ export default function Payments() {
     },
   });
 
+  useEffect(() => {
+    return () => {
+      if (pdfPreview?.url) URL.revokeObjectURL(pdfPreview.url);
+    };
+  }, [pdfPreview]);
+
+  const closePdfPreview = () => {
+    setPdfPreview(null);
+  };
+
   const handleDownloadPdf = async (paymentId) => {
     setDownloadingId(paymentId);
     try {
-      await paymentsApi.downloadReceiptPdf(paymentId, { isStudent });
+      const result = await paymentsApi.downloadReceiptPdf(paymentId, { isStudent });
+      if (result?.blob) {
+        const url = URL.createObjectURL(result.blob);
+        setPdfPreview({ url, filename: result.filename || `FirstGear-Receipt-${paymentId}.pdf` });
+      }
+      toast.success('Receipt PDF downloaded');
     } catch (err) {
       toast.error(getApiErrorMessage(err, 'Could not download PDF receipt'));
     } finally {
@@ -540,6 +557,45 @@ export default function Payments() {
 
       <Modal open={Boolean(viewInvoice)} onClose={() => setViewInvoice(null)} title="GST Tax Invoice" size="lg">
         <InvoiceView invoice={viewInvoice} settings={settings} />
+      </Modal>
+
+      <Modal
+        open={Boolean(pdfPreview)}
+        onClose={closePdfPreview}
+        title="Receipt PDF"
+        subtitle={pdfPreview?.filename}
+        size="lg"
+      >
+        {pdfPreview && (
+          <div className="space-y-4">
+            <iframe
+              src={pdfPreview.url}
+              title={pdfPreview.filename}
+              className="w-full h-[500px] rounded-2xl border border-ink/15 bg-white"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-medium text-ink/60">
+                If your browser downloads PDFs instead of previewing inline, check your Downloads folder or open it in a new tab.
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={pdfPreview.url}
+                  download={pdfPreview.filename}
+                  className="nb-btn bg-card text-ink border-ink/20 hover:bg-muted/60 px-3.5 py-1.5 text-xs min-h-[36px]"
+                >
+                  <Download className="h-3.5 w-3.5" /> Download PDF
+                </a>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={() => window.open(pdfPreview.url, '_blank', 'noopener,noreferrer')}
+                >
+                  <ExternalLink className="h-3.5 w-3.5" /> Open in New Tab
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
       </Modal>
 
       {/* Student Razorpay Test Checkout Modal */}

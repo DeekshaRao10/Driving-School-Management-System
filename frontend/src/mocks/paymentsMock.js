@@ -1,6 +1,125 @@
 import { getDb, saveDb, nextId, mockDelay, throwApiError } from './db';
 import { calculateInvoiceTotals } from '../services/rules';
 
+function escapePdfText(value) {
+  return String(value ?? '')
+    .replace(/[^\x20-\x7E]/g, ' ')
+    .replace(/\\/g, '\\\\')
+    .replace(/\(/g, '\\(')
+    .replace(/\)/g, '\\)');
+}
+
+function buildReceiptPdfBlob({
+  receiptNo,
+  schoolName,
+  schoolAddress,
+  gstin,
+  paymentDate,
+  learnerName,
+  learnerPhone,
+  paymentType,
+  paymentMethod,
+  referenceNo,
+  baseAmount,
+  gstRate,
+  gstAmount,
+  totalAmount,
+  status,
+}) {
+  const cmds = [
+    'BT',
+    '/F2 17 Tf',
+    '50 785 Td',
+    `(${escapePdfText(schoolName)}) Tj`,
+    'ET',
+    'BT',
+    '/F1 10 Tf',
+    '50 767 Td',
+    `(${escapePdfText(`${schoolAddress} | GSTIN: ${gstin}`)}) Tj`,
+    'ET',
+    '0.8 w 50 755 m 545 755 l S',
+    'BT',
+    '/F2 13 Tf',
+    '50 730 Td',
+    `(${escapePdfText(`PAYMENT RECEIPT (${receiptNo})`)}) Tj`,
+    'ET',
+  ];
+
+  const rows = [
+    ['Receipt Number', receiptNo],
+    ['Payment Date', paymentDate || '-'],
+    ['Status', String(status || 'paid').toUpperCase()],
+    ['Learner Name', learnerName || 'Learner'],
+    ['Learner Phone', learnerPhone || '-'],
+    ['Payment For', paymentType || 'Course Fee'],
+    ['Payment Method', paymentMethod || '-'],
+    ['Reference No.', referenceNo || '-'],
+    ['Base Amount', `Rs. ${Number(baseAmount).toFixed(2)}`],
+    [`GST (${gstRate}%)`, `Rs. ${Number(gstAmount).toFixed(2)}`],
+    ['Total Amount Paid', `Rs. ${Number(totalAmount).toFixed(2)}`],
+  ];
+
+  let y = 700;
+  rows.forEach(([label, val], idx) => {
+    const isTotal = idx === rows.length - 1;
+    if (isTotal) {
+      cmds.push(`0.6 w 50 ${y + 14} m 545 ${y + 14} l S`);
+    }
+    cmds.push(
+      'BT',
+      `${isTotal ? '/F2 12' : '/F2 10'} Tf`,
+      `50 ${y} Td`,
+      `(${escapePdfText(`${label}:`)}) Tj`,
+      'ET',
+      'BT',
+      `${isTotal ? '/F2 12' : '/F1 10'} Tf`,
+      `220 ${y} Td`,
+      `(${escapePdfText(val)}) Tj`,
+      'ET'
+    );
+    y -= 24;
+  });
+
+  cmds.push(
+    '0.5 w 50 110 m 545 110 l S',
+    'BT',
+    '/F1 9 Tf',
+    '50 92 Td',
+    `(${escapePdfText('Thank you for learning with FirstGear Driving School, Pune.')}) Tj`,
+    'ET'
+  );
+
+  const streamContent = `${cmds.join('\n')}\n`;
+  const enc = new TextEncoder();
+  const streamBytesLen = enc.encode(streamContent).length;
+
+  const objects = [
+    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+    '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>\nendobj\n',
+    `4 0 obj\n<< /Length ${streamBytesLen} >>\nstream\n${streamContent}endstream\nendobj\n`,
+    '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+    '6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n',
+  ];
+
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  for (const obj of objects) {
+    offsets.push(enc.encode(pdf).length);
+    pdf += obj;
+  }
+
+  const xrefOffset = enc.encode(pdf).length;
+  pdf += `xref\n0 ${objects.length + 1}\n`;
+  pdf += '0000000000 65535 f \n';
+  for (let i = 1; i < offsets.length; i += 1) {
+    pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+
+  return new Blob([enc.encode(pdf)], { type: 'application/pdf' });
+}
+
 export const paymentsMock = {
   async list(params = {}) {
     await mockDelay();
@@ -284,7 +403,28 @@ export const paymentsMock = {
     if (pay.status !== 'paid') {
       throwApiError(400, 'Receipt is available only for paid payments');
     }
-    const text = `%PDF-1.4\n% FirstGear Mock Receipt #${pay.id}\nDate: ${pay.payment_date}\nMethod: ${pay.payment_method}\nAmount (INR): ${(Number(pay.amount) / 100).toFixed(2)}\n`;
-    return new Blob([text], { type: 'application/pdf' });
+    const learner = db.learners.find((l) => Number(l.id) === Number(pay.learner_id));
+    const baseAmount = Number(pay.amount || 0) / 100;
+    const gstRate = Number(pay.gst_rate ?? db.settings?.gst_percent ?? 18);
+    const gstAmount = pay.gst_amount ?? Number(((baseAmount * gstRate) / 100).toFixed(2));
+    const totalAmount = pay.total_amount ?? Number((baseAmount + gstAmount).toFixed(2));
+
+    return buildReceiptPdfBlob({
+      receiptNo: `FG-RCP-${String(pay.id).padStart(4, '0')}`,
+      schoolName: db.settings?.school_name || 'FirstGear Driving School',
+      schoolAddress: db.settings?.school_address || 'FC Road, Shivajinagar, Pune 411004',
+      gstin: db.settings?.gstin || '27AAACF1234A1Z5',
+      paymentDate: pay.payment_date,
+      learnerName: learner?.name || 'Learner',
+      learnerPhone: learner?.phone || '',
+      paymentType: String(pay.payment_type || 'course_fee').replace(/_/g, ' '),
+      paymentMethod: pay.payment_method,
+      referenceNo: pay.reference_no || '-',
+      baseAmount,
+      gstRate,
+      gstAmount,
+      totalAmount,
+      status: pay.status,
+    });
   },
 };

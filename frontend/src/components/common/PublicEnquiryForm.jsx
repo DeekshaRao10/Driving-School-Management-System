@@ -266,8 +266,8 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
                 type="button"
                 onClick={() => setValue('vehicle_interest', opt.key, { shouldValidate: true })}
                 className={`py-2 rounded-lg text-xs font-bold transition cursor-pointer ${vehicleInterest === opt.key
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'text-ink/65 hover:text-ink'
+                  ? 'bg-primary text-white shadow-xs'
+                  : 'text-ink/65 hover:text-ink'
                   }`}
               >
                 {opt.label}
@@ -318,8 +318,8 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
                 type="button"
                 onClick={() => setValue('has_learner_licence', opt.val, { shouldValidate: true })}
                 className={`py-2 rounded-lg text-xs font-bold transition cursor-pointer ${hasLl === opt.val
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'text-ink/65 hover:text-ink'
+                  ? 'bg-primary text-white shadow-xs'
+                  : 'text-ink/65 hover:text-ink'
                   }`}
               >
                 {opt.label}
@@ -343,8 +343,8 @@ export function EnquiryFormBody({ courses = [], defaultCourseId = '', inModal = 
                 type="button"
                 onClick={() => setValue('preferred_time', t.key)}
                 className={`py-2 rounded-lg text-xs font-bold transition cursor-pointer ${preferredTime === t.key
-                    ? 'bg-card border border-ink/15 text-ink shadow-xs'
-                    : 'text-ink/60 hover:text-ink'
+                  ? 'bg-card border border-ink/15 text-ink shadow-xs'
+                  : 'text-ink/60 hover:text-ink'
                   }`}
               >
                 {t.label}
