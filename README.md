@@ -2,7 +2,6 @@
 
 A full-stack web application built for **FirstGear Driving School (Pune)** to replace manual phone logs, whiteboard timetables, paper files, and ad-hoc fee tracking with one unified platform — guiding a learner **from their first enquiry call to driving away with a permanent RTO driving licence**.
 
-
 ## Roles & Access Workflow
 
 The system supports **three authenticated roles**, plus a public landing page (`/`) and a read-only parent progress share view (`/p/:token`):
