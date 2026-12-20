@@ -2,22 +2,6 @@
 
 A full-stack web application built for **FirstGear Driving School (Pune)** to replace manual phone logs, whiteboard timetables, paper files, and ad-hoc fee tracking with one unified platform — guiding a learner **from their first enquiry call to driving away with a permanent RTO driving licence**.
 
----
-
-## Table of Contents
-
-1. [Roles & Access Workflow](#roles--access-workflow)
-2. [Core Modules & Features](#core-modules--features)
-3. [Implemented Business Rules](#implemented-business-rules)
-4. [Tech Stack](#tech-stack)
-5. [Project Structure](#project-structure)
-6. [Getting Started](#getting-started)
-   - [Option A: Frontend Full-Feature Demo (Mock Mode — Recommended for Quick Evaluation)](#option-a-frontend-full-feature-demo-mock-mode--recommended-for-quick-evaluation)
-   - [Option B: Running the FastAPI Backend + PostgreSQL Database](#option-b-running-the-fastapi-backend--postgresql-database)
-7. [Demo Accounts (Mock Mode)](#demo-accounts-mock-mode)
-8. [Documentation & API Contract](#documentation--api-contract)
-
----
 
 ## Roles & Access Workflow
 
@@ -29,8 +13,6 @@ The system supports **three authenticated roles**, plus a public landing page (`
 | **Student** | Public `/signup` → sign in → `/complete-profile` (`LearnerProfileForm`) | Book/move/cancel own lessons, track skill progress, share parent link (`/p/:token`), take RTO mock tests, monitor LL/DL dates, view bills & download GST PDF receipts. |
 | **Instructor** | Public `/signup` → sign in → `/complete-profile` (`InstructorProfileForm`) → `/pending-approval` until approved by Admin | View daily lesson timeline, complete lessons with 1–5 skill feedback, inspect learner progress, report vehicle breakdowns, view monthly pay & request leave. |
 | **Admin** | Pre-seeded staff/admin accounts (no public admin sign-up) | Manage enquiries & trials, 5-step learner enrollment with e-signature, clash-free timetable & lesson reassignment, approve/reject instructors & payroll, fleet/documents/breakdowns/fines, GST invoices & dues, reports (CSV/print), and settings. |
-
----
 
 ## Core Modules & Features
 
@@ -50,8 +32,6 @@ The system supports **three authenticated roles**, plus a public landing page (`
 - **Fleet Management (`/vehicles`, `/vehicles/:id`)**: Cars & scooters inventory, paper expiry countdowns (Insurance, PUC, RC, Fitness, Permit), service history, fuel logs, breakdown reporting with lesson reassignment, and traffic fine auto-matching to active lessons.
 - **Payments, GST Invoices & PDF Receipts (`/payments`)**: Payment logging (`UPI`, `Cash`, `Card`, Razorpay test checkout flow), itemized GST invoices, dues tracking, printable receipts (`ReceiptView`), and downloadable/inline-previewable PDF receipts.
 
----
-
 ## Implemented Business Rules
 
 Centralized in `frontend/src/services/rules.js` and `frontend/src/services/scheduling.js`:
@@ -63,8 +43,6 @@ Centralized in `frontend/src/services/rules.js` and `frontend/src/services/sched
 - **RTO Licence Dates**: Driving Licence (DL) test blocked until `>= 30 days` after Learner's Licence (LL) issue; LL expires `6 months` after issue with alerts at `30`, `15`, and `7` days prior.
 - **Test Readiness**: Learner is marked ready when the last 3 practice test attempts all score `>= 80%`.
 - **Tax & Money Formatting**: Calculated in integer **paise** (`services/format.js`) and formatted in `INR`; configurable `18%` GST applies to tuition fees while government licence fees are itemized separately with `0%` GST.
-
----
 
 ## Tech Stack
 
@@ -78,8 +56,6 @@ Centralized in `frontend/src/services/rules.js` and `frontend/src/services/sched
 - **Framework**: FastAPI (`0.162.5`), Uvicorn (`0.54.0`), Starlette
 - **Database & Migrations**: PostgreSQL (`psycopg2-binary`), SQLAlchemy 2.0, Alembic
 - **Auth, Validation & PDFs**: PyJWT, `pwdlib[argon2]`, Pydantic v2, `pydantic-settings`, `python-multipart`, `email-validator`, ReportLab (server-side GST receipt PDFs)
-
----
 
 ## Project Structure
 
@@ -123,7 +99,6 @@ Driving-School-Management-System/
 └── README.md
 ```
 
----
 
 ## Getting Started
 
@@ -144,8 +119,6 @@ Every workflow, role, chart, mock test, Kanban board, and PDF receipt runs end-t
    ```
 3. Open `http://localhost:5173/` in your browser.
    *(To reset demo data at any time, go to **Dashboard → Settings → Reset Demo Data** as Admin, or clear `localStorage`.)*
-
----
 
 ### Option B: Running the FastAPI Backend + PostgreSQL Database
 
@@ -179,7 +152,6 @@ Every workflow, role, chart, mock test, Kanban board, and PDF receipt runs end-t
    Swagger API docs will be available at `http://localhost:8002/docs`.
 6. **Connect the frontend**: Set `VITE_USE_MOCKS=false` and `VITE_API_URL=http://localhost:8002/api/v1` in `frontend/.env`, then run `npm run dev` in `frontend/`.
 
----
 
 ## Demo Accounts (Mock Mode)
 
@@ -193,8 +165,6 @@ Use these pre-seeded credentials on `/signin` when `VITE_USE_MOCKS=true`:
 | **Instructor (Pending)** | `newinstructor@firstgear.in` | `instructor123` | Profile submitted, awaiting Admin approval |
 | **Student** | `student@firstgear.in` | `student123` | Enrolled Student (`Aarav Kulkarni`, Car + Licence) |
 | **Student (New)** | `newstudent@firstgear.in` | `student123` | Account created, tests `/complete-profile` flow |
-
----
 
 ## Documentation & API Contract
 
