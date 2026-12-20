@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-import { useState, useMemo, useEffect } from 'react';
-=======
-import { useState } from 'react';
->>>>>>> 9eaa944f4b8ebcd676a5c0700feb7123c48b2981
+import { useState, useEffect } from 'react';
 import {
   IndianRupee,
   FileText,
@@ -543,11 +539,6 @@ export default function Payments() {
         />
       </Modal>
 
-<<<<<<< HEAD
-      <Modal open={Boolean(viewInvoice)} onClose={() => setViewInvoice(null)} title="GST Tax Invoice" size="lg">
-        <InvoiceView invoice={viewInvoice} settings={settings} />
-      </Modal>
-
       <Modal
         open={Boolean(pdfPreview)}
         onClose={closePdfPreview}
@@ -586,9 +577,6 @@ export default function Payments() {
           </div>
         )}
       </Modal>
-
-=======
->>>>>>> 9eaa944f4b8ebcd676a5c0700feb7123c48b2981
       {/* Student Razorpay Test Checkout Modal */}
       <Modal
         open={checkoutOpen}

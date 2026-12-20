@@ -1177,13 +1177,14 @@ export default function Learners() {
                   onClick={() => navigate(`/learners/${lic.learner_id}?tab=licence`)}
                   className="w-full h-[104px] rounded-2xl border border-ink/10 bg-white p-3.5 shadow-sm cursor-pointer hover:border-primary/40 flex flex-col justify-between overflow-hidden"
                 >
-<<<<<<< HEAD
                   <div className="space-y-1 min-w-0">
                     <p className="font-bold text-sm truncate" title={lic.learner_name}>{lic.learner_name}</p>
                     <p className="font-mono text-xs text-ink/70 truncate">{lic.ll_number || lic.phone}</p>
                   </div>
                   <div className="min-h-[22px] flex items-center">
-                    {st.alertLevel === 'expired' ? (
+                    {lic.stage === 'no_record' ? (
+                      <Badge color="muted">No licence record</Badge>
+                    ) : st.alertLevel === 'expired' ? (
                       <Badge color="danger">LL EXPIRED</Badge>
                     ) : ['critical', 'warn', 'due_soon'].includes(st.alertLevel) ? (
                       <Badge color="warn">LL {st.daysToExpiry}d left</Badge>
@@ -1191,15 +1192,6 @@ export default function Learners() {
                       <span className="text-[11px] font-medium text-ink/45">Click for details →</span>
                     )}
                   </div>
-=======
-                  <p className="font-bold text-sm">{lic.learner_name}</p>
-                  <p className="font-mono text-xs text-ink/70">{lic.ll_number || lic.phone}</p>
-                  {lic.stage === 'no_record' && <Badge color="muted">No licence record</Badge>}
-                  {st.alertLevel === 'expired' && <Badge color="danger">LL EXPIRED</Badge>}
-                  {['critical', 'warn', 'due_soon'].includes(st.alertLevel) && (
-                    <Badge color="warn">LL {st.daysToExpiry}d left</Badge>
-                  )}
->>>>>>> 9eaa944f4b8ebcd676a5c0700feb7123c48b2981
                 </div>
               );
             }}
