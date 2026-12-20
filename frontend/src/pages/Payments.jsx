@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { useState, useMemo, useEffect } from 'react';
+=======
+import { useState } from 'react';
+>>>>>>> 9eaa944f4b8ebcd676a5c0700feb7123c48b2981
 import {
   IndianRupee,
   FileText,
@@ -16,12 +20,14 @@ import useLookups from '../hooks/useLookups';
 import useMutation from '../hooks/useMutation';
 import useTabParam from '../hooks/useTabParam';
 import { paymentsApi, getApiErrorMessage } from '../services/api';
+import { adminApi } from '../services/adminApi';
 import { can } from '../services/roles';
-import { ROLES, PAYMENT_METHODS, PAYMENT_TYPES } from '../services/constants';
-import { formatINR, formatRupees, formatDate, titleCase } from '../services/format';
+import { ROLES, PAYMENT_METHODS } from '../services/constants';
+import { formatINR, formatRupees, formatDate } from '../services/format';
 import heroPayments from '../assets/hero-payments.svg';
 import spotRupee from '../assets/spot-rupee.svg';
 import PageHeader from '../components/common/PageHeader';
+import Card from '../components/common/Card';
 import Tabs from '../components/common/Tabs';
 import Table from '../components/common/Table';
 import Button from '../components/common/Button';
@@ -31,7 +37,6 @@ import Input from '../components/common/Input';
 import DateRangePicker from '../components/common/DateRangePicker';
 import Modal from '../components/common/Modal';
 import PaymentForm from '../components/common/PaymentForm';
-import InvoiceView from '../components/common/InvoiceView';
 import Skeleton from '../components/common/Skeleton';
 
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
@@ -60,14 +65,12 @@ export default function Payments() {
   const isAdmin = can(user?.role, 'manage_payments');
   const isStudent = user?.role === ROLES.STUDENT;
   const [activeTab, setActiveTab] = useTabParam('payments');
-  const { learners, settings } = useLookups({ includeLearners: isAdmin });
+  const { learners } = useLookups({ includeLearners: isAdmin });
 
   const [methodFilter, setMethodFilter] = useState('');
-  const [typeFilter, setTypeFilter] = useState('');
   const [range, setRange] = useState({ from: '', to: '' });
   const [payOpen, setPayOpen] = useState(false);
   const [payLearnerId, setPayLearnerId] = useState(null);
-  const [viewInvoice, setViewInvoice] = useState(null);
   const [downloadingId, setDownloadingId] = useState(null);
   const [pdfPreview, setPdfPreview] = useState(null);
 
@@ -80,23 +83,23 @@ export default function Payments() {
 
   // Admin queries
   const paymentsRes = useFetch(
-    () =>
-      paymentsApi.list({
+    () => adminApi.listPaymentsForAdmin({
         payment_method: methodFilter || undefined,
-        payment_type: typeFilter || undefined,
         from: range.from || undefined,
         to: range.to || undefined,
       }),
-    [methodFilter, typeFilter, range.from, range.to],
+    [methodFilter, range.from, range.to],
     { enabled: isAdmin }
   );
-  const invoicesRes = useFetch(() => paymentsApi.listInvoices(), [], { enabled: isAdmin });
-  const duesRes = useFetch(() => paymentsApi.listDues(), [], { enabled: isAdmin });
+  const invoicesRes = useFetch(() => adminApi.listInvoices(), [], { enabled: isAdmin });
+  const duesRes = useFetch(() => adminApi.listDues(), [], { enabled: isAdmin });
 
   // Student overview query (contract: GET /student/payment-overview)
   const overviewRes = useFetch(() => paymentsApi.getStudentOverview(), [], { enabled: isStudent });
 
-  const createPayMut = useMutation((payload) => paymentsApi.create(payload), {
+  const createPayMut = useMutation(
+    (payload) => (isAdmin ? adminApi.createPayment(payload) : paymentsApi.create(payload)),
+    {
     successMessage: 'Payment recorded!',
     onSuccess: () => {
       setPayOpen(false);
@@ -105,7 +108,8 @@ export default function Payments() {
       invoicesRes.refetch();
       if (isAdmin) duesRes.refetch();
     },
-  });
+    }
+  );
 
   useEffect(() => {
     return () => {
@@ -258,7 +262,7 @@ export default function Payments() {
         },
       ];
 
-  const invoices = useMemo(() => invoicesRes.data?.items || [], [invoicesRes.data]);
+  const invoices = invoicesRes.data?.items || [];
   const overview = overviewRes.data;
   const studentPayments = overview?.payments || [];
 
@@ -414,28 +418,21 @@ export default function Payments() {
               options={PAYMENT_METHODS.map((m) => ({ value: m.key, label: m.label }))}
               wrapperClass="min-w-[140px]"
             />
-            <Select
-              label="Type"
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              placeholder="All types"
-              options={PAYMENT_TYPES.map((t) => ({ value: t.key, label: t.label }))}
-              wrapperClass="min-w-[160px]"
-            />
             <DateRangePicker from={range.from} to={range.to} onChange={setRange} />
           </div>
 
           {paymentsRes.loading ? (
             <Skeleton rows={5} />
+          ) : paymentsRes.error ? (
+            <Card><p className="text-sm text-danger">{paymentsRes.error}</p></Card>
           ) : (
             <Table
               data={paymentsRes.data?.items || []}
               columns={[
                 { key: 'payment_date', label: 'Date', sortable: true, render: (r) => <span className="font-mono text-xs">{formatDate(r.payment_date)}</span> },
                 { key: 'learner_name', label: 'Learner', sortable: true },
-                { key: 'payment_type', label: 'Type', render: (r) => titleCase(r.payment_type) },
                 { key: 'payment_method', label: 'Method', render: (r) => <Badge color="info">{r.payment_method}</Badge> },
-                { key: 'amount', label: 'Amount', sortable: true, render: (r) => <span className="font-mono font-extrabold">{formatINR(r.amount)}</span> },
+                { key: 'amount', label: 'Amount', sortable: true, render: (r) => <span className="font-mono font-extrabold">{formatRupees(r.amount)}</span> },
                 { key: 'status', label: 'Status', render: (r) => <Badge status={r.status} /> },
                 {
                   key: 'actions',
@@ -463,31 +460,29 @@ export default function Payments() {
       {activeTab === 'invoices' && isAdmin && (
         invoicesRes.loading ? (
           <Skeleton rows={4} />
+        ) : invoicesRes.error ? (
+          <Card><p className="text-sm text-danger">{invoicesRes.error}</p></Card>
         ) : (
           <Table
             data={invoices}
             columns={[
-              { key: 'invoice_no', label: 'Invoice #', render: (r) => <span className="font-mono font-bold">{r.invoice_no}</span> },
+              { key: 'invoice_no', label: 'Payment Reference', render: (r) => <span className="font-mono font-bold">{r.invoice_no}</span> },
               { key: 'learner_name', label: 'Learner', sortable: true },
-              { key: 'subtotal', label: 'Tuition', render: (r) => <span className="font-mono">{formatINR(r.subtotal)}</span> },
-              { key: 'gst_amount', label: 'GST', render: (r) => <span className="font-mono">{formatINR(r.gst_amount)}</span> },
-              { key: 'govt_fees', label: 'Govt Fees (0% GST)', render: (r) => <span className="font-mono">{formatINR(r.govt_fees)}</span> },
-              { key: 'total', label: 'Total', render: (r) => <span className="font-mono font-extrabold">{formatINR(r.total)}</span> },
+              { key: 'payment_date', label: 'Paid on', render: (r) => formatDate(r.payment_date) },
+              { key: 'subtotal', label: 'Subtotal', render: (r) => <span className="font-mono">{formatRupees(r.subtotal)}</span> },
+              { key: 'gst_amount', label: 'GST', render: (r) => <span className="font-mono">{formatRupees(r.gst_amount)}</span> },
+              { key: 'total', label: 'Total Paid', render: (r) => <span className="font-mono font-extrabold">{formatRupees(r.total)}</span> },
               {
-                key: 'balance',
-                label: 'Balance',
+                key: 'download',
+                label: 'GST PDF',
                 render: (r) => (
-                  <span className={`font-mono font-extrabold ${r.balance > 0 ? 'text-danger' : 'text-ink'}`}>
-                    {formatINR(r.balance)}
-                  </span>
-                ),
-              },
-              {
-                key: 'view',
-                label: 'Action',
-                render: (r) => (
-                  <Button size="sm" variant="primary" onClick={() => setViewInvoice(r)}>
-                    View GST Bill
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    loading={downloadingId === r.id}
+                    onClick={() => handleDownloadPdf(r.id)}
+                  >
+                    <Download className="h-3.5 w-3.5" /> Download
                   </Button>
                 ),
               },
@@ -499,30 +494,23 @@ export default function Payments() {
       {activeTab === 'dues' && isAdmin && (
         duesRes.loading ? (
           <Skeleton rows={4} />
+        ) : duesRes.error ? (
+          <Card><p className="text-sm text-danger">{duesRes.error}</p></Card>
         ) : (
           <Table
             data={duesRes.data?.items || []}
-            keyField="invoice_id"
+            keyField="learner_id"
             columns={[
               { key: 'learner_name', label: 'Learner', sortable: true },
               { key: 'learner_phone', label: 'Phone', render: (r) => <span className="font-mono text-xs">{r.learner_phone}</span> },
-              { key: 'invoice_no', label: 'Invoice', render: (r) => <span className="font-mono text-xs">{r.invoice_no}</span> },
-              { key: 'issued_at', label: 'Since', render: (r) => <span className="font-mono text-xs">{formatDate(r.issued_at)}</span> },
-              {
-                key: 'due_before_test',
-                label: 'Priority',
-                render: (r) =>
-                  r.due_before_test ? (
-                    <Badge color="danger">Due Before Test ({formatDate(r.test_date)})</Badge>
-                  ) : (
-                    <Badge color="warn">Balance Pending</Badge>
-                  ),
-              },
+              { key: 'course_name', label: 'Course' },
+              { key: 'total_fee', label: 'Course Fee', render: (r) => formatRupees(r.total_fee) },
+              { key: 'total_paid', label: 'Paid', render: (r) => formatRupees(r.total_paid) },
               {
                 key: 'balance',
                 label: 'Balance Due',
                 sortable: true,
-                render: (r) => <span className="font-mono font-extrabold text-danger">{formatINR(r.balance)}</span>,
+                render: (r) => <span className="font-mono font-extrabold text-danger">{formatRupees(r.balance)}</span>,
               },
               {
                 key: 'collect',
@@ -555,6 +543,7 @@ export default function Payments() {
         />
       </Modal>
 
+<<<<<<< HEAD
       <Modal open={Boolean(viewInvoice)} onClose={() => setViewInvoice(null)} title="GST Tax Invoice" size="lg">
         <InvoiceView invoice={viewInvoice} settings={settings} />
       </Modal>
@@ -598,6 +587,8 @@ export default function Payments() {
         )}
       </Modal>
 
+=======
+>>>>>>> 9eaa944f4b8ebcd676a5c0700feb7123c48b2981
       {/* Student Razorpay Test Checkout Modal */}
       <Modal
         open={checkoutOpen}

@@ -1,13 +1,12 @@
-import { useState } from 'react';
-import { Check, Edit3, ArrowRight } from 'lucide-react';
+import { Check, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 import useFetch from '../hooks/useFetch';
 import useMutation from '../hooks/useMutation';
-import { coursesApi, publicApi, learnersApi } from '../services/api';
+import { publicApi, learnersApi } from '../services/api';
 import { can } from '../services/roles';
 import { ROLES } from '../services/constants';
-import { formatINR, toPaise, toRupees } from '../services/format';
+import { formatINR, formatRupees } from '../services/format';
 import heroStudent from '../assets/hero-student.svg';
 import heroInstructor from '../assets/hero-instructor.svg';
 import spotCar from '../assets/spot-car.svg';
@@ -16,38 +15,19 @@ import spotLicence from '../assets/spot-licence.svg';
 import PageHeader from '../components/common/PageHeader';
 import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
-import Modal from '../components/common/Modal';
-import Input from '../components/common/Input';
 import Skeleton from '../components/common/Skeleton';
+
+const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
 
 export default function Courses() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const isAdmin = can(user?.role, 'manage_courses');
-  const coursesRes = useFetch(
-    () => (isAdmin ? coursesApi.list() : publicApi.getCourses()),
-    [isAdmin]
-  );
+  const coursesRes = useFetch(() => publicApi.getCourses(), []);
   const learnerRes = useFetch(
     () => learnersApi.get(user.learner_id),
     [user?.learner_id],
     { enabled: Boolean(user?.role === ROLES.STUDENT && user?.learner_id) }
-  );
-
-  const [editing, setEditing] = useState(null);
-  const [feeRupees, setFeeRupees] = useState('');
-  const [lessonsCount, setLessonsCount] = useState('');
-  const [durationMins, setDurationMins] = useState('');
-
-  const updateMut = useMutation(
-    ({ id, payload }) => coursesApi.update(id, payload),
-    {
-      successMessage: 'Course pricing updated',
-      onSuccess: () => {
-        setEditing(null);
-        coursesRes.refetch();
-      },
-    }
   );
 
   const enrollNextMut = useMutation(
@@ -62,13 +42,6 @@ export default function Courses() {
   const enrolledCourseId = learnerRes.data?.course_id;
   const isStudent = user?.role === ROLES.STUDENT;
 
-  const openEdit = (course) => {
-    setEditing(course);
-    setFeeRupees(String(toRupees(course.fee)));
-    setLessonsCount(String(course.total_lessons));
-    setDurationMins(String(course.lesson_duration));
-  };
-
   if (coursesRes.loading) return <Skeleton variant="cards" rows={4} />;
 
   return (
@@ -78,6 +51,12 @@ export default function Courses() {
         subtitle="Clear, transparent Pune training packages — dual-control cars & scooters."
         illustration={heroStudent}
       />
+
+      {isAdmin && (
+        <div className="rounded-2xl border border-info/25 bg-info/5 p-4 text-sm text-ink/75">
+          The course catalog below is loaded from the backend. Course editing is unavailable because this API exposes read-only course data.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {courses.map((course, idx) => {
@@ -124,7 +103,9 @@ export default function Courses() {
                         </p>
                       </div>
                     </div>
-                    <p className="font-mono text-3xl font-extrabold mt-4">{formatINR(course.fee)}</p>
+                    <p className="font-mono text-3xl font-extrabold mt-4">
+                      {USE_MOCKS ? formatINR(course.fee) : formatRupees(course.fee)}
+                    </p>
                   </div>
                   <img
                     src={course.vehicle_type === 'scooter' ? heroInstructor : heroStudent}
@@ -136,9 +117,7 @@ export default function Courses() {
                 <div className="p-6 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase text-ink/50">Inclusions</span>
-                    {isAdmin && (
-                      <Badge color="muted">{course.enrolled_count ?? 0} active learners</Badge>
-                    )}
+                    {isAdmin && <Badge color="muted">Backend catalog</Badge>}
                   </div>
                   <ul className="space-y-2">
                     {(course.inclusions || []).map((inc) => (
@@ -155,9 +134,7 @@ export default function Courses() {
 
               <div className="border-t border-ink/10 bg-paper px-6 py-4 flex flex-wrap items-center justify-between gap-2">
                 {isAdmin ? (
-                  <Button size="sm" variant="secondary" onClick={() => openEdit(course)}>
-                    <Edit3 className="h-4 w-4" /> Edit Price & Lessons
-                  </Button>
+                  <span className="text-xs font-bold text-ink/60">Catalog view</span>
                 ) : isEnrolled ? (
                   <Button size="sm" variant="accent" onClick={() => navigate('/lessons?tab=book')}>
                     Book Lesson <ArrowRight className="h-4 w-4" />
@@ -182,32 +159,6 @@ export default function Courses() {
         })}
       </div>
 
-      <Modal open={Boolean(editing)} onClose={() => setEditing(null)} title={`Edit ${editing?.name}`} size="sm">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            updateMut.mutate({
-              id: editing.id,
-              payload: {
-                fee: toPaise(feeRupees),
-                total_lessons: Number(lessonsCount),
-                lesson_duration: Number(durationMins),
-              },
-            });
-          }}
-          className="space-y-4"
-        >
-          <Input label="Course Fee (₹)" type="number" required value={feeRupees} onChange={(e) => setFeeRupees(e.target.value)} />
-          <div className="grid grid-cols-2 gap-3">
-            <Input label="Total Lessons" type="number" required value={lessonsCount} onChange={(e) => setLessonsCount(e.target.value)} />
-            <Input label="Minutes / Lesson" type="number" required value={durationMins} onChange={(e) => setDurationMins(e.target.value)} />
-          </div>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setEditing(null)}>Cancel</Button>
-            <Button type="submit" variant="primary" loading={updateMut.loading}>Save Course</Button>
-          </div>
-        </form>
-      </Modal>
     </div>
   );
 }

@@ -15,6 +15,7 @@ import heroLessons from '../assets/hero-lessons.svg';
 import PageHeader from '../components/common/PageHeader';
 import Tabs from '../components/common/Tabs';
 import Table from '../components/common/Table';
+import Card from '../components/common/Card';
 import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
 import Select from '../components/common/Select';
@@ -93,7 +94,9 @@ export default function Lessons() {
   });
 
   const feedbackMut = useMutation(
-    ({ lessonId, payload }) => progressApi.addLessonFeedback(lessonId, payload),
+    ({ lessonId, payload }) => (isAdmin
+      ? lessonsApi.update(lessonId, { status: 'completed', notes: payload?.comment || undefined })
+      : progressApi.addLessonFeedback(lessonId, payload)),
     {
       successMessage: 'Lesson marked completed & feedback saved',
       onSuccess: () => {
@@ -103,17 +106,19 @@ export default function Lessons() {
     }
   );
 
-  const lessons = useMemo(() => lessonsRes.data?.items || [], [lessonsRes.data]);
+  const lessons = useMemo(() => {
+    const items = lessonsRes.data?.items || [];
+    if (!isAdmin) return items;
+    return items.filter((lesson) =>
+      (!statusFilter || lesson.status === statusFilter) &&
+      (!instFilter || Number(lesson.instructor_id) === Number(instFilter)) &&
+      (!range.from || lesson.lesson_date >= range.from) &&
+      (!range.to || lesson.lesson_date <= range.to)
+    );
+  }, [lessonsRes.data, isAdmin, statusFilter, instFilter, range.from, range.to]);
   const currentLearner = useMemo(
-    () =>
-      isStudent
-        ? studentLearnerRes.data || {
-            id: user.learner_id,
-            name: user.full_name,
-            course_id: 3,
-          }
-        : null,
-    [isStudent, studentLearnerRes.data, user]
+    () => (isStudent ? studentLearnerRes.data || null : null),
+    [isStudent, studentLearnerRes.data]
   );
 
   const tabs = [
@@ -123,7 +128,7 @@ export default function Lessons() {
       ? [{ key: 'book', label: 'Book a Lesson', icon: CalendarPlus }]
       : []),
     ...(isAdmin || isInstructor
-      ? [{ key: 'feedback', label: 'Quick Feedback', icon: MessageSquare }]
+      ? [{ key: 'feedback', label: isAdmin ? 'Complete Lessons' : 'Quick Feedback', icon: MessageSquare }]
       : []),
   ];
 
@@ -249,11 +254,13 @@ export default function Lessons() {
                     </span>
                   ),
                 },
-                {
-                  key: 'lesson_type',
-                  label: 'Type',
-                  render: (r) => <Badge status={r.lesson_type === 'trial' ? 'trial' : 'info'}>{r.lesson_type}</Badge>,
-                },
+                ...(!isAdmin
+                  ? [{
+                      key: 'lesson_type',
+                      label: 'Type',
+                      render: (r) => <Badge status={r.lesson_type === 'trial' ? 'trial' : 'info'}>{r.lesson_type}</Badge>,
+                    }]
+                  : []),
                 {
                   key: 'status',
                   label: 'Status',
@@ -309,6 +316,10 @@ export default function Lessons() {
         </div>
       )}
 
+      {lessonsRes.error && (
+        <Card><p className="text-sm text-danger">{lessonsRes.error}</p></Card>
+      )}
+
       {activeTab === 'feedback' && (isAdmin || isInstructor) && (
         <div className="space-y-3">
           {lessons.filter((l) => l.status === 'scheduled').slice(0, 8).map((l) => (
@@ -322,10 +333,15 @@ export default function Lessons() {
                 </p>
               </div>
               <Button size="sm" variant="accent" onClick={() => setFeedbackTarget(l)}>
-                Complete + Rate Skills
+                {isAdmin ? 'Mark Completed' : 'Complete + Rate Skills'}
               </Button>
             </div>
           ))}
+          {isAdmin && (
+            <p className="text-sm text-ink/60">
+              The backend supports lesson completion, but instructor skill assessments and feedback are not available in its current API.
+            </p>
+          )}
         </div>
       )}
 
@@ -391,17 +407,33 @@ export default function Lessons() {
       <Modal
         open={Boolean(feedbackTarget)}
         onClose={() => setFeedbackTarget(null)}
-        title="Complete Lesson & Skill Feedback"
+        title={isAdmin ? 'Mark Lesson Completed' : 'Complete Lesson & Skill Feedback'}
         subtitle={feedbackTarget ? learnerById[Number(feedbackTarget.learner_id)]?.name : ''}
       >
-        {feedbackTarget && (
+        {feedbackTarget && isAdmin ? (
+          <div className="space-y-4">
+            <p className="text-sm text-ink/70">
+              Mark this scheduled lesson as completed. Skill ratings and written instructor feedback are not stored by the current backend.
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setFeedbackTarget(null)}>Cancel</Button>
+              <Button
+                variant="accent"
+                loading={feedbackMut.loading}
+                onClick={() => feedbackMut.mutate({ lessonId: feedbackTarget.id, payload: {} })}
+              >
+                Mark Completed
+              </Button>
+            </div>
+          </div>
+        ) : feedbackTarget ? (
           <FeedbackForm
             lesson={feedbackTarget}
             loading={feedbackMut.loading}
             onCancel={() => setFeedbackTarget(null)}
             onSubmit={(payload) => feedbackMut.mutate({ lessonId: feedbackTarget.id, payload })}
           />
-        )}
+        ) : null}
       </Modal>
 
       <ConfirmDialog

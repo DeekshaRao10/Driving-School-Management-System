@@ -30,8 +30,14 @@ import BreakdownForm from '../components/common/BreakdownForm';
 import ReassignLessons from '../components/common/ReassignLessons';
 import FineForm from '../components/common/FineForm';
 import Skeleton from '../components/common/Skeleton';
+import AdminVehicles from './AdminVehicles';
 
 export default function Vehicles() {
+  const { user } = useAuth();
+  return can(user?.role, 'manage_vehicles') ? <AdminVehicles /> : <LegacyVehicles />;
+}
+
+function LegacyVehicles() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -56,10 +62,10 @@ export default function Vehicles() {
   const { instructorById, learnerById } = useLookups({ includeLearners: isAdmin });
 
   const listRes = useFetch(() => vehiclesApi.list(), []);
-  const detailRes = useFetch(() => vehiclesApi.get(id), [id], { enabled: Boolean(id) });
-  const bdRes = useFetch(() => vehiclesApi.listBreakdowns(), []);
-  const bdChartRes = useFetch(() => reportsApi.breakdowns(), []);
-  const finesRes = useFetch(() => vehiclesApi.listFines(), []);
+  const detailRes = useFetch(() => vehiclesApi.get(id), [id], { enabled: Boolean(id) && !isAdmin });
+  const bdRes = useFetch(() => vehiclesApi.listBreakdowns(), [], { enabled: !isAdmin });
+  const bdChartRes = useFetch(() => reportsApi.breakdowns(), [], { enabled: !isAdmin });
+  const finesRes = useFetch(() => vehiclesApi.listFines(), [], { enabled: !isAdmin });
   const lessonsRes = useFetch(() => lessonsApi.list(), []);
 
   const createVehMut = useMutation((vals) => vehiclesApi.create(vals), {

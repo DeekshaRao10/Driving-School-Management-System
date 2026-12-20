@@ -46,6 +46,7 @@ export default function Sidebar({ onNavigate }) {
   const { user, logout } = useAuth();
   const location = useLocation();
   const items = getNavItems(user?.role);
+  const userName = user?.full_name || user?.name;
   const currentTab = new URLSearchParams(location.search).get('tab');
 
   const isNavActive = (item) => {
@@ -108,9 +109,9 @@ export default function Sidebar({ onNavigate }) {
       <div className="border-t border-ink/10 p-4 bg-paper/50">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <Avatar name={user?.full_name} size="sm" />
+            <Avatar name={userName} size="sm" />
             <div className="min-w-0">
-              <p className="text-sm font-bold truncate text-ink">{user?.full_name}</p>
+              <p className="text-sm font-bold truncate text-ink">{userName}</p>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-ink/50">
                 {user?.role}
               </p>

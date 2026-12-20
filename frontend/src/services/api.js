@@ -17,11 +17,11 @@ import { notificationsMock } from '../mocks/notificationsMock';
 import { settingsMock } from '../mocks/settingsMock';
 import { publicMock } from '../mocks/publicMock';
 
-const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
+export const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
 const API_BASE_URL =
   import.meta.env.VITE_API_URL ||
   import.meta.env.VITE_API_BASE_URL ||
-  'http://localhost:8000/api/v1';
+  'http://localhost:8002/api/v1';
 export const TOKEN_STORAGE_KEY = 'fg_access_token';
 
 export const http = axios.create({
@@ -95,9 +95,36 @@ export function getApiErrorMessage(err, fallback = 'Something went wrong') {
 
 const dataOf = (promise) => promise.then((r) => r.data);
 
+function normalizeUser(user) {
+  if (!user) return user;
+
+  const profileCompleted = user.role === 'admin' ||
+    (user.role === 'student' && Boolean(user.learner_id)) ||
+    (user.role === 'instructor' && Boolean(user.instructor_id));
+
+  return {
+    ...user,
+    full_name: user.full_name || user.name,
+    profile_completed: user.profile_completed ?? profileCompleted,
+    approval_status: user.approval_status ||
+      (user.role === 'instructor' ? (user.is_approved ? 'approved' : 'pending') : 'approved'),
+  };
+}
+
 export const authApi = {
-  register: (payload) =>
-    USE_MOCKS ? authMock.register(payload) : dataOf(http.post('/auth/register', payload)),
+  register: (payload) => {
+    if (USE_MOCKS) return authMock.register(payload);
+
+    const endpoint = {
+      student: '/auth/register/student',
+      instructor: '/auth/register/instructor',
+    }[payload.role];
+    if (!endpoint) throw new Error('Choose a valid account type');
+    const { full_name, email, phone, password } = payload;
+    return dataOf(
+      http.post(endpoint, { name: full_name, email, phone, password })
+    );
+  },
   login: (payload) => {
     if (USE_MOCKS) return authMock.login(payload);
     const form = new URLSearchParams();
@@ -109,25 +136,16 @@ export const authApi = {
       })
     );
   },
-  me: () => (USE_MOCKS ? authMock.me() : dataOf(http.get('/auth/me'))),
+  me: async () =>
+    normalizeUser(await (USE_MOCKS ? authMock.me() : dataOf(http.get('/auth/me')))),
   updateMe: (payload) =>
     USE_MOCKS ? authMock.updateMe(payload) : dataOf(http.put('/auth/me', payload)),
-  getMyLearnerProfile: () =>
-    USE_MOCKS ? authMock.getMyLearnerProfile() : dataOf(http.get('/learners/me')),
   createLearnerProfile: (payload) =>
-    USE_MOCKS ? authMock.createLearnerProfile(payload) : dataOf(http.post('/learners/me', payload)),
-  updateLearnerProfile: (payload) =>
-    USE_MOCKS ? authMock.createLearnerProfile(payload) : dataOf(http.put('/learners/me', payload)),
-  getMyInstructorProfile: () =>
-    USE_MOCKS ? authMock.getMyInstructorProfile() : dataOf(http.get('/instructors/me')),
+    USE_MOCKS ? authMock.createLearnerProfile(payload) : dataOf(http.post('/profiles/student', payload)),
   createInstructorProfile: (payload) =>
     USE_MOCKS
       ? authMock.createInstructorProfile(payload)
-      : dataOf(http.post('/instructors/me', payload)),
-  updateInstructorProfile: (payload) =>
-    USE_MOCKS
-      ? authMock.createInstructorProfile(payload)
-      : dataOf(http.put('/instructors/me', payload)),
+      : dataOf(http.post('/profiles/instructor', { gender: payload.gender })),
 };
 
 export const enquiriesApi = {

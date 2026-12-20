@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { UserCheck, Clock, Wallet, Plus, ArrowLeft, CheckCircle2, XCircle, CalendarOff } from 'lucide-react';
+import { UserCheck, Clock, Wallet, Plus, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import useAuth from '../hooks/useAuth';
 import useFetch from '../hooks/useFetch';
 import useLookups from '../hooks/useLookups';
 import useMutation from '../hooks/useMutation';
 import useTabParam from '../hooks/useTabParam';
-import { instructorsApi, lessonsApi, payrollApi } from '../services/api';
+import { lessonsApi } from '../services/api';
+import { adminApi } from '../services/adminApi';
 import { can } from '../services/roles';
 import { ROLES } from '../services/constants';
-import { formatINR, formatDate, formatTime, todayISO, toPaise } from '../services/format';
+import { formatRupees, formatDate, formatTime, todayISO } from '../services/format';
 import heroInstructors from '../assets/hero-instructors.svg';
 import spotEnquiry from '../assets/spot-enquiry.svg';
 import PageHeader from '../components/common/PageHeader';
@@ -19,10 +20,8 @@ import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
 import Table from '../components/common/Table';
 import Modal from '../components/common/Modal';
-import ConfirmDialog from '../components/common/ConfirmDialog';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
-import Textarea from '../components/common/Textarea';
 import ReassignLessons from '../components/common/ReassignLessons';
 import Skeleton from '../components/common/Skeleton';
 import EmptyState from '../components/common/EmptyState';
@@ -37,90 +36,87 @@ export default function Instructors() {
 
   const [activeTab, setActiveTab] = useTabParam(isInstructor ? 'payroll' : 'instructors');
   const [month, setMonth] = useState(today.slice(0, 7));
-  const [addOpen, setAddOpen] = useState(false);
-  const [rejectTarget, setRejectTarget] = useState(null);
-  const [rejectReason, setRejectReason] = useState('');
-  const [leaveOpen, setLeaveOpen] = useState(false);
-  const [reassignOpen, setReassignOpen] = useState(false);
-  const [newInst, setNewInst] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    gender: 'male',
-    shift: 'morning',
-    vehicle_types: ['car'],
-    hourly_rate_rupees: 250,
+  const [payoutOpen, setPayoutOpen] = useState(false);
+  const [payoutForm, setPayoutForm] = useState({
+    instructor_id: '',
+    period_start: `${today.slice(0, 7)}-01`,
+    period_end: today,
+    per_lesson_rate: '',
   });
-  const [leaveForm, setLeaveForm] = useState({ start_date: today, end_date: today, reason: '' });
+  const [reassignOpen, setReassignOpen] = useState(false);
 
-  const { learnerById, vehicleById } = useLookups({ includeLearners: isAdmin });
+  const { learnerById, vehicleById, instructorById } = useLookups({ includeLearners: isAdmin });
 
-  const instListRes = useFetch(() => instructorsApi.list({ include_all: true }), []);
-  const detailRes = useFetch(() => instructorsApi.get(id), [id], { enabled: Boolean(id) });
+  const instListRes = useFetch(() => adminApi.listInstructors(), [], { enabled: isAdmin });
+  const pendingListRes = useFetch(() => adminApi.listPendingInstructors(), [], { enabled: isAdmin });
+  const allLessonsRes = useFetch(() => adminApi.listLessons(), [], { enabled: isAdmin });
+  const detailRes = useFetch(
+    async () => {
+      const response = await adminApi.listInstructors();
+      return (response.items || []).find((instructor) => Number(instructor.id) === Number(id)) || null;
+    },
+    [id],
+    { enabled: Boolean(id) }
+  );
   const detailLessonsRes = useFetch(
-    () => lessonsApi.list({ instructor_id: id }),
+    async () => {
+      const response = await adminApi.listLessons();
+      return {
+        ...response,
+        items: (response.items || []).filter((lesson) => Number(lesson.instructor_id) === Number(id)),
+      };
+    },
     [id],
     { enabled: Boolean(id) }
   );
   const payrollRes = useFetch(
     () =>
       isAdmin
-        ? payrollApi.list({ month })
-        : payrollApi.getInstructor(user.instructor_id, { month }),
+        ? adminApi.listInstructorPaymentsForMonth(month)
+        : Promise.resolve({ items: [] }),
     [isAdmin, user?.instructor_id, month],
-    { enabled: Boolean(isAdmin || user?.instructor_id) }
+    { enabled: isAdmin }
   );
 
-  const approveMut = useMutation((instId) => instructorsApi.approve(instId), {
+  const approveMut = useMutation((instId) => adminApi.approveInstructor(instId), {
     successMessage: 'Instructor approved and now bookable!',
-    onSuccess: () => instListRes.refetch(),
-  });
-
-  const rejectMut = useMutation(({ instId, reason }) => instructorsApi.reject(instId, reason), {
-    successMessage: 'Instructor application rejected',
     onSuccess: () => {
-      setRejectTarget(null);
-      setRejectReason('');
       instListRes.refetch();
+      pendingListRes.refetch();
     },
   });
 
-  const createInstMut = useMutation(
-    (payload) =>
-      instructorsApi.create({
-        ...payload,
-        hourly_rate: toPaise(payload.hourly_rate_rupees),
-      }),
-    {
-      successMessage: 'Instructor added',
-      onSuccess: () => {
-        setAddOpen(false);
-        instListRes.refetch();
-      },
-    }
-  );
-
-  const markPaidMut = useMutation((payId) => payrollApi.update(payId, { status: 'paid' }), {
-    successMessage: 'Payroll marked as paid',
-    onSuccess: () => payrollRes.refetch(),
+  const createPayoutMut = useMutation((payload) => adminApi.createInstructorPayment({
+    instructor_id: Number(payload.instructor_id),
+    period_start: payload.period_start,
+    period_end: payload.period_end,
+    per_lesson_rate: Number(payload.per_lesson_rate),
+  }), {
+    successMessage: 'Instructor payout calculated from completed lessons',
+    onSuccess: () => {
+      setPayoutOpen(false);
+      setPayoutForm({
+        instructor_id: '',
+        period_start: `${today.slice(0, 7)}-01`,
+        period_end: today,
+        per_lesson_rate: '',
+      });
+      payrollRes.refetch();
+    },
   });
 
-  const addLeaveMut = useMutation(
-    ({ instId, payload }) => instructorsApi.addLeave(instId, payload),
+  const markPaidMut = useMutation(
+    (payId) => adminApi.updateInstructorPaymentStatus(payId, 'paid'),
     {
-      successMessage: 'Leave recorded',
-      onSuccess: () => {
-        setLeaveOpen(false);
-        detailRes.refetch();
-        instListRes.refetch();
-      },
+      successMessage: 'Instructor payment marked as paid',
+      onSuccess: () => payrollRes.refetch(),
     }
   );
 
   const reassignMut = useMutation(
     async (assignments) => {
-      for (const a of assignments) {
-        await lessonsApi.update(a.lesson_id, { instructor_id: a.new_instructor_id });
+      for (const assignment of assignments) {
+        await lessonsApi.update(assignment.lesson_id, { instructor_id: assignment.new_instructor_id });
       }
     },
     {
@@ -133,8 +129,16 @@ export default function Instructors() {
   );
 
   const allInstructors = instListRes.data?.items || [];
-  const approvedInstructors = allInstructors.filter((i) => i.approval_status === 'approved');
-  const pendingInstructors = allInstructors.filter((i) => i.approval_status === 'pending');
+  const allLessons = allLessonsRes.data?.items || [];
+  const pendingAccounts = pendingListRes.data?.items || [];
+  const pendingIds = new Set(pendingAccounts.map((item) => Number(item.instructor_id)));
+  const pendingInstructors = pendingAccounts.map((account) => ({
+    ...allInstructors.find((instructor) => Number(instructor.id) === Number(account.instructor_id)),
+    ...account,
+    id: account.instructor_id,
+  }));
+  const approvedInstructors = allInstructors.filter((instructor) => !pendingIds.has(Number(instructor.id)));
+  const payrollItems = payrollRes.data?.items || [];
 
   // Detail View (/instructors/:id)
   if (id) {
@@ -145,7 +149,12 @@ export default function Instructors() {
     );
 
     if (detailRes.loading) return <Skeleton variant="cards" rows={3} />;
-    if (!inst) return null;
+    if (detailRes.error) {
+      return <Card><p className="text-sm text-danger">{detailRes.error}</p></Card>;
+    }
+    if (!inst) {
+      return <Card><p className="text-sm text-ink/60">This instructor is not in the backend&apos;s approved instructor list.</p></Card>;
+    }
 
     return (
       <div className="space-y-6">
@@ -154,42 +163,24 @@ export default function Instructors() {
             <ArrowLeft className="h-4 w-4" /> Back to Instructors
           </Button>
           {isAdmin && (
-            <div className="flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                variant="warn"
-                onClick={async () => {
-                  await addLeaveMut.mutate({
-                    instId: inst.id,
-                    payload: { start_date: today, end_date: today, reason: 'Sick leave today' },
-                  });
-                  setReassignOpen(true);
-                }}
-              >
-                <CalendarOff className="h-4 w-4" /> Mark Sick Today & Reassign
-              </Button>
-              <Button size="sm" variant="primary" onClick={() => setLeaveOpen(true)}>
-                Add Leave
-              </Button>
-            </div>
+            <Button size="sm" variant="primary" onClick={() => setReassignOpen(true)} disabled={!todayScheduled.length}>
+              Reassign Today&apos;s Lessons
+            </Button>
           )}
         </div>
 
-        <Card title={inst.name} subtitle={`${inst.shift} shift · ${formatINR(inst.hourly_rate)}/hr`} accent>
+        <Card title={inst.name} subtitle={`Instructor #${inst.id}`} accent>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
             <div>
-              <p className="text-xs font-bold uppercase text-ink/60">Phone & Email</p>
+              <p className="text-xs font-bold uppercase text-ink/60">Phone</p>
               <p className="font-mono font-bold">{inst.phone}</p>
-              <p className="text-xs">{inst.email}</p>
             </div>
             <div>
-              <p className="text-xs font-bold uppercase text-ink/60">Licence & Exp</p>
-              <p className="font-mono font-bold">{inst.licence_number || '—'}</p>
-              <p className="text-xs">{inst.experience_years || 0} years</p>
+              <p className="text-xs font-bold uppercase text-ink/60">Gender</p>
+              <p className="font-bold capitalize">{inst.gender || 'Not provided'}</p>
             </div>
             <div>
-              <p className="text-xs font-bold uppercase text-ink/60">Vehicles & Status</p>
-              <p className="font-bold capitalize">{(inst.vehicle_types || []).join(', ')}</p>
+              <p className="text-xs font-bold uppercase text-ink/60">Status</p>
               <Badge status={inst.status} className="mt-1" />
             </div>
           </div>
@@ -212,44 +203,13 @@ export default function Instructors() {
             </div>
           </Card>
 
-          <Card title="Leave Calendar" accent>
-            {(inst.leaves || []).length === 0 ? (
-              <p className="text-sm text-ink/60">No leaves recorded.</p>
-            ) : (
-              <div className="space-y-2">
-                {inst.leaves.map((lv) => (
-                  <div key={lv.id} className="flex items-center justify-between rounded-xl border border-ink/12 bg-paper p-3 text-sm">
-                    <div>
-                      <p className="font-mono font-bold">
-                        {formatDate(lv.start_date)} → {formatDate(lv.end_date)}
-                      </p>
-                      <p className="text-xs text-ink/70">{lv.reason}</p>
-                    </div>
-                    <Badge status={lv.status} />
-                  </div>
-                ))}
-              </div>
-            )}
+          <Card title="Instructor Data Availability" accent>
+            <p className="text-sm leading-6 text-ink/70">
+              The current backend provides instructor contact/status records, lesson assignments, approval, and calculated payments.
+              It does not expose instructor leave, shift, licence, or hourly-rate records.
+            </p>
           </Card>
         </div>
-
-        <Modal open={leaveOpen} onClose={() => setLeaveOpen(false)} title="Record Instructor Leave" size="sm">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              addLeaveMut.mutate({ instId: inst.id, payload: leaveForm });
-            }}
-            className="space-y-4"
-          >
-            <Input label="Start Date" type="date" value={leaveForm.start_date} onChange={(e) => setLeaveForm((p) => ({ ...p, start_date: e.target.value }))} required />
-            <Input label="End Date" type="date" value={leaveForm.end_date} onChange={(e) => setLeaveForm((p) => ({ ...p, end_date: e.target.value }))} required />
-            <Textarea label="Reason" value={leaveForm.reason} onChange={(e) => setLeaveForm((p) => ({ ...p, reason: e.target.value }))} />
-            <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setLeaveOpen(false)}>Cancel</Button>
-              <Button type="submit" variant="primary" loading={addLeaveMut.loading}>Save Leave</Button>
-            </div>
-          </form>
-        </Modal>
 
         <Modal open={reassignOpen} onClose={() => setReassignOpen(false)} title={`Reassign ${inst.name}'s Lessons Today`}>
           <ReassignLessons
@@ -277,16 +237,9 @@ export default function Instructors() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={isInstructor ? 'My Pay & Leave' : 'Instructors & Payroll'}
-        subtitle="Manage driving instructors, approvals, shifts, sick-day reassignment and monthly pay."
+        title={isInstructor ? 'My Pay' : 'Instructors & Payroll'}
+        subtitle="Review instructor profiles, pending approvals, lesson-based payments, and payout status."
         illustration={heroInstructors}
-        actions={
-          isAdmin && (
-            <Button variant="primary" onClick={() => setAddOpen(true)}>
-              <Plus className="h-4 w-4" /> Add Instructor
-            </Button>
-          )
-        }
       />
 
       <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
@@ -294,6 +247,13 @@ export default function Instructors() {
       {activeTab === 'instructors' && isAdmin && (
         instListRes.loading ? (
           <Skeleton variant="cards" rows={6} />
+        ) : instListRes.error ? (
+          <Card><p className="text-sm text-danger">{instListRes.error}</p></Card>
+        ) : approvedInstructors.length === 0 ? (
+          <EmptyState
+            title="No instructor profiles yet"
+            description="Instructor profiles from the backend will appear here after registration. Pending profiles are listed under Pending Approvals."
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {approvedInstructors.map((inst) => (
@@ -312,18 +272,19 @@ export default function Instructors() {
                       <p className="font-mono text-xs text-ink/70">{inst.phone}</p>
                     </div>
                   </div>
-                  <Badge color={inst.on_leave_today ? 'warn' : inst.status === 'available' ? 'accent' : 'muted'}>
-                    {inst.on_leave_today ? 'On Leave' : inst.status}
+                  <Badge color={inst.status === 'available' ? 'accent' : 'muted'}>
+                    {inst.status || 'Active'}
                   </Badge>
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs font-bold">
-                  <Badge color="lilac">{inst.shift} shift</Badge>
-                  <Badge color="info">{inst.gender}</Badge>
-                  <Badge color="muted">{(inst.vehicle_types || []).join(' / ')}</Badge>
+                  {inst.gender && <Badge color="info">{inst.gender}</Badge>}
+                  <Badge color="muted">Instructor #{inst.id}</Badge>
                 </div>
                 <div className="flex items-center justify-between pt-2 border-t-2 border-ink/15 text-xs font-bold">
-                  <span>{inst.lessons_today} lessons today</span>
-                  <span className="font-mono">{formatINR(inst.hourly_rate)}/hr</span>
+                  <span>
+                    {allLessons.filter((lesson) => Number(lesson.instructor_id) === Number(inst.id)).length} lessons assigned
+                  </span>
+                  <span>View schedule</span>
                 </div>
               </div>
             ))}
@@ -332,7 +293,11 @@ export default function Instructors() {
       )}
 
       {activeTab === 'approvals' && isAdmin && (
-        pendingInstructors.length === 0 ? (
+        pendingListRes.loading ? (
+          <Skeleton variant="cards" rows={3} />
+        ) : pendingListRes.error ? (
+          <Card><p className="text-sm text-danger">{pendingListRes.error}</p></Card>
+        ) : pendingInstructors.length === 0 ? (
           <EmptyState
             title="No pending instructor applications"
             description="All submitted instructor profiles have been reviewed."
@@ -351,20 +316,12 @@ export default function Instructors() {
                     <dd className="font-bold capitalize">{inst.gender}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-bold uppercase text-ink/60">Licence No.</dt>
-                    <dd className="font-mono font-bold">{inst.licence_number}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs font-bold uppercase text-ink/60">Experience</dt>
-                    <dd className="font-bold">{inst.experience_years} years</dd>
-                  </div>
-                  <div>
                     <dt className="text-xs font-bold uppercase text-ink/60">Vehicles</dt>
-                    <dd className="font-bold capitalize">{(inst.vehicle_types || []).join(', ')}</dd>
+                    <dd className="font-bold capitalize">{(inst.vehicle_types || []).join(', ') || 'Not provided'}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-bold uppercase text-ink/60">Preferred Shift</dt>
-                    <dd className="font-bold capitalize">{inst.shift}</dd>
+                    <dt className="text-xs font-bold uppercase text-ink/60">Instructor ID</dt>
+                    <dd className="font-mono font-bold">{inst.instructor_id}</dd>
                   </div>
                 </dl>
                 <div className="flex flex-wrap gap-2">
@@ -376,13 +333,6 @@ export default function Instructors() {
                   >
                     <CheckCircle2 className="h-4 w-4" /> Approve
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="danger"
-                    onClick={() => setRejectTarget(inst)}
-                  >
-                    <XCircle className="h-4 w-4" /> Reject
-                  </Button>
                 </div>
               </Card>
             ))}
@@ -392,6 +342,13 @@ export default function Instructors() {
 
       {activeTab === 'payroll' && (
         <div className="space-y-4">
+          {!isAdmin && (
+            <Card>
+              <p className="text-sm text-ink/70">
+                Instructor payment records are currently available to administrators only; the backend does not expose a self-service instructor payroll endpoint.
+              </p>
+            </Card>
+          )}
           <div className="flex flex-wrap items-end justify-between gap-3">
             <Input
               label="Payroll Month"
@@ -400,21 +357,31 @@ export default function Instructors() {
               onChange={(e) => setMonth(e.target.value)}
               wrapperClass="max-w-[200px]"
             />
+            {isAdmin && (
+              <Button variant="primary" onClick={() => setPayoutOpen(true)}>
+                <Plus className="h-4 w-4" /> Calculate Payout
+              </Button>
+            )}
           </div>
           {payrollRes.loading ? (
             <Skeleton rows={5} />
+          ) : isAdmin && payrollRes.error ? (
+            <Card><p className="text-sm text-danger">{payrollRes.error}</p></Card>
           ) : (
             <Table
-              data={payrollRes.data?.items || []}
+              data={payrollItems.map((payment) => ({
+                ...payment,
+                instructor_name: instructorById[Number(payment.instructor_id)]?.name || `Instructor #${payment.instructor_id}`,
+              }))}
               columns={[
                 ...(!isInstructor
                   ? [{ key: 'instructor_name', label: 'Instructor', sortable: true }]
                   : []),
-                { key: 'month', label: 'Month', render: (r) => <span className="font-mono font-bold">{r.month}</span> },
-                { key: 'lessons_count', label: 'Lessons', sortable: true },
-                { key: 'hours_taught', label: 'Hours', sortable: true, render: (r) => <span className="font-mono">{r.hours_taught} hrs</span> },
-                { key: 'rate', label: 'Hourly Rate', render: (r) => <span className="font-mono">{formatINR(r.rate)}</span> },
-                { key: 'amount', label: 'Total Pay', sortable: true, render: (r) => <span className="font-mono font-extrabold">{formatINR(r.amount)}</span> },
+                { key: 'period_start', label: 'Period Start', render: (r) => <span className="font-mono">{formatDate(r.period_start)}</span> },
+                { key: 'period_end', label: 'Period End', render: (r) => <span className="font-mono">{formatDate(r.period_end)}</span> },
+                { key: 'completed_lessons', label: 'Completed Lessons', sortable: true },
+                { key: 'per_lesson_rate', label: 'Rate / Lesson', render: (r) => <span className="font-mono">{formatRupees(r.per_lesson_rate)}</span> },
+                { key: 'amount', label: 'Total Pay', sortable: true, render: (r) => <span className="font-mono font-extrabold">{formatRupees(r.amount)}</span> },
                 { key: 'status', label: 'Status', render: (r) => <Badge status={r.status} /> },
                 ...(isAdmin
                   ? [
@@ -443,68 +410,59 @@ export default function Instructors() {
         </div>
       )}
 
-      <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Add Instructor">
+      <Modal open={payoutOpen} onClose={() => setPayoutOpen(false)} title="Calculate Instructor Payout">
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            createInstMut.mutate(newInst);
+          onSubmit={(event) => {
+            event.preventDefault();
+            createPayoutMut.mutate(payoutForm);
           }}
           className="space-y-4"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input label="Full Name" required value={newInst.name} onChange={(e) => setNewInst((p) => ({ ...p, name: e.target.value }))} />
-            <Input label="Phone" required value={newInst.phone} onChange={(e) => setNewInst((p) => ({ ...p, phone: e.target.value }))} />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Select
-              label="Gender"
-              value={newInst.gender}
-              onChange={(e) => setNewInst((p) => ({ ...p, gender: e.target.value }))}
-              options={[
-                { value: 'male', label: 'Male' },
-                { value: 'female', label: 'Female' },
-              ]}
-            />
-            <Select
-              label="Shift"
-              value={newInst.shift}
-              onChange={(e) => setNewInst((p) => ({ ...p, shift: e.target.value }))}
-              options={[
-                { value: 'morning', label: 'Morning' },
-                { value: 'evening', label: 'Evening' },
-              ]}
+          <Select
+            label="Instructor"
+            required
+            value={payoutForm.instructor_id}
+            onChange={(event) => setPayoutForm((current) => ({ ...current, instructor_id: event.target.value }))}
+            options={approvedInstructors.map((instructor) => ({
+              value: String(instructor.id),
+              label: instructor.name,
+            }))}
+            placeholder="Select instructor"
+          />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Input
+              label="Period Start"
+              type="date"
+              required
+              value={payoutForm.period_start}
+              onChange={(event) => setPayoutForm((current) => ({ ...current, period_start: event.target.value }))}
             />
             <Input
-              label="Hourly Rate (₹)"
-              type="number"
-              value={newInst.hourly_rate_rupees}
-              onChange={(e) => setNewInst((p) => ({ ...p, hourly_rate_rupees: e.target.value }))}
+              label="Period End"
+              type="date"
+              required
+              value={payoutForm.period_end}
+              onChange={(event) => setPayoutForm((current) => ({ ...current, period_end: event.target.value }))}
             />
           </div>
+          <Input
+            label="Rate per Completed Lesson (₹)"
+            type="number"
+            min="0.01"
+            step="0.01"
+            required
+            value={payoutForm.per_lesson_rate}
+            onChange={(event) => setPayoutForm((current) => ({ ...current, per_lesson_rate: event.target.value }))}
+          />
+          <p className="text-xs text-ink/60">
+            The backend calculates the payout from completed lessons within the selected period.
+          </p>
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setAddOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="primary" loading={createInstMut.loading}>Save Instructor</Button>
+            <Button variant="secondary" onClick={() => setPayoutOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" loading={createPayoutMut.loading}>Calculate</Button>
           </div>
         </form>
       </Modal>
-
-      <ConfirmDialog
-        open={Boolean(rejectTarget)}
-        onClose={() => setRejectTarget(null)}
-        onConfirm={() => rejectMut.mutate({ instId: rejectTarget.id, reason: rejectReason })}
-        loading={rejectMut.loading}
-        title={`Reject ${rejectTarget?.name}?`}
-        message="Provide a clear reason so the instructor knows why their application was rejected."
-        confirmLabel="Reject Application"
-      >
-        <Textarea
-          label="Rejection Reason"
-          required
-          value={rejectReason}
-          onChange={(e) => setRejectReason(e.target.value)}
-          placeholder="e.g. Driving licence number could not be verified"
-        />
-      </ConfirmDialog>
     </div>
   );
 }
