@@ -98,7 +98,6 @@ Driving-School-Management-System/
 └── README.md
 ```
 
-
 ## Getting Started
 
 ### Option A: Frontend Full-Feature Demo (Mock Mode — Recommended for Quick Evaluation)
