@@ -6,21 +6,18 @@ import Badge from './Badge';
 
 export default function LicenceStepper({ licence }) {
   if (!licence) return null;
-  const stageIdx = LICENCE_STAGES.findIndex((s) => s.key === licence.stage);
+  const stageIdx = Math.max(
+    0,
+    LICENCE_STAGES.findIndex((s) => s.key === licence.stage)
+  );
   const ll = getLlStatus(licence);
 
   return (
     <div className="space-y-4">
-      {stageIdx >= 0 ? (
-        <Stepper
-          steps={LICENCE_STAGES.slice(0, 7).map((s) => s.label)}
-          currentStep={Math.min(6, stageIdx)}
-        />
-      ) : (
-        <p className="text-sm text-ink/60">
-          The backend status is <Badge status={licence.stage} /> and does not map to the legacy licence-stage workflow.
-        </p>
-      )}
+      <Stepper
+        steps={LICENCE_STAGES.slice(0, 7).map((s) => s.label)}
+        currentStep={Math.min(6, stageIdx)}
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="rounded-xl border border-ink/10 bg-paper p-3.5">

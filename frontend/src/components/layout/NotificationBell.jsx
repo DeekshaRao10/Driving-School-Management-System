@@ -5,7 +5,7 @@ import { useNotifications } from '../../context/NotificationContext';
 import { formatDateTime } from '../../services/format';
 
 export default function NotificationBell() {
-  const { notifications, unreadCount, markRead, markAllRead, available } = useNotifications();
+  const { notifications, unreadCount, markRead, markAllRead } = useNotifications();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
   const navigate = useNavigate();
@@ -25,9 +25,7 @@ export default function NotificationBell() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        aria-label={available
-          ? `Notifications (${unreadCount} unread)`
-          : 'Notifications unavailable'}
+        aria-label={`Notifications (${unreadCount} unread)`}
         className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 bg-white shadow-sm hover:bg-muted/60 transition-colors cursor-pointer"
       >
         <Bell className="h-5 w-5 text-ink/80" />
@@ -54,11 +52,7 @@ export default function NotificationBell() {
           </div>
           <div className="max-h-80 overflow-y-auto divide-y divide-ink/10">
             {recent.length === 0 ? (
-              <p className="p-4 text-center text-sm text-ink/55">
-                {available
-                  ? 'All caught up!'
-                  : 'Notifications are not supported by the connected backend.'}
-              </p>
+              <p className="p-4 text-center text-sm text-ink/55">All caught up!</p>
             ) : (
               recent.map((n) => (
                 <button

@@ -8,7 +8,6 @@ import {
   vehiclesApi,
   learnersApi,
   settingsApi,
-  USE_MOCKS,
 } from '../services/api';
 import { DEFAULT_SETTINGS, ROLES } from '../services/constants';
 
@@ -30,9 +29,7 @@ export default function useLookups({ includeLearners = true } = {}) {
   const learnersRes = useFetch(() => learnersApi.list(), [], {
     enabled: Boolean(includeLearners && isAdmin),
   });
-  const settingsRes = useFetch(() => settingsApi.get(), [], {
-    enabled: Boolean(isAdmin && USE_MOCKS),
-  });
+  const settingsRes = useFetch(() => settingsApi.get(), [], { enabled: isAdmin });
 
   const courses = useMemo(() => coursesRes.data?.items || [], [coursesRes.data]);
   const instructors = useMemo(() => instructorsRes.data?.items || [], [instructorsRes.data]);
@@ -55,7 +52,7 @@ export default function useLookups({ includeLearners = true } = {}) {
       vehiclesRes.refetch();
     }
     if (includeLearners && isAdmin) learnersRes.refetch();
-    if (isAdmin && USE_MOCKS) settingsRes.refetch();
+    if (isAdmin) settingsRes.refetch();
   };
 
   return {

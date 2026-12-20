@@ -37,6 +37,11 @@ export const learnerProfileSchema = z.object({
 
 export const instructorProfileSchema = z.object({
   gender: z.enum(['male', 'female', 'other'], { required_error: 'Select gender' }),
+  licence_number: z.string().trim().min(6, 'Enter a valid driving licence number'),
+  experience_years: z.coerce.number().min(0, 'Cannot be negative').max(50),
+  vehicle_types: z.array(z.enum(['car', 'scooter'])).min(1, 'Select at least one vehicle type'),
+  shift: z.enum(['morning', 'evening']),
+  address: z.string().trim().min(5, 'Address is required'),
 });
 
 export const enquirySchema = z.object({

@@ -1,12 +1,11 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { notificationsApi, USE_MOCKS } from '../services/api';
+import { notificationsApi } from '../services/api';
 import useAuth from '../hooks/useAuth';
 
 const NotificationContext = createContext({
   notifications: [],
   unreadCount: 0,
   loading: false,
-  available: false,
   refresh: () => {},
   markRead: () => {},
   markAllRead: () => {},
@@ -15,17 +14,11 @@ const NotificationContext = createContext({
 export function NotificationProvider({ children }) {
   const { user, isAuthenticated } = useAuth();
   const userId = user?.id;
-  const available = USE_MOCKS;
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
 
   const refresh = useCallback(async () => {
-    if (!available) {
-      setNotifications([]);
-      setUnreadCount(0);
-      return;
-    }
     if (!isAuthenticated || !userId) {
       setNotifications([]);
       setUnreadCount(0);
@@ -39,11 +32,11 @@ export function NotificationProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  }, [available, isAuthenticated, userId]);
+  }, [isAuthenticated, userId]);
 
   useEffect(() => {
     let active = true;
-    if (!available || !isAuthenticated || !userId) return undefined;
+    if (!isAuthenticated || !userId) return undefined;
     notificationsApi
       .list(userId)
       .then((res) => {
@@ -55,7 +48,7 @@ export function NotificationProvider({ children }) {
     return () => {
       active = false;
     };
-  }, [available, isAuthenticated, userId]);
+  }, [isAuthenticated, userId]);
 
   const markRead = useCallback(async (id) => {
     await notificationsApi.markRead(id);
@@ -74,7 +67,7 @@ export function NotificationProvider({ children }) {
 
   return (
     <NotificationContext.Provider
-      value={{ notifications, unreadCount, loading, available, refresh, markRead, markAllRead }}
+      value={{ notifications, unreadCount, loading, refresh, markRead, markAllRead }}
     >
       {children}
     </NotificationContext.Provider>

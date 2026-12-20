@@ -3,6 +3,8 @@ import { Navigate } from 'react-router-dom';
 import { Clock, XCircle, RefreshCw, LogOut } from 'lucide-react';
 import toast from 'react-hot-toast';
 import useAuth from '../../hooks/useAuth';
+import useFetch from '../../hooks/useFetch';
+import { authApi } from '../../services/api';
 import { getHomeRoute } from '../../services/roles';
 import logoSvg from '../../assets/logo.svg';
 import Button from '../common/Button';
@@ -11,6 +13,12 @@ import Badge from '../common/Badge';
 export default function PendingApproval() {
   const { user, refreshUser, logout } = useAuth();
   const [checking, setChecking] = useState(false);
+
+  const { data: profile } = useFetch(
+    () => authApi.getMyInstructorProfile(),
+    [user?.id],
+    { enabled: Boolean(user?.role === 'instructor' && user?.profile_completed) }
+  );
 
   if (!user) return <Navigate to="/signin" replace />;
   if (user.role !== 'instructor' || user.approval_status === 'approved') {
@@ -74,6 +82,44 @@ export default function PendingApproval() {
             </div>
           </div>
         </div>
+
+        {profile && (
+          <div className="rounded-2xl border border-ink/10 bg-paper p-5 space-y-3">
+            <h2 className="font-display text-xs font-extrabold uppercase tracking-wider text-ink/55">
+              Submitted Profile (Read-Only)
+            </h2>
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div>
+                <dt className="text-xs font-semibold text-ink/55">Name</dt>
+                <dd className="font-bold">{profile.name}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold text-ink/55">Phone</dt>
+                <dd className="font-mono font-bold">{profile.phone}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold text-ink/55">Licence Number</dt>
+                <dd className="font-mono font-bold">{profile.licence_number}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold text-ink/55">Experience</dt>
+                <dd className="font-bold">{profile.experience_years} years</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold text-ink/55">Shift</dt>
+                <dd className="font-bold capitalize">{profile.shift}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold text-ink/55">Vehicle Types</dt>
+                <dd className="font-bold capitalize">{(profile.vehicle_types || []).join(', ')}</dd>
+              </div>
+              <div className="sm:col-span-2">
+                <dt className="text-xs font-semibold text-ink/55">Address</dt>
+                <dd className="font-medium">{profile.address}</dd>
+              </div>
+            </dl>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button variant="primary" onClick={handleRefresh} loading={checking}>

@@ -1,155 +1,194 @@
-import { Download, IndianRupee, Users, Car, CalendarClock } from 'lucide-react';
-import { adminApi } from '../../services/adminApi';
-import { formatRupees } from '../../services/format';
+import { useState } from 'react';
+import { Download, Printer } from 'lucide-react';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
+import { reportsApi } from '../../services/api';
+import { formatINR } from '../../services/format';
 import { exportToCsv } from '../../services/csv';
 import useFetch from '../../hooks/useFetch';
+import spotRupee from '../../assets/spot-rupee.svg';
+import spotLicence from '../../assets/spot-licence.svg';
+import spotCar from '../../assets/spot-car.svg';
+import spotEnquiry from '../../assets/spot-enquiry.svg';
 import Card from '../common/Card';
 import Button from '../common/Button';
+import DateRangePicker from '../common/DateRangePicker';
 import StatCard from './StatCard';
+import Table from '../common/Table';
 import Skeleton from '../common/Skeleton';
 
-function percentage(value, total) {
-  if (!total) return 0;
-  return Math.round((value / total) * 100);
-}
-
 export default function ReportsPanel() {
-  const reportRes = useFetch(() => adminApi.getReportOverview(), []);
+  const [period, setPeriod] = useState('month');
+  const [range, setRange] = useState({ from: '', to: '' });
 
-  if (reportRes.loading) return <Skeleton variant="cards" rows={4} />;
-  if (reportRes.error) {
-    return (
-      <Card>
-        <h2 className="font-display text-xl font-extrabold">Reports unavailable</h2>
-        <p className="mt-2 text-sm text-danger">{reportRes.error}</p>
-        <p className="mt-2 text-sm text-ink/60">
-          The report requires the admin reports endpoint from the configured backend.
-        </p>
-      </Card>
-    );
-  }
+  const summaryRes = useFetch(
+    () =>
+      reportsApi.summary({
+        period,
+        from: period === 'custom' ? range.from : undefined,
+        to: period === 'custom' ? range.to : undefined,
+      }),
+    [period, range.from, range.to]
+  );
+  const byCourseRes = useFetch(() => reportsApi.incomeByCourse(), []);
+  const vehCostRes = useFetch(() => reportsApi.vehicleCosts(), []);
+  const passRes = useFetch(() => reportsApi.passRate(), []);
+  const convRes = useFetch(() => reportsApi.enquiryConversion(), []);
+  const bdRes = useFetch(() => reportsApi.breakdowns(), []);
 
-  const report = reportRes.data;
-  const reportRows = [
-    { metric: 'Total learners', value: report.total_learners },
-    { metric: 'Total instructors', value: report.total_instructors },
-    { metric: 'Total vehicles', value: report.total_vehicles },
-    { metric: 'Total lessons', value: report.total_lessons },
-    { metric: 'Completed lessons', value: report.completed_lessons },
-    { metric: 'Scheduled lessons', value: report.scheduled_lessons },
-    { metric: 'Total enquiries', value: report.total_enquiries },
-    { metric: 'New enquiries', value: report.new_enquiries },
-    { metric: 'Total revenue (INR)', value: report.total_revenue },
-    { metric: 'Vehicle expenses (INR)', value: report.total_vehicle_expenses },
-    { metric: 'Instructor payments (INR)', value: report.total_instructor_payments },
-    { metric: 'Pending instructor payments (INR)', value: report.pending_instructor_payments },
-    { metric: 'Pending documents', value: report.pending_documents },
-  ];
+  if (summaryRes.loading) return <Skeleton variant="cards" rows={4} />;
+
+  const summary = summaryRes.data;
+  const vehicleCosts = vehCostRes.data?.items || [];
+  const pass = passRes.data;
+
+  const handleExportVehicleCosts = () => {
+    exportToCsv('firstgear-vehicle-costs.csv', vehicleCosts, [
+      { key: 'vehicle_number', label: 'Vehicle' },
+      { key: 'vehicle_type', label: 'Type' },
+      { key: 'lessons_completed', label: 'Lessons' },
+      { key: 'fuel_cost', label: 'Fuel (INR)', accessor: (r) => (r.fuel_cost / 100).toFixed(2) },
+      { key: 'service_cost', label: 'Service (INR)', accessor: (r) => (r.service_cost / 100).toFixed(2) },
+      { key: 'repair_cost', label: 'Repairs (INR)', accessor: (r) => (r.repair_cost / 100).toFixed(2) },
+      { key: 'total_cost', label: 'Total Cost (INR)', accessor: (r) => (r.total_cost / 100).toFixed(2) },
+    ]);
+  };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-primary">
-            Live backend totals
-          </p>
-          <h1 className="mt-1 font-display text-2xl font-extrabold text-ink sm:text-3xl">
-            School Reports
-          </h1>
-          <p className="mt-1 text-sm font-medium text-ink/60">
-            Operational and financial totals returned by the admin reports API.
-          </p>
+      <div className="flex flex-wrap items-end justify-between gap-4 no-print">
+        <div className="flex flex-wrap items-center gap-2">
+          {['today', 'week', 'month', 'custom'].map((p) => (
+            <Button
+              key={p}
+              size="sm"
+              variant={period === p ? 'primary' : 'secondary'}
+              onClick={() => setPeriod(p)}
+            >
+              {p === 'today' ? 'Today' : p === 'week' ? 'Last 7 Days' : p === 'month' ? 'This Month' : 'Custom'}
+            </Button>
+          ))}
         </div>
-        <Button
-          size="sm"
-          variant="accent"
-          onClick={() => exportToCsv('firstgear-admin-report.csv', reportRows, [
-            { key: 'metric', label: 'Metric' },
-            { key: 'value', label: 'Value' },
-          ])}
-        >
-          <Download className="h-4 w-4" /> Export CSV
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="accent" onClick={handleExportVehicleCosts}>
+            <Download className="h-4 w-4" /> Export CSV
+          </Button>
+          <Button size="sm" variant="secondary" onClick={() => window.print()}>
+            <Printer className="h-4 w-4" /> Print Report
+          </Button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {period === 'custom' && (
+        <DateRangePicker from={range.from} to={range.to} onChange={setRange} />
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard label="Period Income" value={formatINR(summary?.total_income || 0)} art={spotRupee} tone="auburn" />
+        <StatCard label="Dues Outstanding" value={formatINR(summary?.dues_total || 0)} art={spotEnquiry} tone="blush" />
         <StatCard
-          label="Total Revenue"
-          value={formatRupees(report.total_revenue)}
-          hint="Paid learner payments"
-          icon={IndianRupee}
-          tone="auburn"
+          label="First-Attempt Pass Rate"
+          value={`${pass?.first_attempt_rate ?? 0}%`}
+          hint={`${pass?.first_attempt_passed ?? 0}/${pass?.first_attempt_total ?? 0} first attempts`}
+          art={spotLicence}
         />
         <StatCard
-          label="Vehicle Expenses"
-          value={formatRupees(report.total_vehicle_expenses)}
-          hint="Recorded fleet expenses"
-          icon={Car}
-        />
-        <StatCard
-          label="Instructor Payments"
-          value={formatRupees(report.total_instructor_payments)}
-          hint={`${formatRupees(report.pending_instructor_payments)} pending`}
-          icon={IndianRupee}
-        />
-        <StatCard
-          label="Learners"
-          value={report.total_learners}
-          hint={`${report.total_instructors} instructors · ${report.total_vehicles} vehicles`}
-          icon={Users}
+          label="Overall RTO Pass Rate"
+          value={`${pass?.overall_rate ?? 0}%`}
+          hint={`${pass?.total_passed ?? 0}/${pass?.total_completed ?? 0} tests`}
+          art={spotCar}
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <Card title="Lesson Operations" subtitle={`${report.total_lessons} lessons recorded`} accent>
-          <div className="space-y-4">
-            <div>
-              <div className="mb-1.5 flex justify-between text-sm">
-                <span className="font-semibold">Completed</span>
-                <span className="font-mono font-bold">
-                  {report.completed_lessons} / {report.total_lessons}
-                </span>
-              </div>
-              <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full rounded-full bg-accent"
-                  style={{ width: `${percentage(report.completed_lessons, report.total_lessons)}%` }}
-                />
-              </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card title="Income by Source & Method" accent>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div className="space-y-2">
+              <p className="text-xs font-extrabold uppercase text-ink/55">By Source</p>
+              {(summary?.by_source || []).map((s) => (
+                <div key={s.source} className="flex justify-between rounded-xl border border-ink/10 bg-paper px-3.5 py-2.5">
+                  <span className="font-bold capitalize">{s.source.replace('_', ' ')}</span>
+                  <span className="font-mono font-extrabold">{formatINR(s.amount)}</span>
+                </div>
+              ))}
             </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-ink/10 bg-paper p-4">
-                <div className="flex items-center gap-2 text-xs font-extrabold uppercase text-ink/55">
-                  <CalendarClock className="h-4 w-4" /> Scheduled
+            <div className="space-y-2">
+              <p className="text-xs font-extrabold uppercase text-ink/55">By Method</p>
+              {(summary?.by_method || []).map((m) => (
+                <div key={m.method} className="flex justify-between rounded-xl border border-ink/10 bg-paper px-3.5 py-2.5">
+                  <span className="font-bold uppercase">{m.method}</span>
+                  <span className="font-mono font-extrabold">{formatINR(m.amount)}</span>
                 </div>
-                <p className="mt-2 font-mono text-2xl font-extrabold">{report.scheduled_lessons}</p>
-              </div>
-              <div className="rounded-xl border border-ink/10 bg-paper p-4">
-                <div className="flex items-center gap-2 text-xs font-extrabold uppercase text-ink/55">
-                  <Users className="h-4 w-4" /> New Enquiries
-                </div>
-                <p className="mt-2 font-mono text-2xl font-extrabold">{report.new_enquiries}</p>
-              </div>
+              ))}
             </div>
           </div>
         </Card>
 
-        <Card title="Items Requiring Attention" subtitle="Current pending records" accent>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {[
-              { label: 'New enquiries', value: report.new_enquiries },
-              { label: 'Pending documents', value: report.pending_documents },
-              { label: 'Pending instructor payouts', value: formatRupees(report.pending_instructor_payments) },
-              { label: 'Scheduled lessons', value: report.scheduled_lessons },
-            ].map((item) => (
-              <div key={item.label} className="rounded-xl border border-ink/10 bg-paper p-4">
-                <p className="text-xs font-extrabold uppercase tracking-wide text-ink/55">{item.label}</p>
-                <p className="mt-2 font-mono text-xl font-extrabold">{item.value}</p>
+        <Card title="Income by Course" accent>
+          <div className="h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={(byCourseRes.data?.items || []).map((c) => ({
+                  name: c.course,
+                  income: Math.round(c.amount / 100),
+                }))}
+              >
+                <XAxis dataKey="name" tick={{ fontSize: 11, fontWeight: 600, fill: '#1C1917' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#57534E' }} />
+                <Tooltip formatter={(v) => `₹${Number(v).toLocaleString('en-IN')}`} />
+                <Bar dataKey="income" fill="#A52A2A" radius={[8, 8, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card title="Enquiry → Learner Conversion by Source" accent>
+          <div className="space-y-2.5">
+            {(convRes.data?.items || []).map((c) => (
+              <div key={c.source} className="flex items-center justify-between rounded-xl border border-ink/10 bg-paper px-3.5 py-2.5 text-sm">
+                <span className="font-bold uppercase">{c.source.replace('_', ' ')}</span>
+                <span className="font-mono font-extrabold">
+                  {c.converted} / {c.total} ({c.rate}%)
+                </span>
               </div>
             ))}
           </div>
         </Card>
+
+        <Card title="Breakdowns per Vehicle" accent>
+          {(bdRes.data?.items || []).length === 0 ? (
+            <p className="text-sm text-ink/60">No breakdowns logged.</p>
+          ) : (
+            <div className="h-48 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={bdRes.data?.items || []}>
+                  <XAxis dataKey="vehicle_number" tick={{ fontSize: 11, fontWeight: 600, fill: '#1C1917' }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#57534E' }} />
+                  <Tooltip />
+                  <Bar dataKey="count" fill="#A52A2A" radius={[8, 8, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </Card>
       </div>
+
+      <Card title="Fleet Running Cost & Lessons per Vehicle" accent>
+        <Table
+          data={vehicleCosts}
+          keyField="vehicle_id"
+          columns={[
+            { key: 'vehicle_number', label: 'Vehicle', sortable: true },
+            { key: 'vehicle_type', label: 'Type', sortable: true },
+            { key: 'lessons_completed', label: 'Lessons', sortable: true },
+            { key: 'fuel_cost', label: 'Fuel', sortable: true, render: (r) => <span className="font-mono">{formatINR(r.fuel_cost)}</span> },
+            { key: 'service_cost', label: 'Services', sortable: true, render: (r) => <span className="font-mono">{formatINR(r.service_cost)}</span> },
+            { key: 'repair_cost', label: 'Repairs', sortable: true, render: (r) => <span className="font-mono">{formatINR(r.repair_cost)}</span> },
+            { key: 'total_cost', label: 'Total Cost', sortable: true, render: (r) => <span className="font-mono font-extrabold">{formatINR(r.total_cost)}</span> },
+          ]}
+        />
+      </Card>
     </div>
   );
 }

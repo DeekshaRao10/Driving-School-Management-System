@@ -26,9 +26,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen bg-paper flex">
       {/* Desktop Sidebar */}
-      <aside
-        className="hidden lg:block w-64 shrink-0 border-r border-ink/12 bg-card sticky top-0 h-screen no-print"
-      >
+      <aside className="hidden lg:block w-64 shrink-0 border-r border-ink/12 bg-card sticky top-0 h-screen no-print">
         <Sidebar />
       </aside>
 

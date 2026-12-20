@@ -8,6 +8,8 @@ import {
   Plus,
   ArrowLeft,
   Share2,
+  CheckCircle2,
+  XCircle,
   Play,
   FileText,
   Copy,
@@ -30,10 +32,9 @@ import {
   practiceTestsApi,
   getApiErrorMessage,
 } from '../services/api';
-import { adminApi } from '../services/adminApi';
 import { can } from '../services/roles';
 import { ROLES, ENQUIRY_STATUSES, LICENCE_STAGES } from '../services/constants';
-import { formatDate, formatTime, formatINR, formatRupees } from '../services/format';
+import { formatDate, formatTime, formatINR, todayISO } from '../services/format';
 import { getLessonCountdown, getLlStatus, isTestReady } from '../services/rules';
 import heroLearners from '../assets/hero-learners.svg';
 import spotLicence from '../assets/spot-licence.svg';
@@ -58,6 +59,7 @@ import LearnerForm from '../components/common/LearnerForm';
 import DocumentList from '../components/common/DocumentList';
 import SkillChart from '../components/common/SkillChart';
 import LicenceStepper from '../components/common/LicenceStepper';
+import RtoTestForm from '../components/common/RtoTestForm';
 import PracticeTestRunner from '../components/common/PracticeTestRunner';
 
 export default function Learners() {
@@ -87,13 +89,17 @@ export default function Learners() {
   const [convertedCreds, setConvertedCreds] = useState(null);
   const [enqOpen, setEnqOpen] = useState(false);
   const [editLearnerOpen, setEditLearnerOpen] = useState(false);
-  const [llEditForm, setLlEditForm] = useState(null);
+  const [rtoModalOpen, setRtoModalOpen] = useState(false);
+  const [llEditForm, setLlEditForm] = useState({ ll_number: '', ll_issue_date: todayISO() });
   const [activeTest, setActiveTest] = useState(null);
   const [downloadingDocId, setDownloadingDocId] = useState(null);
   const [reviewingDocId, setReviewingDocId] = useState(null);
+  const [failPrompt, setFailPrompt] = useState(false);
+  const [passPrompt, setPassPrompt] = useState(false);
 
   const {
     courses,
+    vehicles,
     settings,
     courseById,
     instructorById,
@@ -102,16 +108,15 @@ export default function Learners() {
 
   // List queries
   const learnersRes = useFetch(
-    () => (isAdmin
-      ? adminApi.listLearners()
-      : learnersApi.list({
+    () =>
+      learnersApi.list({
         instructor_id: isInstructor ? user.instructor_id : undefined,
         search: debouncedSearch || undefined,
         course_id: courseFilter || undefined,
         stage: stageFilter || undefined,
         has_dues: duesOnly || undefined,
-      })),
-    isAdmin ? [] : [isInstructor, user?.instructor_id, debouncedSearch, courseFilter, stageFilter, duesOnly],
+      }),
+    [isInstructor, user?.instructor_id, debouncedSearch, courseFilter, stageFilter, duesOnly],
     { enabled: !isDetail && !isStudent }
   );
 
@@ -122,21 +127,12 @@ export default function Learners() {
     enabled: !isDetail && isAdmin,
   });
   const licencesListRes = useFetch(
-    () => (isAdmin
-      ? adminApi.listLicences()
-      : licencesApi.list({ instructor_id: isInstructor ? user.instructor_id : undefined })),
+    () => licencesApi.list({ instructor_id: isInstructor ? user.instructor_id : undefined }),
     [isInstructor, user?.instructor_id],
     { enabled: !isDetail && !isStudent }
   );
-  const paymentSummariesRes = useFetch(
-    () => adminApi.listPaymentSummaries(),
-    [],
-    { enabled: !isDetail && isAdmin }
-  );
   const readinessRes = useFetch(
-    () => (isAdmin
-      ? adminApi.getLearnerProgressOverview()
-      : practiceTestsApi.readiness({ instructor_id: isInstructor ? user.instructor_id : undefined })),
+    () => practiceTestsApi.readiness({ instructor_id: isInstructor ? user.instructor_id : undefined }),
     [isInstructor, user?.instructor_id],
     { enabled: !isDetail && !isStudent }
   );
@@ -157,26 +153,14 @@ export default function Learners() {
     { enabled: isDetail && Boolean(resolvedId) }
   );
   const detailProgressRes = useFetch(
-    () => (isAdmin
-      ? adminApi.getLearnerProgress(resolvedId)
-      : progressApi.getLearnerProgress(resolvedId)),
+    () => progressApi.getLearnerProgress(resolvedId),
     [resolvedId],
     { enabled: isDetail && Boolean(resolvedId) }
   );
-  const detailLicenceRes = useFetch(
-    () => adminApi.getLearnerLicence(resolvedId),
+  const detailTestsRes = useFetch(
+    () => licencesApi.listTests({ learner_id: resolvedId }),
     [resolvedId],
-    { enabled: isDetail && Boolean(resolvedId) && isAdmin }
-  );
-  const detailPaymentSummariesRes = useFetch(
-    () => adminApi.listPaymentSummaries(),
-    [],
-    { enabled: isDetail && Boolean(resolvedId) && isAdmin }
-  );
-  const detailPaymentsRes = useFetch(
-    () => adminApi.listPaymentsForAdmin(),
-    [],
-    { enabled: isDetail && Boolean(resolvedId) && isAdmin }
+    { enabled: isDetail && Boolean(resolvedId) }
   );
   const detailHistoryRes = useFetch(
     () => learnersApi.getHistory(resolvedId),
@@ -315,12 +299,31 @@ export default function Learners() {
   };
 
   const updateLicenceMut = useMutation(
-    (payload) => adminApi.saveLearnerLicence(resolvedId, payload),
+    (payload) => licencesApi.update(resolvedId, payload),
     {
       successMessage: 'Licence details updated',
-      onSuccess: () => {
+      onSuccess: () => detailRes.refetch(),
+    }
+  );
+
+  const createRtoMut = useMutation((vals) => licencesApi.createTest(vals), {
+    successMessage: 'RTO test booked!',
+    onSuccess: () => {
+      setRtoModalOpen(false);
+      detailTestsRes.refetch();
+      detailRes.refetch();
+    },
+  });
+
+  const updateRtoResultMut = useMutation(
+    ({ testId, result }) => licencesApi.updateTest(testId, { result }),
+    {
+      successMessage: 'RTO test result updated',
+      onSuccess: (updated) => {
+        detailTestsRes.refetch();
         detailRes.refetch();
-        detailLicenceRes.refetch();
+        if (updated.result === 'failed') setFailPrompt(true);
+        if (updated.result === 'passed' && updated.test_type === 'dl') setPassPrompt(true);
       },
     }
   );
@@ -437,29 +440,12 @@ export default function Learners() {
     const learnerLessons = detailLessonsRes.data?.items || [];
     const countdown = getLessonCountdown(course, learnerLessons);
     const progress = detailProgressRes.data;
-    const learnerLicence = detailLicenceRes.data;
-    const initialLicenceForm = {
-      application_date: learnerLicence?.application_date || '',
-      ll_number: learnerLicence?.ll_number || '',
-      ll_issue_date: learnerLicence?.ll_issue_date || '',
-      ll_expiry_date: learnerLicence?.ll_expiry_date || '',
-      driving_test_date: learnerLicence?.driving_test_date || '',
-      driving_license_number: learnerLicence?.driving_license_number || '',
-      status: learnerLicence?.status || 'not_applied',
-    };
-    const licenceForm = llEditForm?.learnerId === Number(resolvedId)
-      ? llEditForm.values
-      : initialLicenceForm;
-    const setLicenceField = (field, value) => {
-      setLlEditForm({
-        learnerId: Number(resolvedId),
-        values: { ...licenceForm, [field]: value },
-      });
-    };
-    const learnerPaymentSummary = (detailPaymentSummariesRes.data || [])
-      .find((summary) => summary.learner_id === Number(resolvedId));
-    const learnerPayments = (detailPaymentsRes.data?.items || [])
-      .filter((payment) => payment.learner_id === Number(resolvedId));
+    const rtoTests = detailTestsRes.data?.items || [];
+    const vehCounts = {};
+    learnerLessons.forEach((l) => {
+      if (l.vehicle_id && l.status !== 'cancelled') vehCounts[l.vehicle_id] = (vehCounts[l.vehicle_id] || 0) + 1;
+    });
+    const mostUsedVehId = Number(Object.entries(vehCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 0) || null;
 
     const dTabs = [
       { key: 'overview', label: 'Overview' },
@@ -521,7 +507,7 @@ export default function Learners() {
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-2xl font-extrabold">{learner.name}</h1>
                 <Badge status={learner.status} />
-                <Badge status={learnerLicence?.status || 'not_applied'} />
+                <Badge status={learner.licence?.stage || 'enrolled'} />
               </div>
               <p className="font-mono text-xs font-bold text-ink/70 mt-1">
                 {learner.phone} · {learner.email} · {course?.name || 'Course'}
@@ -550,9 +536,8 @@ export default function Learners() {
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between"><span>Used / Total Lessons</span><span className="font-mono font-bold">{countdown.used} / {countdown.total}</span></div>
                 <div className="flex justify-between"><span>Remaining</span><span className="font-mono font-bold">{countdown.remaining}</span></div>
-                <div className="flex justify-between"><span>Total Course Fee</span><span className="font-mono font-bold">{isAdmin ? formatRupees(learnerPaymentSummary?.total_fee || 0) : formatINR((learner.invoices || []).reduce((s, i) => s + i.total, 0))}</span></div>
-                <div className="flex justify-between"><span>Paid</span><span className="font-mono font-bold">{isAdmin ? formatRupees(learnerPaymentSummary?.total_paid || 0) : '—'}</span></div>
-                <div className="flex justify-between"><span>Balance Due</span><span className="font-mono font-extrabold text-danger">{isAdmin ? formatRupees(learnerPaymentSummary?.outstanding_balance || 0) : formatINR((learner.invoices || []).reduce((s, i) => s + i.balance, 0))}</span></div>
+                <div className="flex justify-between"><span>Total Billed</span><span className="font-mono font-bold">{formatINR((learner.invoices || []).reduce((s, i) => s + i.total, 0))}</span></div>
+                <div className="flex justify-between"><span>Balance Due</span><span className="font-mono font-extrabold text-danger">{formatINR((learner.invoices || []).reduce((s, i) => s + i.balance, 0))}</span></div>
               </dl>
             </Card>
           </div>
@@ -573,52 +558,23 @@ export default function Learners() {
 
         {detailTab === 'progress' && (
           <div className="space-y-6">
-            {isAdmin ? (
-              <>
-                {detailProgressRes.error ? (
-                  <Card><p className="text-sm text-danger">{detailProgressRes.error}</p></Card>
-                ) : (
-                  <Card title="Lesson Progress" accent>
-                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                      {[
-                        ['Total Lessons', progress?.total_lessons],
-                        ['Completed', progress?.completed_lessons],
-                        ['Scheduled', progress?.scheduled_lessons],
-                        ['Remaining', progress?.remaining_lessons],
-                      ].map(([label, value]) => (
-                        <div key={label} className="rounded-xl border border-ink/10 bg-paper p-3.5">
-                          <p className="text-[11px] font-bold uppercase text-ink/50">{label}</p>
-                          <p className="mt-1 font-mono text-xl font-extrabold">{value ?? '—'}</p>
-                        </div>
-                      ))}
-                    </div>
-                    <p className="mt-4 text-sm text-ink/60">
-                      Instructor skill assessments and feedback are not included in the current admin progress response.
-                    </p>
-                  </Card>
-                )}
-              </>
-            ) : (
-              <>
-                <Card title="Skill Ratings Across Instructors" accent>
-                  <SkillChart
-                    skillAverages={progress?.skill_averages || []}
-                    weakSkills={progress?.weak_skills || []}
-                  />
-                </Card>
-                <Card title="Feedback Timeline" accent>
-                  <Timeline
-                    items={(progress?.feedback || []).map((f) => ({
-                      id: f.id,
-                      title: `Session rated by ${f.instructor_name}`,
-                      subtitle: f.comment || 'No comment added',
-                      time: formatDate(f.created_at),
-                      dotColor: 'bg-accent',
-                    }))}
-                  />
-                </Card>
-              </>
-            )}
+            <Card title="Skill Ratings Across Instructors" accent>
+              <SkillChart
+                skillAverages={progress?.skill_averages || []}
+                weakSkills={progress?.weak_skills || []}
+              />
+            </Card>
+            <Card title="Feedback Timeline" accent>
+              <Timeline
+                items={(progress?.feedback || []).map((f) => ({
+                  id: f.id,
+                  title: `Session rated by ${f.instructor_name}`,
+                  subtitle: f.comment || 'No comment added',
+                  time: formatDate(f.created_at),
+                  dotColor: 'bg-accent',
+                }))}
+              />
+            </Card>
           </div>
         )}
 
@@ -639,110 +595,114 @@ export default function Learners() {
         {detailTab === 'licence' && (
           <div className="space-y-6">
             <Card title="Licence Progress & LL Validity" accent>
-              <LicenceStepper licence={learnerLicence} />
+              <LicenceStepper licence={learner.licence} />
             </Card>
 
             {isAdmin && (
-              <Card title="Update Licence Details" accent>
+              <Card title="Update LL Details" accent>
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    updateLicenceMut.mutate(
-                      Object.fromEntries(
-                        Object.entries(licenceForm).map(([key, value]) => [key, value === '' ? null : value])
-                      )
-                    );
+                    updateLicenceMut.mutate(llEditForm);
                   }}
                   className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end"
                 >
                   <Input
-                    label="Application Date"
-                    type="date"
-                    value={licenceForm.application_date || ''}
-                    onChange={(e) => setLicenceField('application_date', e.target.value || null)}
-                  />
-                  <Input
                     label="LL Number"
                     placeholder="MH12LL2026..."
-                    value={licenceForm.ll_number}
-                    onChange={(e) => setLicenceField('ll_number', e.target.value || null)}
+                    value={llEditForm.ll_number}
+                    onChange={(e) => setLlEditForm((p) => ({ ...p, ll_number: e.target.value }))}
+                    required
                   />
                   <Input
                     label="LL Issue Date"
                     type="date"
-                    value={licenceForm.ll_issue_date || ''}
-                    onChange={(e) => setLicenceField('ll_issue_date', e.target.value || null)}
-                  />
-                  <Input
-                    label="LL Expiry Date"
-                    type="date"
-                    value={licenceForm.ll_expiry_date || ''}
-                    onChange={(e) => setLicenceField('ll_expiry_date', e.target.value || null)}
-                  />
-                  <Input
-                    label="Driving Test Date"
-                    type="date"
-                    value={licenceForm.driving_test_date || ''}
-                    onChange={(e) => setLicenceField('driving_test_date', e.target.value || null)}
-                  />
-                  <Input
-                    label="Driving Licence Number"
-                    value={licenceForm.driving_license_number || ''}
-                    onChange={(e) => setLicenceField('driving_license_number', e.target.value || null)}
-                  />
-                  <Input
-                    label="Status"
-                    value={licenceForm.status || 'not_applied'}
-                    onChange={(e) => setLicenceField('status', e.target.value)}
+                    value={llEditForm.ll_issue_date}
+                    onChange={(e) => setLlEditForm((p) => ({ ...p, ll_issue_date: e.target.value }))}
+                    required
                   />
                   <Button type="submit" variant="primary" loading={updateLicenceMut.loading}>
-                    Save Licence
+                    Save & Compute Dates
                   </Button>
                 </form>
               </Card>
             )}
 
-            <Card title="Driving Licence Record" accent>
-              {detailLicenceRes.error && (
-                <p className="mb-3 text-sm text-danger">{detailLicenceRes.error}</p>
-              )}
-              {learnerLicence ? (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  <div><p className="text-xs font-bold uppercase text-ink/50">Driving Test</p><p className="mt-1 font-mono text-sm">{learnerLicence.driving_test_date ? formatDate(learnerLicence.driving_test_date) : 'Not scheduled'}</p></div>
-                  <div><p className="text-xs font-bold uppercase text-ink/50">Driving Licence</p><p className="mt-1 font-mono text-sm">{learnerLicence.driving_license_number || 'Not issued'}</p></div>
-                  <div><p className="text-xs font-bold uppercase text-ink/50">Record Status</p><p className="mt-1"><Badge status={learnerLicence.status} /></p></div>
-                </div>
+            <Card
+              title="RTO Tests"
+              accent
+              action={
+                isAdmin && (
+                  <Button size="sm" variant="primary" onClick={() => setRtoModalOpen(true)}>
+                    + Book RTO Test
+                  </Button>
+                )
+              }
+            >
+              {rtoTests.length === 0 ? (
+                <p className="text-sm text-ink/60">No RTO tests booked yet.</p>
               ) : (
-                <p className="text-sm text-ink/60">No licence record has been created for this learner.</p>
+                <div className="space-y-3">
+                  {rtoTests.map((t) => (
+                    <div key={t.id} className="rounded-xl border border-ink/12 bg-paper p-3.5 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="font-bold text-sm uppercase">
+                          {t.test_type} Test (Attempt #{t.attempt_no})
+                        </p>
+                        <p className="font-mono text-xs text-ink/70">
+                          {formatDate(t.test_date)} · {t.rto_office}
+                          {t.vehicle_number ? ` · ${t.vehicle_number}` : ''}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge status={t.result} />
+                        {isAdmin && t.result === 'pending' && (
+                          <>
+                            <Button size="sm" variant="accent" onClick={() => updateRtoResultMut.mutate({ testId: t.id, result: 'passed' })}>
+                              <CheckCircle2 className="h-3.5 w-3.5" /> Passed
+                            </Button>
+                            <Button size="sm" variant="danger" onClick={() => updateRtoResultMut.mutate({ testId: t.id, result: 'failed' })}>
+                              <XCircle className="h-3.5 w-3.5" /> Failed
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {failPrompt && (
+                <div className="mt-4 rounded-md border-[2.5px] border-ink bg-warn/30 p-4 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm font-bold">Test failed — book extra practice lessons and schedule a re-test.</p>
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="primary" onClick={() => navigate('/lessons?tab=book')}>Book Extra Lessons</Button>
+                    <Button size="sm" variant="secondary" onClick={() => { setFailPrompt(false); setRtoModalOpen(true); }}>New Test Date</Button>
+                  </div>
+                </div>
+              )}
+
+              {passPrompt && (
+                <div className="mt-4 rounded-md border-[2.5px] border-ink bg-accent/40 p-4 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm font-bold">Congratulations on passing! Ask for a Google review & offer Refresher course.</p>
+                  <Button size="sm" variant="primary" onClick={() => navigate('/courses')}>View Refresher Course</Button>
+                </div>
               )}
             </Card>
           </div>
         )}
 
         {detailTab === 'payments' && !isInstructor && (
-          isAdmin ? (
-            <Table
-              data={learnerPayments}
-              columns={[
-                { key: 'payment_date', label: 'Date', render: (r) => <span className="font-mono text-xs">{formatDate(r.payment_date)}</span> },
-                { key: 'payment_method', label: 'Method' },
-                { key: 'amount', label: 'Amount', render: (r) => <span className="font-mono font-bold">{formatRupees(r.amount)}</span> },
-                { key: 'total_amount', label: 'Total incl. GST', render: (r) => <span className="font-mono font-bold">{formatRupees(r.total_amount)}</span> },
-                { key: 'status', label: 'Status', render: (r) => <Badge status={r.status} /> },
-              ]}
-            />
-          ) : (
-            <Table
-              data={learner.payments || []}
-              columns={[
-                { key: 'payment_date', label: 'Date', render: (r) => <span className="font-mono text-xs">{formatDate(r.payment_date)}</span> },
-                { key: 'payment_type', label: 'Type' },
-                { key: 'payment_method', label: 'Method' },
-                { key: 'amount', label: 'Amount', render: (r) => <span className="font-mono font-bold">{formatINR(r.amount)}</span> },
-                { key: 'status', label: 'Status', render: (r) => <Badge status={r.status} /> },
-              ]}
-            />
-          )
+          <Table
+            data={learner.payments || []}
+            columns={[
+              { key: 'payment_date', label: 'Date', render: (r) => <span className="font-mono text-xs">{formatDate(r.payment_date)}</span> },
+              { key: 'payment_type', label: 'Type' },
+              { key: 'payment_method', label: 'Method' },
+              { key: 'amount', label: 'Amount', render: (r) => <span className="font-mono font-bold">{formatINR(r.amount)}</span> },
+              { key: 'status', label: 'Status', render: (r) => <Badge status={r.status} /> },
+            ]}
+          />
         )}
 
         {detailTab === 'activity' && (
@@ -763,6 +723,17 @@ export default function Learners() {
           />
         </Modal>
 
+        <Modal open={rtoModalOpen} onClose={() => setRtoModalOpen(false)} title="Book RTO Test">
+          <RtoTestForm
+            learner={learner}
+            licence={learner.licence}
+            vehicles={vehicles}
+            defaultVehicleId={mostUsedVehId}
+            loading={createRtoMut.loading}
+            onCancel={() => setRtoModalOpen(false)}
+            onSubmit={(vals) => createRtoMut.mutate(vals)}
+          />
+        </Modal>
       </div>
     );
   }
@@ -777,64 +748,14 @@ export default function Learners() {
     ...(can(user?.role, 'view_licence_pipeline')
       ? [{ key: 'licences', label: 'Licence Pipeline', icon: IdCard }]
       : []),
-    { key: 'tests', label: isAdmin ? 'Learner Progress' : 'Practice Tests', icon: ClipboardCheck },
+    { key: 'tests', label: 'Practice Tests', icon: ClipboardCheck },
   ];
 
-  const allLearnersList = learnersRes.data?.items || [];
+  const learnersList = learnersRes.data?.items || [];
   const allLessons = allLessonsRes.data?.items || [];
   const enquiriesList = enquiriesRes.data?.items || [];
   const allDocsList = allDocsRes.data?.items || [];
   const licencesList = licencesListRes.data?.items || [];
-  const licenceByLearner = new Map(licencesList.map((licence) => [Number(licence.learner_id), licence]));
-  const paymentSummaryByLearner = new Map(
-    (paymentSummariesRes.data || []).map((summary) => [Number(summary.learner_id), summary])
-  );
-  const learnerRows = isAdmin
-    ? allLearnersList
-      .map((learner) => ({
-        ...learner,
-        licence_record: licenceByLearner.get(Number(learner.id)),
-        licence_stage: licenceByLearner.get(Number(learner.id))?.status || '',
-        balance: Number(paymentSummaryByLearner.get(Number(learner.id))?.outstanding_balance || 0),
-      }))
-      .filter((learner) => !courseFilter || Number(learner.course_id) === Number(courseFilter))
-      .filter((learner) =>
-        !stageFilter ||
-        learner.licence_stage === stageFilter ||
-        (stageFilter === 'no_record' && !learner.licence_record)
-      )
-      .filter((learner) => !duesOnly || learner.balance > 0)
-      .filter((learner) => {
-        const searchValue = debouncedSearch.trim().toLowerCase();
-        return !searchValue || [
-          learner.name,
-          learner.phone,
-          learner.licence_record?.ll_number,
-        ].some((value) => String(value || '').toLowerCase().includes(searchValue));
-      })
-    : allLearnersList;
-  const backendLicenceStages = [...new Set(licencesList.map((licence) => licence.stage))]
-    .filter(Boolean)
-    .map((stage) => ({
-      key: stage,
-      label: LICENCE_STAGES.find((known) => known.key === stage)?.label || stage.replace(/_/g, ' '),
-    }));
-  const licenceStages = isAdmin
-    ? [{ key: 'no_record', label: 'No Licence Record' }, ...backendLicenceStages]
-    : [
-        ...LICENCE_STAGES.slice(0, 7),
-        ...backendLicenceStages.filter((stage) => !LICENCE_STAGES.some((known) => known.key === stage.key)),
-      ];
-  const learnersWithoutLicence = isAdmin
-    ? allLearnersList
-      .filter((learner) => !licenceByLearner.has(Number(learner.id)))
-      .map((learner) => ({
-        learner_id: learner.id,
-        learner_name: learner.name,
-        phone: learner.phone,
-        stage: 'no_record',
-      }))
-    : [];
 
   return (
     <div className="space-y-6">
@@ -879,7 +800,7 @@ export default function Learners() {
               value={stageFilter}
               onChange={(e) => setStageFilter(e.target.value)}
               placeholder="All stages"
-              options={licenceStages.map((s) => ({ value: s.key, label: s.label }))}
+              options={LICENCE_STAGES.map((s) => ({ value: s.key, label: s.label }))}
               wrapperClass="min-w-[160px]"
             />
             <label className="flex items-center gap-2 min-h-[44px] px-4 rounded-xl border border-ink/15 bg-white cursor-pointer select-none">
@@ -890,13 +811,9 @@ export default function Learners() {
 
           {learnersRes.loading ? (
             <Skeleton rows={6} />
-          ) : learnersRes.error ? (
-            <Card><p className="text-sm text-danger">{learnersRes.error}</p></Card>
-          ) : isAdmin && paymentSummariesRes.error ? (
-            <Card><p className="text-sm text-danger">Payment balances unavailable: {paymentSummariesRes.error}</p></Card>
           ) : (
             <Table
-              data={learnerRows}
+              data={learnersList}
               onRowClick={(r) => navigate(`/learners/${r.id}`)}
               columns={[
                 {
@@ -932,7 +849,7 @@ export default function Learners() {
                 {
                   key: 'licence_stage',
                   label: 'Licence',
-                  render: (r) => r.licence_stage ? <Badge status={r.licence_stage} /> : 'No record',
+                  render: (r) => <Badge status={r.licence_stage} />,
                 },
                 {
                   key: 'balance',
@@ -940,7 +857,7 @@ export default function Learners() {
                   sortable: true,
                   render: (r) => (
                     <span className={`font-mono font-bold ${r.balance > 0 ? 'text-danger' : 'text-ink'}`}>
-                      {isAdmin ? formatRupees(r.balance || 0) : formatINR(r.balance || 0)}
+                      {formatINR(r.balance || 0)}
                     </span>
                   ),
                 },
@@ -970,8 +887,6 @@ export default function Learners() {
 
           {enquiriesRes.loading ? (
             <Skeleton variant="cards" rows={4} />
-          ) : enquiriesRes.error ? (
-            <Card><p className="text-sm text-danger">{enquiriesRes.error}</p></Card>
           ) : enqViewMode === 'kanban' ? (
             <KanbanBoard
               columns={ENQUIRY_STATUSES.map((st) => ({
@@ -1130,15 +1045,13 @@ export default function Learners() {
       {activeTab === 'documents' && isAdmin && (
         allDocsRes.loading ? (
           <Skeleton variant="cards" rows={4} />
-        ) : allDocsRes.error ? (
-          <Card><p className="text-sm text-danger">{allDocsRes.error}</p></Card>
         ) : (
           <DocumentList
             documents={allDocsList}
             canUpload={isAdmin}
             canReview={isAdmin}
             requireLearnerSelect
-            learners={allLearnersList}
+            learners={learnersList}
             uploading={uploadDocMut.loading}
             downloadingId={downloadingDocId}
             reviewingId={reviewingDocId}
@@ -1150,24 +1063,12 @@ export default function Learners() {
       )}
 
       {activeTab === 'licences' && !isStudent && (
-        licencesListRes.error ? (
-          <Card><p className="text-sm text-danger">{licencesListRes.error}</p></Card>
-        ) : (
         <div className="space-y-6">
-          {isAdmin && licencesList.length === 0 && (
-            <Card>
-              <p className="text-sm text-ink/70">
-                The backend has no licence records yet. Existing learners without a record are shown below; open a learner to add their real licence details.
-              </p>
-            </Card>
-          )}
           <KanbanBoard
-            columns={licenceStages.map((st) => ({
+            columns={LICENCE_STAGES.slice(0, 7).map((st) => ({
               key: st.key,
               label: st.label,
-              items: st.key === 'no_record'
-                ? learnersWithoutLicence
-                : licencesList.filter((licence) => licence.stage === st.key),
+              items: licencesList.filter((l) => l.stage === st.key),
             }))}
             renderCard={(lic) => {
               const st = getLlStatus(lic);
@@ -1182,9 +1083,7 @@ export default function Learners() {
                     <p className="font-mono text-xs text-ink/70 truncate">{lic.ll_number || lic.phone}</p>
                   </div>
                   <div className="min-h-[22px] flex items-center">
-                    {lic.stage === 'no_record' ? (
-                      <Badge color="muted">No licence record</Badge>
-                    ) : st.alertLevel === 'expired' ? (
+                    {st.alertLevel === 'expired' ? (
                       <Badge color="danger">LL EXPIRED</Badge>
                     ) : ['critical', 'warn', 'due_soon'].includes(st.alertLevel) ? (
                       <Badge color="warn">LL {st.daysToExpiry}d left</Badge>
@@ -1197,35 +1096,25 @@ export default function Learners() {
             }}
           />
         </div>
-        )
       )}
 
       {activeTab === 'tests' && (
         isStudent ? (
           renderStudentPracticeTests()
         ) : (
-          <Card title="Learner Lesson Progress" accent>
-            {readinessRes.error ? (
-              <p className="text-sm text-danger">{readinessRes.error}</p>
-            ) : (
-              <>
-                <p className="mb-4 text-sm text-ink/60">
-                  Progress is summarized from the learners, courses, and lessons currently returned by the backend. RTO practice-test readiness is not available in this API.
-                </p>
-                <Table
-                  data={readinessRes.data?.items || []}
-                  keyField="learner_id"
-                  onRowClick={(r) => navigate(`/learners/${r.learner_id}?tab=progress`)}
-                  columns={[
-                    { key: 'learner_name', label: 'Learner', sortable: true },
-                    { key: 'total_lessons', label: 'Lessons Scheduled', sortable: true },
-                    { key: 'completed_lessons', label: 'Completed', sortable: true },
-                    { key: 'scheduled_lessons', label: 'Upcoming', sortable: true },
-                    { key: 'remaining_lessons', label: 'Course Lessons Remaining', render: (r) => r.remaining_lessons ?? '—' },
-                  ]}
-                />
-              </>
-            )}
+          <Card title="RTO Test Readiness (Last 3 Tests ≥ 80%)" accent>
+            <Table
+              data={readinessRes.data?.items || []}
+              keyField="learner_id"
+              onRowClick={(r) => navigate(`/learners/${r.learner_id}?tab=licence`)}
+              columns={[
+                { key: 'learner_name', label: 'Learner', sortable: true },
+                { key: 'upcoming_test_date', label: 'Upcoming RTO Test', render: (r) => r.upcoming_test_date ? <span className="font-mono text-xs font-bold">{formatDate(r.upcoming_test_date)} ({r.upcoming_test_type?.toUpperCase()})</span> : '—' },
+                { key: 'attempts_count', label: 'Attempts', sortable: true },
+                { key: 'last_three_scores', label: 'Recent Scores', render: (r) => <span className="font-mono text-xs">{(r.last_three_scores || []).map((s) => `${s}%`).join(', ') || '—'}</span> },
+                { key: 'ready', label: 'Readiness', render: (r) => <Badge color={r.ready ? 'accent' : 'warn'}>{r.ready ? 'Ready' : 'Needs Practice'}</Badge> },
+              ]}
+            />
           </Card>
         )
       )}
