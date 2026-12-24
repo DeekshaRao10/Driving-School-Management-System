@@ -164,6 +164,8 @@ Use these pre-seeded credentials on `/signin` when `VITE_USE_MOCKS=true`:
 | **Student** | `student@firstgear.in` | `student123` | Enrolled Student (`Aarav Kulkarni`, Car + Licence) |
 | **Student (New)** | `newstudent@firstgear.in` | `student123` | Account created, tests `/complete-profile` flow |
 
+##Output Vidio Link - https://drive.google.com/file/d/1ehiYBuJyTiHFH0WKsgSHAaWvPg6uF4du/view?usp=drive_link
+
 ## Documentation & API Contract
 
 - [API Contract](docs/API_CONTRACT.md) — Endpoint specifications, request/response payloads, and error formats.
